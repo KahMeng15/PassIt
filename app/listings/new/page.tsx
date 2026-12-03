@@ -13,7 +13,6 @@ const BUCKET = "listing-images";
  * Create-listing form — Milestone 3 (Sarah frontend / Qaiyyum backend).
  * Handles: title, description, price note, contact method + value,
  * and up to 5 image uploads into storage under `listing-images/<user-id>/`.
- * TODO: image previews, remove-image before upload, drag-to-reorder, validation.
  */
 export default function NewListingPage() {
   const router = useRouter();
@@ -26,6 +25,24 @@ export default function NewListingPage() {
   const [contactMethod, setContactMethod] = useState<ContactMethod>("whatsapp");
   const [contactValue, setContactValue] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+
+  function addFiles(selected: FileList) {
+    const room = MAX_IMAGES - files.length;
+    const next = Array.from(selected).slice(0, room);
+    setFiles([...files, ...next]);
+  }
+
+  function removeFile(index: number) {
+    setFiles(files.filter((_, i) => i !== index));
+  }
+
+  function moveFile(index: number, dir: -1 | 1) {
+    const target = index + dir;
+    if (target < 0 || target >= files.length) return;
+    const next = [...files];
+    [next[index], next[target]] = [next[target], next[index]];
+    setFiles(next);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -85,12 +102,93 @@ export default function NewListingPage() {
     router.push(`/listings/${listing.id}`);
   }
 
+  const contactPlaceholder =
+    contactMethod === "email"
+      ? "you@upm.edu.my"
+      : contactMethod === "telegram"
+        ? "@yourhandle"
+        : "60123456789";
+
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: 560, margin: "0 auto" }}>
-      <h1>List an item</h1>
+    <form onSubmit={handleSubmit} style={{ maxWidth: 460, margin: "0 auto" }}>
+      <h1 style={{ fontSize: "1.3rem" }}>List an item</h1>
+
+      <div className="field">
+        <label className="upload-dropzone">
+          {files[0] ? (
+            <img
+              src={URL.createObjectURL(files[0])}
+              alt="Cover preview"
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                borderRadius: "inherit",
+              }}
+            />
+          ) : (
+            "UPLOAD PHOTO"
+          )}
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={files.length >= MAX_IMAGES}
+            onChange={(e) => {
+              if (e.target.files) addFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <p style={{ color: "var(--muted)", fontSize: "0.8rem", margin: "0.4rem 0 0" }}>
+          Up to {MAX_IMAGES} images{files.length > 0 ? ` · ${files.length} selected` : ""}
+        </p>
+      </div>
+
+      {files.length > 0 && (
+        <div className="preview-grid" style={{ marginBottom: "1rem" }}>
+          {files.map((file, i) => (
+            <div
+              key={`${file.name}-${file.lastModified}`}
+              className="preview-item preview-badge"
+            >
+              <img src={URL.createObjectURL(file)} alt={`Preview ${i + 1}`} />
+              {i === 0 && <span className="cover-badge">Cover</span>}
+              <div className="preview-actions">
+                <button
+                  type="button"
+                  onClick={() => moveFile(i, -1)}
+                  disabled={i === 0}
+                  aria-label="Move left"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeFile(i)}
+                  aria-label="Remove image"
+                  style={{ color: "#dc2626" }}
+                >
+                  ✕
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveFile(i, 1)}
+                  disabled={i === files.length - 1}
+                  aria-label="Move right"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <label className="field">
-        <span>Title *</span>
+        <span>Item:</span>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -101,17 +199,17 @@ export default function NewListingPage() {
       </label>
 
       <label className="field">
-        <span>Description</span>
+        <span>Description:</span>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          rows={4}
+          rows={3}
           placeholder="Condition, size, what it's good for…"
         />
       </label>
 
       <label className="field">
-        <span>Price note (optional)</span>
+        <span>Renting Fees:</span>
         <input
           value={priceNote}
           onChange={(e) => setPriceNote(e.target.value)}
@@ -139,30 +237,54 @@ export default function NewListingPage() {
           value={contactValue}
           onChange={(e) => setContactValue(e.target.value)}
           required
-          placeholder={
-            contactMethod === "email"
-              ? "you@upm.edu.my"
-              : contactMethod === "telegram"
-                ? "@yourhandle"
-                : "60123456789"
-          }
+          placeholder={contactPlaceholder}
         />
       </label>
 
-      <label className="field">
-        <span>Images (up to {MAX_IMAGES})</span>
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, MAX_IMAGES))}
-        />
-      </label>
+      {files.length > 0 && (
+        <div className="preview-grid" style={{ marginBottom: "1rem" }}>
+          {files.map((file, i) => (
+            <div
+              key={`${file.name}-${file.lastModified}`}
+              className="preview-item preview-badge"
+            >
+              <img src={URL.createObjectURL(file)} alt={`Preview ${i + 1}`} />
+              {i === 0 && <span className="cover-badge">Cover</span>}
+              <div className="preview-actions">
+                <button
+                  type="button"
+                  onClick={() => moveFile(i, -1)}
+                  disabled={i === 0}
+                  aria-label="Move left"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeFile(i)}
+                  aria-label="Remove image"
+                  style={{ color: "#dc2626" }}
+                >
+                  ✕
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveFile(i, 1)}
+                  disabled={i === files.length - 1}
+                  aria-label="Move right"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {error && <p className="error-text">{error}</p>}
 
-      <button className="button" type="submit" disabled={saving}>
-        {saving ? "Publishing…" : "Publish listing"}
+      <button className="button block" type="submit" disabled={saving}>
+        {saving ? "PUBLISHING…" : "UPDATE"}
       </button>
     </form>
   );

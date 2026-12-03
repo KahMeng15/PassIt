@@ -26,8 +26,17 @@ export default async function RootLayout({
             <Link href="/">Browse</Link>
             {user ? (
               <>
-                <Link href="/my-listings">My listings</Link>
-                <Link href="/profile">{profile?.full_name ?? "Profile"}</Link>
+                <Link href="/my-listings">My Listings</Link>
+                <Link
+                  href="/profile"
+                  className="avatar-circle"
+                  aria-label="My profile"
+                  title={profile?.full_name ?? "My profile"}
+                >
+                  <span style={{ color: "#fff", fontSize: "0.9rem" }}>
+                    {profile?.full_name?.charAt(0).toUpperCase() ?? "U"}
+                  </span>
+                </Link>
                 <SignOutButton />
               </>
             ) : (

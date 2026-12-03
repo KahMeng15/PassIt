@@ -1,47 +1,125 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { storagePublicUrl } from "@/lib/constants";
+import { CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
+import type { ContactMethod } from "@/types/database.types";
 
 /**
- * Home feed — browse available items.
+ * Home feed — browse available items with search & filters.
  * Milestone 4 (Sarah: UI / Qaiyyum: queries & filters).
- * TODO: search box (title/description), filters (category, contact method).
+ * Search matches title/description; filters by contact method.
+ * Layout follows the wireframe "Main Page" screen.
  */
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; contact?: string }>;
+}) {
+  const { q, contact } = await searchParams;
+  const query = q?.trim() ?? "";
+  const contactFilter = CONTACT_METHODS.some((m) => m.value === contact)
+    ? (contact as ContactMethod)
+    : null;
+
   const supabase = await createClient();
 
-  const { data: listings } = await supabase
+  let builder = supabase
     .from("listings")
     .select("*, listing_images(storage_path, sort_order)")
     .eq("status", "available")
     .order("created_at", { ascending: false })
     .limit(50);
 
+  if (query) {
+    builder = builder.or(`title.ilike.%${query}%,description.ilike.%${query}%`);
+  }
+  if (contactFilter) {
+    builder = builder.eq("contact_method", contactFilter);
+  }
+
+  const { data: listings } = await builder;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
   return (
     <div>
-      <section style={{ marginBottom: "2rem" }}>
+      <div className="page-head">
         <h1>Borrow instead of buy</h1>
-        <p style={{ color: "var(--muted)" }}>
-          Items UPM students are lending out right now. Need something only once? Borrow it.
-        </p>
-        <Link href="/listings/new" className="button">
-          + List an item
+        <Link href="/profile" aria-label="Your profile">
+          <span className="avatar-circle" />
         </Link>
-      </section>
+      </div>
+      <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}>
+        Items UPM students are lending out right now. Need something only once? Borrow it.
+      </p>
+
+      <form method="GET">
+        <div className="search-bar">
+          <input
+            type="search"
+            name="q"
+            defaultValue={query}
+            placeholder="Search items…"
+            aria-label="Search items"
+          />
+          {contactFilter && <input type="hidden" name="contact" value={contactFilter} />}
+          <button className="search-icon-button" type="submit" aria-label="Search">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+          </button>
+        </div>
+        <div className="filter-bar">
+          <select name="contact" defaultValue={contactFilter ?? ""} aria-label="Contact method">
+            <option value="">All contact methods</option>
+            {CONTACT_METHODS.map((m) => (
+              <option key={m.value} value={m.value}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+          <button className="button outline" type="submit">
+            Filter
+          </button>
+          {(query || contactFilter) && (
+            <Link href="/" className="button outline">
+              Clear
+            </Link>
+          )}
+        </div>
+      </form>
+
+      <Link href="/listings/new" className="button block" style={{ marginBottom: "1.5rem" }}>
+        + List an item
+      </Link>
 
       {!listings?.length ? (
         <div className="empty-state">
-          <p>No items listed yet. Be the first to list one!</p>
+          <p>
+            {query || contactFilter
+              ? "No items match your search. Try different keywords or filters."
+              : "No items listed yet. Be the first to list one!"}
+          </p>
         </div>
       ) : (
         <div className="card-grid">
           {listings.map((listing) => {
             const cover = listing.listing_images?.[0]?.storage_path;
-            const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
             return (
               <Link key={listing.id} href={`/listings/${listing.id}`} className="card">
-                {cover && (
+                {cover ? (
                   <img src={storagePublicUrl(supabaseUrl, cover)} alt={listing.title} />
+                ) : (
+                  <div className="photo-placeholder">No photo</div>
                 )}
                 <div className="card-body">
                   <p className="card-title">{listing.title}</p>
@@ -49,6 +127,7 @@ export default async function HomePage() {
                     {listing.price_note ?? "Contact for price"} ·{" "}
                     {listing.contact_method}
                   </p>
+                  <div className="card-meta-line" />
                 </div>
               </Link>
             );
