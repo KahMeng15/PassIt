@@ -12,6 +12,26 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+/* Prevent native image drag/select so scroll gestures starting on
+   photos scroll the page instead of dragging the image */
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+}
+
+.upload-dropzone,
+.preview-item,
+.thumb-strip {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
 body {
   margin: 0;
   font-family:

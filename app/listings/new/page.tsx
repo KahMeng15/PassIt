@@ -9,6 +9,18 @@ import type { ContactMethod } from "@/types/database.types";
 const MAX_IMAGES = 5;
 const BUCKET = "listing-images";
 
+// Matches the wireframe's Category row. The DB column is free text,
+// so these labels are frontend-only — Qaiyyum can adjust later.
+const CATEGORY_OPTIONS = [
+  "Clothing",
+  "Electronics",
+  "Books",
+  "Sports",
+  "Kitchen",
+  "Tools",
+  "Other",
+];
+
 /**
  * Create-listing form — Milestone 3 (Sarah frontend / Qaiyyum backend).
  * Handles: title, description, price note, contact method + value,
@@ -21,6 +33,7 @@ export default function NewListingPage() {
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("Clothing");
   const [priceNote, setPriceNote] = useState("");
   const [contactMethod, setContactMethod] = useState<ContactMethod>("whatsapp");
   const [contactValue, setContactValue] = useState("");
@@ -65,6 +78,7 @@ export default function NewListingPage() {
         owner_id: user.id,
         title,
         description,
+        category: category === "Other" ? null : category,
         price_note: priceNote || null,
         contact_method: contactMethod,
         contact_value: contactValue,
@@ -206,6 +220,20 @@ export default function NewListingPage() {
           rows={3}
           placeholder="Condition, size, what it's good for…"
         />
+      </label>
+
+      <label className="field">
+        <span>Category:</span>
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          {CATEGORY_OPTIONS.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
       </label>
 
       <label className="field">
