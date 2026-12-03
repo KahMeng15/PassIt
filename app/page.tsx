@@ -1,21 +1,37 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { storagePublicUrl } from "@/lib/constants";
+import { storagePublicUrl, CONTACT_METHODS } from "@/lib/constants";
+import type { ContactMethod } from "@/types/database.types";
 
 /**
- * Home feed — browse available items.
- * Milestone 4 (Sarah: UI / Qaiyyum: queries & filters).
- * TODO: search box (title/description), filters (category, contact method).
+ * Home feed — browse available items with search and filters.
  */
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; category?: string; contact?: string }>;
+}) {
+  const { q, category, contact } = await searchParams;
   const supabase = await createClient();
 
-  const { data: listings } = await supabase
+  let query = supabase
     .from("listings")
     .select("*, listing_images(storage_path, sort_order)")
     .eq("status", "available")
     .order("created_at", { ascending: false })
     .limit(50);
+
+  if (q) {
+    query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`);
+  }
+  if (category) {
+    query = query.eq("category", category);
+  }
+  if (contact) {
+    query = query.eq("contact_method", contact);
+  }
+
+  const { data: listings } = await query;
 
   return (
     <div>
@@ -29,9 +45,43 @@ export default async function HomePage() {
         </Link>
       </section>
 
+      <form method="get" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "2rem" }}>
+        <input
+          type="search"
+          name="q"
+          defaultValue={q ?? ""}
+          placeholder="Search items…"
+          style={{ flex: "1 1 200px" }}
+        />
+        <select name="category" defaultValue={category ?? ""}>
+          <option value="">All categories</option>
+          <option value="shirts">Shirts &amp; uniforms</option>
+          <option value="electronics">Electronics</option>
+          <option value="gear">Tripods &amp; mics</option>
+          <option value="books">Books</option>
+          <option value="sports">Sports gear</option>
+          <option value="other">Other</option>
+        </select>
+        <select name="contact" defaultValue={contact ?? ""}>
+          <option value="">Any contact method</option>
+          {CONTACT_METHODS.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className="button secondary">
+          Filter
+        </button>
+      </form>
+
       {!listings?.length ? (
         <div className="empty-state">
-          <p>No items listed yet. Be the first to list one!</p>
+          <p>
+            {q || category || contact
+              ? "No items match your search."
+              : "No items listed yet. Be the first to list one!"}
+          </p>
         </div>
       ) : (
         <div className="card-grid">

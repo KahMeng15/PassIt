@@ -2,14 +2,13 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LISTING_STATUS_LABELS } from "@/lib/constants";
+import AvailabilityNudge from "@/components/AvailabilityNudge";
 
 /**
  * My listings — Milestone 5 (Jana: availability nudge UI).
  * Shows all of the signed-in user's listings (including stale ones, which the
- * browse feed hides) and prompts: "Is this still available?" with
- * Yes / Temporarily unavailable (date) / Permanently unavailable.
- * TODO (Jana): build the three-button nudge per item, calling
- * supabase.from('availability_confirmations').insert(...) and updating status.
+ * browse feed hides) and prompts: "Is this still available?" via the
+ * AvailabilityNudge component (Yes / Temp with date / Permanently unavailable).
  */
 export default async function MyListingsPage() {
   const { user } = await getSession();
@@ -59,8 +58,7 @@ export default async function MyListingsPage() {
                 {LISTING_STATUS_LABELS[listing.status]}
                 {listing.unavailable_until ? ` until ${listing.unavailable_until}` : ""}
               </p>
-              {/* TODO (Jana): availability nudge buttons here when status is
-                  'stale' or last_confirmed_at is older than the check interval. */}
+              <AvailabilityNudge listingId={listing.id} />
               <Link href={`/listings/${listing.id}/edit`}>Edit</Link>
             </li>
           ))}
