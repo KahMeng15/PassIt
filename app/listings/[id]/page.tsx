@@ -36,6 +36,7 @@ export default async function ListingDetailPage({
     category: string | null;
     contact_method: ContactMethod;
     contact_value: string;
+    updated_at: string;
     profiles?: { full_name: string | null; avatar_url: string | null } | null;
     listing_images?: { id: string; storage_path: string; sort_order: number }[];
   };
@@ -47,6 +48,11 @@ export default async function ListingDetailPage({
     CONTACT_METHODS.find((m) => m.value === l.contact_method)?.label ?? "Message";
   const href = contactLink(l.contact_method, l.contact_value, listing);
   const ownerName = l.profiles?.full_name ?? "User";
+  const updatedAt = new Date(l.updated_at).toLocaleDateString("en-MY", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 
   return (
     <div className="detail-card">
@@ -58,11 +64,8 @@ export default async function ListingDetailPage({
         )}
         <div>
           <p className="owner-name">{ownerName}</p>
-          <p className="owner-sub">Update last…</p>
+          <p className="owner-sub">Update last: {updatedAt}</p>
         </div>
-        <button className="like-button" aria-label="Like this item" type="button">
-          ♡
-        </button>
       </div>
 
       <ImageGallery images={images} alt={l.title} />
