@@ -84,10 +84,9 @@ export default function LoginPage() {
       return;
     }
 
-    // Success — middleware redirects to /signup/complete if the profile isn't
-    // finished yet, otherwise on to the page they came from (or home).
-    const next = searchParams.get("next") ?? "/";
-    window.location.assign(next);
+    // Success — always go through college selection first; the browse feed
+    // (or any deep-link) comes after the user confirms their colleges.
+    window.location.assign("/colleges");
   }
 
   return (
