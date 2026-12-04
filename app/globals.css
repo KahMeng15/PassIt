@@ -704,6 +704,36 @@ body {
   border-radius: 999px;
 }
 
+/* "+ Add photo" tile — dashed outline, same size as a thumbnail */
+.add-image-tile {
+  width: 96px;
+  height: 72px;
+  border: 2px dashed var(--border);
+  border-radius: 0.6rem;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--card);
+  position: relative;
+  overflow: hidden;
+}
+
+.add-image-tile:hover {
+  border-color: var(--muted);
+}
+
+.add-image-tile input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
 /* ---------- Mobile responsiveness ---------- */
 @media (max-width: 640px) {
   /* Fluid page padding */

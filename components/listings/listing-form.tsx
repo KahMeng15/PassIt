@@ -116,6 +116,14 @@ export default function ListingForm({
     setFiles(next);
   }
 
+  /** Make a pending local image the cover (swap it to the front). */
+  function makeCover(index: number) {
+    if (index <= 0) return;
+    const next = [...files];
+    [next[0], next[index]] = [next[index], next[0]];
+    setFiles(next);
+  }
+
   function toggleImage(imageId: string) {
     const room = MAX_IMAGES - files.length;
     if (keptImageIds.includes(imageId)) {
@@ -390,34 +398,48 @@ export default function ListingForm({
                 <span className="cover-badge">Cover</span>
               )}
               <div className="preview-actions">
-                <button
-                  type="button"
-                  onClick={() => moveFile(i, -1)}
-                  disabled={i === 0}
-                  aria-label="Move left"
-                >
-                  ←
-                </button>
+                {i === 0 && keptImages.length === 0 ? null : (
+                  <button
+                    type="button"
+                    onClick={() => makeCover(i)}
+                    aria-label="Make cover"
+                    title="Make cover"
+                  >
+                    ★
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => removeFile(i)}
                   aria-label="Remove image"
+                  title="Remove"
                   style={{ color: "#dc2626" }}
                 >
                   ✕
-                </button>
-                <button
-                  type="button"
-                  onClick={() => moveFile(i, 1)}
-                  disabled={i === files.length - 1}
-                  aria-label="Move right"
-                >
-                  →
                 </button>
               </div>
             </div>
           ))}
         </div>
+      )}
+
+      {/* Add-more tile: shown until the 5-image cap is reached */}
+      {totalImages < MAX_IMAGES && (
+        <label
+          className="preview-item add-image-tile"
+          aria-label="Add another image"
+        >
+          + Add photo
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={(e) => {
+              if (e.target.files) addFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </label>
       )}
 
       <label className="field">
