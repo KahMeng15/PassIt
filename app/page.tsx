@@ -46,9 +46,18 @@ export default async function HomePage({
     <div>
       <div className="page-head">
         <h1>Borrow instead of buy</h1>
-        <Link href="/profile" aria-label="Your profile">
-          <span className="avatar-circle" />
-        </Link>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <Link
+            href="/colleges"
+            className="button secondary"
+            style={{ padding: "0.45rem 0.9rem", fontSize: "0.85rem" }}
+          >
+            Colleges
+          </Link>
+          <Link href="/profile" aria-label="Your profile">
+            <span className="avatar-circle" />
+          </Link>
+        </div>
       </div>
       <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}>
         Items UPM students are lending out right now. Need something only once? Borrow it.
