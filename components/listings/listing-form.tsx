@@ -83,8 +83,20 @@ export default function ListingForm({
   const [keptImageIds, setKeptImageIds] = useState<string[]>(
     existingImages.map((img) => img.id),
   );
+  const [brokenImageIds, setBrokenImageIds] = useState<string[]>([]);
 
-  const keptImages = existingImages.filter((img) => keptImageIds.includes(img.id));
+  const keptImages = existingImages.filter(
+    (img) => keptImageIds.includes(img.id) && !brokenImageIds.includes(img.id),
+  );
+
+  // A stored image that fails to load is useless to the owner — hide it from
+  // the form; it is treated as removed on save (not in keptImageIds).
+  function markImageBroken(imageId: string) {
+    setBrokenImageIds((prev) =>
+      prev.includes(imageId) ? prev : [...prev, imageId],
+    );
+    setKeptImageIds((prev) => prev.filter((id) => id !== imageId));
+  }
 
   function addFiles(selected: FileList) {
     const room = MAX_IMAGES - keptImageIds.length - files.length;
@@ -282,9 +294,8 @@ export default function ListingForm({
 
   const totalImages = keptImageIds.length + files.length;
 
-  // Layered-image pattern: a "NO IMAGE" fallback div always sits behind the
-  // <img>. Broken image URLs render nothing (alt=""), so the fallback shows
-  // through cleanly — no JS timing issues.
+  // Stored images that fail to load are marked broken and hidden — the owner
+  // sees only real photos, and they count as removed on save.
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 460, margin: "0 auto" }}>
@@ -295,37 +306,31 @@ export default function ListingForm({
       <div className="field">
         <label className="upload-dropzone">
           {files[0] ? (
-            <>
-              <div className="img-fallback">NO IMAGE</div>
-              <img
-                src={URL.createObjectURL(files[0])}
-                alt=""
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  borderRadius: "inherit",
-                }}
-              />
-            </>
+            <img
+              src={URL.createObjectURL(files[0])}
+              alt=""
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                borderRadius: "inherit",
+              }}
+            />
           ) : keptImages[0] ? (
-            <>
-              <div className="img-fallback">NO IMAGE</div>
-              <img
-                src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${keptImages[0].storage_path}`}
-                alt=""
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  borderRadius: "inherit",
-                }}
-              />
-            </>
+            <img
+              src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${keptImages[0].storage_path}`}
+              alt=""
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                borderRadius: "inherit",
+              }}
+            />
           ) : (
             "UPLOAD PHOTO"
           )}
@@ -349,10 +354,10 @@ export default function ListingForm({
         <div className="preview-grid" style={{ marginBottom: "1rem" }}>
           {keptImages.map((img, i) => (
             <div key={img.id} className="preview-item preview-badge">
-              <div className="img-fallback">NO IMAGE</div>
               <img
                 src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${img.storage_path}`}
                 alt=""
+                onError={() => markImageBroken(img.id)}
               />
               {i === 0 && <span className="cover-badge">Cover</span>}
               <div className="preview-actions">
