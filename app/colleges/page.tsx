@@ -32,6 +32,11 @@ export default function CollegesPage() {
     );
   }
 
+  function toggleAll() {
+    const allSelected = selected.length === COLLEGES.length;
+    setSelected(allSelected ? [] : COLLEGES.map((c) => c.id));
+  }
+
   function confirmSelection() {
     if (selected.length === 0) return;
     router.push(`/?college=${selected.join(",")}`);
@@ -43,6 +48,14 @@ export default function CollegesPage() {
       <p className="colleges-subtitle">
         You may pick more than 1 college if you want.
       </p>
+
+      <button
+        type="button"
+        className="button secondary colleges-select-all"
+        onClick={toggleAll}
+      >
+        {selected.length === COLLEGES.length ? "Deselect all" : "Select all"}
+      </button>
 
       <div className="colleges-grid">
         {COLLEGES.map((college) => {
