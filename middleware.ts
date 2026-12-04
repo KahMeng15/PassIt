@@ -34,9 +34,18 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // No Supabase session cookies → visitor can't be signed in. Skip the
+  // getUser() network call entirely for logged-out traffic (home, login, etc.).
+  const hasSessionCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.endsWith("-auth-token"));
+
+  let user: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"] = null;
+
+  if (hasSessionCookie) {
+    const result = await supabase.auth.getUser();
+    user = result.data.user;
+  }
 
   const isProtected = PROTECTED_ROUTES.some((route) =>
     request.nextUrl.pathname.startsWith(route),
@@ -44,7 +53,12 @@ export async function middleware(request: NextRequest) {
 
   const isSignupPath = request.nextUrl.pathname.startsWith("/signup");
 
-  if (isProtected && !user) {
+  // Never redirect API routes — they handle their own auth and return JSON.
+  // Redirecting a fetch() POST would silently turn the JSON response into
+  // an HTML page (this broke the signup form: it looked stuck on "Saving…").
+  const isApiRoute = request.nextUrl.pathname.startsWith("/api");
+
+  if (isProtected && !user && !isApiRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", request.nextUrl.pathname);
@@ -64,17 +78,32 @@ export async function middleware(request: NextRequest) {
   }
 
   // New users must finish signup before using the app.
-  if (user && !isSignupPath) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("profile_completed")
-      .eq("id", user.id)
-      .single();
+  // Once profile_completed is true it never flips back, so cache the verdict
+  // in a cookie and skip the profiles query on subsequent requests.
+  if (user && !isSignupPath && !isApiRoute) {
+    const completedCookie = request.cookies.get("sb-profile-completed");
 
-    if (!profile?.profile_completed) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/signup/complete";
-      return NextResponse.redirect(url);
+    if (completedCookie?.value !== user.id) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("profile_completed")
+        .eq("id", user.id)
+        .single();
+
+      if (profile?.profile_completed) {
+        // Keyed to the user id so a cookie left over from a previous
+        // account on the same browser can't skip someone else's check.
+        request.cookies.set("sb-profile-completed", user.id);
+        response.cookies.set("sb-profile-completed", user.id, {
+          httpOnly: true,
+          sameSite: "lax",
+          maxAge: 60 * 60 * 24 * 30,
+        });
+      } else {
+        const url = request.nextUrl.clone();
+        url.pathname = "/signup/complete";
+        return NextResponse.redirect(url);
+      }
     }
   }
 
