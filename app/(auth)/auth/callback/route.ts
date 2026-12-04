@@ -13,7 +13,9 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") ?? "email";
-  const next = searchParams.get("next") ?? "/colleges";
+  // Every sign-in goes through college selection first; deep-links via
+  // ?next= are handled after the user confirms their colleges.
+  const next = "/colleges";
 
   if (!tokenHash) {
     return NextResponse.redirect(`${origin}/login?error=missing_code`);
