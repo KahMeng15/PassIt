@@ -282,6 +282,10 @@ export default function ListingForm({
 
   const totalImages = keptImageIds.length + files.length;
 
+  // Layered-image pattern: a "NO IMAGE" fallback div always sits behind the
+  // <img>. Broken image URLs render nothing (alt=""), so the fallback shows
+  // through cleanly — no JS timing issues.
+
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 460, margin: "0 auto" }}>
       <h1 style={{ fontSize: "1.3rem" }}>
@@ -290,10 +294,13 @@ export default function ListingForm({
 
       <div className="field">
         <label className="upload-dropzone">
+          <div className="img-fallback">
+            {files[0] || keptImages[0] ? "" : "UPLOAD PHOTO"}
+          </div>
           {files[0] ? (
             <img
               src={URL.createObjectURL(files[0])}
-              alt="Cover preview"
+              alt=""
               style={{
                 position: "absolute",
                 inset: 0,
@@ -306,7 +313,7 @@ export default function ListingForm({
           ) : keptImages[0] ? (
             <img
               src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${keptImages[0].storage_path}`}
-              alt="Current cover"
+              alt=""
               style={{
                 position: "absolute",
                 inset: 0,
@@ -316,9 +323,7 @@ export default function ListingForm({
                 borderRadius: "inherit",
               }}
             />
-          ) : (
-            "UPLOAD PHOTO"
-          )}
+          ) : null}
           <input
             type="file"
             accept="image/*"
@@ -339,9 +344,10 @@ export default function ListingForm({
         <div className="preview-grid" style={{ marginBottom: "1rem" }}>
           {keptImages.map((img, i) => (
             <div key={img.id} className="preview-item preview-badge">
+              <div className="img-fallback">NO IMAGE</div>
               <img
                 src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${img.storage_path}`}
-                alt={`Current image ${i + 1}`}
+                alt=""
               />
               {i === 0 && <span className="cover-badge">Cover</span>}
               <div className="preview-actions">
@@ -366,7 +372,10 @@ export default function ListingForm({
               key={`${file.name}-${file.lastModified}`}
               className="preview-item preview-badge"
             >
-              <img src={URL.createObjectURL(file)} alt={`Preview ${i + 1}`} />
+              <img
+                src={URL.createObjectURL(file)}
+                alt=""
+              />
               {keptImages.length === 0 && i === 0 && (
                 <span className="cover-badge">Cover</span>
               )}
@@ -460,13 +469,17 @@ export default function ListingForm({
       </label>
 
       {!isEdit && PHONE_METHODS.includes(contactMethod) && (
-        <label className="field" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+        <label
+          className="field checkbox-field"
+          style={{ display: "flex", alignItems: "center", gap: "0.6rem", margin: "0 0 1rem" }}
+        >
           <input
             type="checkbox"
             checked={useMyNumber}
             onChange={(e) => setUseMyNumber(e.target.checked)}
+            style={{ width: "1.1rem", height: "1.1rem", margin: 0 }}
           />
-          <span style={{ marginBottom: 0 }}>Use my mobile number</span>
+          <span style={{ marginBottom: 0, fontSize: "0.9rem" }}>Use my mobile number</span>
         </label>
       )}
 
