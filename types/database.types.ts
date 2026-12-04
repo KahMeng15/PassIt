@@ -4,6 +4,7 @@
 
 export type ContactMethod = "whatsapp" | "sms" | "telegram" | "email";
 export type ListingStatus = "available" | "unavailable_temp" | "unavailable_perm" | "stale";
+export type ConfirmationResult = "available" | "temp" | "perm";
 
 export type Profile = {
   id: string;

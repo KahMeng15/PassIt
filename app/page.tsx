@@ -6,15 +6,15 @@ import type { ContactMethod } from "@/types/database.types";
 /**
  * Home feed — browse available items with search & filters.
  * Milestone 4 (Sarah: UI / Qaiyyum: queries & filters).
- * Search matches title/description; filters by contact method.
+ * Search matches title/description; filters by category and contact method.
  * Layout follows the wireframe "Main Page" screen.
  */
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; contact?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; contact?: string }>;
 }) {
-  const { q, contact } = await searchParams;
+  const { q, category, contact } = await searchParams;
   const query = q?.trim() ?? "";
   const contactFilter = CONTACT_METHODS.some((m) => m.value === contact)
     ? (contact as ContactMethod)
@@ -31,6 +31,9 @@ export default async function HomePage({
 
   if (query) {
     builder = builder.or(`title.ilike.%${query}%,description.ilike.%${query}%`);
+  }
+  if (category) {
+    builder = builder.eq("category", category);
   }
   if (contactFilter) {
     builder = builder.eq("contact_method", contactFilter);
@@ -79,6 +82,15 @@ export default async function HomePage({
           </button>
         </div>
         <div className="filter-bar">
+          <select name="category" defaultValue={category ?? ""} aria-label="Category">
+            <option value="">All categories</option>
+            <option value="shirts">Shirts &amp; uniforms</option>
+            <option value="electronics">Electronics</option>
+            <option value="gear">Tripods &amp; mics</option>
+            <option value="books">Books</option>
+            <option value="sports">Sports gear</option>
+            <option value="other">Other</option>
+          </select>
           <select name="contact" defaultValue={contactFilter ?? ""} aria-label="Contact method">
             <option value="">All contact methods</option>
             {CONTACT_METHODS.map((m) => (
@@ -90,7 +102,7 @@ export default async function HomePage({
           <button className="button outline" type="submit">
             Filter
           </button>
-          {(query || contactFilter) && (
+          {(query || category || contactFilter) && (
             <Link href="/" className="button outline">
               Clear
             </Link>
@@ -105,7 +117,7 @@ export default async function HomePage({
       {!listings?.length ? (
         <div className="empty-state">
           <p>
-            {query || contactFilter
+            {query || category || contactFilter
               ? "No items match your search. Try different keywords or filters."
               : "No items listed yet. Be the first to list one!"}
           </p>
