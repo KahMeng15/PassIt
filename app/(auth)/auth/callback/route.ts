@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") ?? "email";
-  const next = searchParams.get("next") ?? "/";
+  const next = searchParams.get("next") ?? "/colleges";
 
   if (!tokenHash) {
     return NextResponse.redirect(`${origin}/login?error=missing_code`);
