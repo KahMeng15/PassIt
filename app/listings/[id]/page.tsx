@@ -20,7 +20,9 @@ export default async function ListingDetailPage({
 
   const { data: listing } = await supabase
     .from("listings")
-    .select("*, listing_images(storage_path, sort_order), profiles(full_name, avatar_url)")
+    .select(
+      "*, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(full_name, avatar_url)",
+    )
     .eq("id", id)
     .single();
 
