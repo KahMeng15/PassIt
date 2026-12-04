@@ -21,10 +21,15 @@ const CATEGORY_OPTIONS = [
   "Other",
 ];
 
+/** Methods that work with a plain mobile number (vs. needing a handle). */
+const PHONE_METHODS: ContactMethod[] = ["whatsapp", "sms"];
+
 /**
  * Create-listing form — Milestone 3 (Sarah frontend / Qaiyyum backend).
- * Handles: title, description, price note, contact method + value,
- * and up to 5 image uploads into storage under `listing-images/<user-id>/`.
+ * Handles: title, description, category, price note, contact method + value
+ * (or "use my mobile number", resolved server-side so the phone is never in
+ * the browser's request to PostgREST), and up to 5 image uploads into storage
+ * under `listing-images/<user-id>/`.
  */
 export default function NewListingPage() {
   const router = useRouter();
@@ -37,6 +42,7 @@ export default function NewListingPage() {
   const [priceNote, setPriceNote] = useState("");
   const [contactMethod, setContactMethod] = useState<ContactMethod>("whatsapp");
   const [contactValue, setContactValue] = useState("");
+  const [useMyNumber, setUseMyNumber] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
 
   function addFiles(selected: FileList) {
@@ -72,30 +78,70 @@ export default function NewListingPage() {
       return;
     }
 
-    const { data: listing, error: insertError } = await supabase
-      .from("listings")
-      .insert({
-        owner_id: user.id,
-        title,
-        description,
-        category: category === "Other" ? null : category,
-        price_note: priceNote || null,
-        contact_method: contactMethod,
-        contact_value: contactValue,
-      })
-      .select("id")
-      .single();
-
-    if (insertError || !listing) {
-      setError(insertError?.message ?? "Could not create listing");
+    if (useMyNumber && !PHONE_METHODS.includes(contactMethod)) {
+      setError("Your mobile number can only be used for WhatsApp or SMS contact.");
       setSaving(false);
       return;
+    }
+
+    const categoryValue = category === "Other" ? null : category;
+    let listingId: string | null = null;
+
+    if (useMyNumber) {
+      // Phone stays private (the schema blocks client reads via a column-level
+      // grant): send only the flag and let the server resolve profiles.phone
+      // into contact_value.
+      const res = await fetch("/api/listings/create-with-phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          description,
+          category: categoryValue,
+          price_note: priceNote || null,
+          contact_method: contactMethod,
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setError(body?.error ?? "Could not create listing");
+        setSaving(false);
+        return;
+      }
+      listingId = (await res.json()).id;
+    } else {
+      if (!contactValue.trim()) {
+        setError("Please enter your contact handle, or tick \"use my mobile number\".");
+        setSaving(false);
+        return;
+      }
+
+      const { data: listing, error: insertError } = await supabase
+        .from("listings")
+        .insert({
+          owner_id: user.id,
+          title,
+          description,
+          category: categoryValue,
+          price_note: priceNote || null,
+          contact_method: contactMethod,
+          contact_value: contactValue.trim(),
+        })
+        .select("id")
+        .single();
+
+      if (insertError || !listing) {
+        setError(insertError?.message ?? "Could not create listing");
+        setSaving(false);
+        return;
+      }
+      listingId = listing.id;
     }
 
     // Upload images one by one (RLS restricts uploads to your own folder)
     for (let i = 0; i < Math.min(files.length, MAX_IMAGES); i++) {
       const file = files[i];
-      const path = `${user.id}/${listing.id}/${i}-${file.name}`;
+      const path = `${user.id}/${listingId}/${i}-${file.name}`;
       const { error: uploadError } = await supabase.storage
         .from(BUCKET)
         .upload(path, file);
@@ -107,13 +153,13 @@ export default function NewListingPage() {
       }
 
       await supabase.from("listing_images").insert({
-        listing_id: listing.id,
+        listing_id: listingId,
         storage_path: path,
         sort_order: i,
       });
     }
 
-    router.push(`/listings/${listing.id}`);
+    router.push(`/listings/${listingId}`);
   }
 
   const contactPlaceholder =
@@ -160,46 +206,6 @@ export default function NewListingPage() {
           Up to {MAX_IMAGES} images{files.length > 0 ? ` · ${files.length} selected` : ""}
         </p>
       </div>
-
-      {files.length > 0 && (
-        <div className="preview-grid" style={{ marginBottom: "1rem" }}>
-          {files.map((file, i) => (
-            <div
-              key={`${file.name}-${file.lastModified}`}
-              className="preview-item preview-badge"
-            >
-              <img src={URL.createObjectURL(file)} alt={`Preview ${i + 1}`} />
-              {i === 0 && <span className="cover-badge">Cover</span>}
-              <div className="preview-actions">
-                <button
-                  type="button"
-                  onClick={() => moveFile(i, -1)}
-                  disabled={i === 0}
-                  aria-label="Move left"
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  onClick={() => removeFile(i)}
-                  aria-label="Remove image"
-                  style={{ color: "#dc2626" }}
-                >
-                  ✕
-                </button>
-                <button
-                  type="button"
-                  onClick={() => moveFile(i, 1)}
-                  disabled={i === files.length - 1}
-                  aria-label="Move right"
-                >
-                  →
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
       <label className="field">
         <span>Item:</span>
@@ -259,15 +265,32 @@ export default function NewListingPage() {
         </select>
       </label>
 
-      <label className="field">
-        <span>Contact value * (phone number, @handle, or email)</span>
-        <input
-          value={contactValue}
-          onChange={(e) => setContactValue(e.target.value)}
-          required
-          placeholder={contactPlaceholder}
-        />
-      </label>
+      {PHONE_METHODS.includes(contactMethod) && (
+        <label className="field" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <input
+            type="checkbox"
+            checked={useMyNumber}
+            onChange={(e) => setUseMyNumber(e.target.checked)}
+          />
+          <span style={{ marginBottom: 0 }}>Use my mobile number</span>
+        </label>
+      )}
+
+      {useMyNumber ? (
+        <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
+          Borrowers will see a WhatsApp/SMS button — your number is never shown publicly.
+        </p>
+      ) : (
+        <label className="field">
+          <span>Contact value * (phone number, @handle, or email — hidden from the public)</span>
+          <input
+            value={contactValue}
+            onChange={(e) => setContactValue(e.target.value)}
+            required
+            placeholder={contactPlaceholder}
+          />
+        </label>
+      )}
 
       {files.length > 0 && (
         <div className="preview-grid" style={{ marginBottom: "1rem" }}>

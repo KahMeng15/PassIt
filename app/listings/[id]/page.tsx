@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { CONTACT_METHODS, contactLink, storagePublicUrl } from "@/lib/constants";
+import { CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import { ImageGallery } from "@/components/image-gallery";
 
@@ -8,7 +8,7 @@ import { ImageGallery } from "@/components/image-gallery";
  * Item detail page — Milestone 4 (Sarah).
  * Layout follows the wireframe "Borrower's POV" screen: nested white card with
  * owner row, photo, spec rows, like button, and a black "TEXT ME" pill button.
- * "Contact lender" deep links (wa.me / sms: / t.me / mailto) via contactLink().
+ * The contact href comes from the listing_contact_href RPC — see note below.
  */
 export default async function ListingDetailPage({
   params,
@@ -35,7 +35,6 @@ export default async function ListingDetailPage({
     price_note: string | null;
     category: string | null;
     contact_method: ContactMethod;
-    contact_value: string;
     updated_at: string;
     profiles?: { full_name: string | null; avatar_url: string | null } | null;
     listing_images?: { id: string; storage_path: string; sort_order: number }[];
@@ -46,13 +45,21 @@ export default async function ListingDetailPage({
 
   const contactLabel =
     CONTACT_METHODS.find((m) => m.value === l.contact_method)?.label ?? "Message";
-  const href = contactLink(l.contact_method, l.contact_value, listing);
   const ownerName = l.profiles?.full_name ?? "User";
   const updatedAt = new Date(l.updated_at).toLocaleDateString("en-MY", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
+
+  // contact_value is never readable by clients (column-level grant in the
+  // schema). The href comes from the listing_contact_href RPC, which returns
+  // only the deep link — the raw number/handle never reaches the browser.
+  const { data: contactHrefData } = await supabase.rpc("listing_contact_href", {
+    listing_id: id,
+  });
+  const contactHref: string =
+    (contactHrefData as string | null) ?? `/?contact=${listing.id}`;
 
   return (
     <div className="detail-card">
@@ -95,7 +102,7 @@ export default async function ListingDetailPage({
 
       <a
         className="button block"
-        href={href}
+        href={contactHref}
         target="_blank"
         rel="noopener noreferrer"
         style={{ marginTop: "1.25rem" }}
