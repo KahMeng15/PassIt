@@ -9,6 +9,9 @@ import type { ContactMethod } from "@/types/database.types";
 const MAX_IMAGES = 5;
 const BUCKET = "listing-images";
 
+/** Methods that work with a plain mobile number (vs. needing a handle). */
+const PHONE_METHODS: ContactMethod[] = ["whatsapp", "sms"];
+
 /**
  * Create-listing form — Milestone 3 (Sarah frontend / Qaiyyum backend).
  * Handles: title, description, price note, contact method + value,
@@ -25,6 +28,7 @@ export default function NewListingPage() {
   const [priceNote, setPriceNote] = useState("");
   const [contactMethod, setContactMethod] = useState<ContactMethod>("whatsapp");
   const [contactValue, setContactValue] = useState("");
+  const [useMyNumber, setUseMyNumber] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -42,29 +46,62 @@ export default function NewListingPage() {
       return;
     }
 
-    const { data: listing, error: insertError } = await supabase
-      .from("listings")
-      .insert({
-        owner_id: user.id,
-        title,
-        description,
-        price_note: priceNote || null,
-        contact_method: contactMethod,
-        contact_value: contactValue,
-      })
-      .select("id")
-      .single();
-
-    if (insertError || !listing) {
-      setError(insertError?.message ?? "Could not create listing");
+    if (useMyNumber && !PHONE_METHODS.includes(contactMethod)) {
+      setError("Your mobile number can only be used for WhatsApp or SMS contact.");
       setSaving(false);
       return;
+    }
+
+    let listingId: string | null = null;
+
+    if (useMyNumber) {
+      // Phone stays private (the schema blocks client reads via a column-level
+      // grant): send only the flag and let the server resolve profiles.phone
+      // into contact_value.
+      const res = await fetch("/api/listings/create-with-phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, description, price_note: priceNote || null, contact_method: contactMethod }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setError(body?.error ?? "Could not create listing");
+        setSaving(false);
+        return;
+      }
+      listingId = (await res.json()).id;
+    } else {
+      if (!contactValue.trim()) {
+        setError("Please enter your contact handle, or tick \"use my mobile number\".");
+        setSaving(false);
+        return;
+      }
+
+      const { data: listing, error: insertError } = await supabase
+        .from("listings")
+        .insert({
+          owner_id: user.id,
+          title,
+          description,
+          price_note: priceNote || null,
+          contact_method: contactMethod,
+          contact_value: contactValue.trim(),
+        })
+        .select("id")
+        .single();
+
+      if (insertError || !listing) {
+        setError(insertError?.message ?? "Could not create listing");
+        setSaving(false);
+        return;
+      }
+      listingId = listing.id;
     }
 
     // Upload images one by one (RLS restricts uploads to your own folder)
     for (let i = 0; i < Math.min(files.length, MAX_IMAGES); i++) {
       const file = files[i];
-      const path = `${user.id}/${listing.id}/${i}-${file.name}`;
+      const path = `${user.id}/${listingId}/${i}-${file.name}`;
       const { error: uploadError } = await supabase.storage
         .from(BUCKET)
         .upload(path, file);
@@ -76,13 +113,13 @@ export default function NewListingPage() {
       }
 
       await supabase.from("listing_images").insert({
-        listing_id: listing.id,
+        listing_id: listingId,
         storage_path: path,
         sort_order: i,
       });
     }
 
-    router.push(`/listings/${listing.id}`);
+    router.push(`/listings/${listingId}`);
   }
 
   return (
@@ -133,21 +170,38 @@ export default function NewListingPage() {
         </select>
       </label>
 
-      <label className="field">
-        <span>Contact value * (phone number, @handle, or email)</span>
-        <input
-          value={contactValue}
-          onChange={(e) => setContactValue(e.target.value)}
-          required
-          placeholder={
-            contactMethod === "email"
-              ? "you@upm.edu.my"
-              : contactMethod === "telegram"
-                ? "@yourhandle"
-                : "60123456789"
-          }
-        />
-      </label>
+      {PHONE_METHODS.includes(contactMethod) && (
+        <label className="field" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <input
+            type="checkbox"
+            checked={useMyNumber}
+            onChange={(e) => setUseMyNumber(e.target.checked)}
+          />
+          <span style={{ marginBottom: 0 }}>Use my mobile number</span>
+        </label>
+      )}
+
+      {useMyNumber ? (
+        <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
+          Borrowers will see a WhatsApp/SMS button — your number is never shown publicly.
+        </p>
+      ) : (
+        <label className="field">
+          <span>Contact value * (@handle or email — hidden from the public)</span>
+          <input
+            value={contactValue}
+            onChange={(e) => setContactValue(e.target.value)}
+            required
+            placeholder={
+              contactMethod === "email"
+                ? "you@upm.edu.my"
+                : contactMethod === "telegram"
+                  ? "@yourhandle"
+                  : "60123456789"
+            }
+          />
+        </label>
+      )}
 
       <label className="field">
         <span>Images (up to {MAX_IMAGES})</span>

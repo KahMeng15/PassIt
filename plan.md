@@ -10,7 +10,7 @@
 
 - **Platform:** Responsive web app (mobile-first design, works in any phone browser).
 - **Stack:** Next.js on **Vercel** (frontend) + **Supabase** (Postgres, Auth, Storage, Edge Functions).
-- **Auth:** Google Sign-In via Supabase Auth, restricted to `*@upm.edu.my` email domain to keep out outsiders, scammers, and phishers.
+- **Auth:** Passwordless email OTP via Supabase Auth — users enter their `*@upm.edu.my` email and type the 6-digit code emailed to them; no passwords to remember. Hard gate rejects non-UPM domains (client-side + server-side). Sessions last 30 days before re-authentication.
 - **Dual roles:** Every user can be both a lender (list items) and a borrower (browse & contact).
 
 ### Team & responsibilities
@@ -27,8 +27,9 @@
 ### MVP (must-haves)
 
 1. **Authentication**
-   - Sign in with Google (Supabase OAuth).
-   - Hard gate: reject sign-in if email domain is not `upm.edu.my` (redirect with a clear error message).
+   - Passwordless email OTP (Supabase): enter UPM email → 6-digit code by email → signed in.
+   - Hard gate: reject sign-in if email domain is not `upm.edu.my` (checked client-side, in the auth callback, and in middleware — non-UPM sessions are signed out and redirected with a clear error).
+   - 30-day refresh-token sessions: users stay signed in on a device for a month.
 
 2. **Item listings**
    - Create a listing: title, description, up to **5 images** (Supabase Storage), rental price note (free text / optional), and a **contact method** (WhatsApp / SMS / Telegram / Email — with the actual handle/number stored).
@@ -71,7 +72,7 @@ Supabase
   └─ RLS policies (users only edit own listings; public read of active listings)
 ```
 
-- **Vercel Cron** hits a Supabase Edge Function daily: it finds items whose last confirmation is older than the check interval, emails the lender (via Resend/Supabase SMTP), and flags items as stale if unconfirmed past the grace period.
+- **Vercel Cron** hits a Supabase Edge Function daily: it finds items whose last confirmation is older than the check interval, emails the lender (via Brevo), and flags items as stale if unconfirmed past the grace period.
 - Emails are transactional only (availability confirmation, welcome) — no marketing.
 
 ## 5. Data model (draft)
@@ -96,7 +97,7 @@ Supabase
 | 3 | Listings CRUD | **Qaiyyum** (backend) + **Sarah** (frontend) | Create/edit/delete form, Supabase Storage image upload (≤5), contact method picker |
 | 4 | Browse experience | **Qaiyyum** (queries/filters API) + **Sarah** (feed, item detail, contact deep links) | Feed with image cards, search + filters |
 | 5 | Availability system | **Qaiyyum** (status model, stale logic) + **Jana** (in-app nudge UI on login) | Temp w/ date, permanent, stale-item auto-hide |
-| 6 | Email availability checks | **Qaiyyum** (Edge Function + cron) + **Kah Meng** (email auth/links) | Vercel Cron + Supabase Edge Function + Resend, confirmation links back into the app |
+| 6 | Email availability checks | **Qaiyyum** (Edge Function + cron) + **Kah Meng** (email auth/links) | Vercel Cron + Supabase Edge Function + Brevo, confirmation links back into the app |
 | 7 | Stretch | **Sarah** (favorites, categories UI) + **Jana** (profiles, ratings UI) + **Kah Meng/Qaiyyum** (backend) | Favorites, profiles, ratings, categories |
 | 8 | Polish & review | **Jana** (design review) + all | Mobile-first styling pass, empty states, demo seed data, README + demo script |
 

@@ -2,7 +2,7 @@ import { getSession } from "@/lib/auth";
 
 /**
  * Profile page — stretch goal (Jana).
- * Shows display name, avatar from Google, joined date, and public listings.
+ * Shows display name, avatar (optional), joined date, and public listings.
  */
 export default async function ProfilePage() {
   const { profile } = await getSession();

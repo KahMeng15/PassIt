@@ -1,5 +1,111 @@
 import type { ContactMethod, Listing } from "@/types/database.types";
 
+// ============ Signup constants ============
+
+/** Base UPM email domain; any subdomain (e.g. student.upm.edu.my) is allowed. */
+export const ALLOWED_DOMAIN = "upm.edu.my";
+
+/**
+ * Check an email's domain against ALLOWED_DOMAIN, including subdomains.
+ * Exact match or "*.upm.edu.my" pass; lookalikes like "evilupm.edu.my" or
+ * "upm.edu.my.evil.com" do not.
+ */
+export function isUpmEmail(email: string): boolean {
+  const domain = email.split("@")[1]?.toLowerCase().trim();
+  if (!domain) return false;
+  return domain === ALLOWED_DOMAIN || domain.endsWith(`.${ALLOWED_DOMAIN}`);
+}
+
+/** Student year options shown in the signup completion form. */
+export const STUDENT_YEARS = [
+  "Year 1",
+  "Year 2",
+  "Year 3",
+  "Year 4",
+  "Year 5+",
+  "Postgraduate",
+  "Exchange student",
+] as const;
+
+/** UPM faculties for the signup dropdown. */
+export const UPM_FACULTIES = [
+  "Faculty of Agriculture",
+  "Faculty of Forestry & Environment",
+  "Faculty of Engineering",
+  "Faculty of Science",
+  "Faculty of Veterinary Medicine",
+  "Faculty of Medicine & Health Sciences",
+  "Faculty of Biotechnology & Biomolecular Sciences",
+  "Faculty of Computer Science & Information Technology",
+  "Faculty of Food Science & Technology",
+  "Faculty of Human Ecology",
+  "Faculty of Economics & Management",
+  "Faculty of Business & Economics",
+  "Faculty of Educational Studies",
+  "Faculty of Modern Languages & Communication",
+  "Faculty of Design & Architecture",
+  "Institute of Advanced Technology (ITMA)",
+  "Institute of Tropical Forestry & Forest Products (INTROP)",
+] as const;
+
+/** Sentinel value for students living off campus; has no blocks. */
+export const OFF_CAMPUS = "Off-campus accommodation";
+
+/** UPM residential colleges. "Off-campus accommodation" has no blocks. */
+export const UPM_COLLEGES = [
+  "Chancellor College (Kolej Canselor)",
+  "Sultan Alaeddin Suleiman Shah College (KOSASS)",
+  "Kolej Pendeta Za'ba (KPZ)",
+  "Kolej Tun Dr Ismail (KTDI)",
+  "Tenth College (K10)",
+  "Twelfth College (K12)",
+  "Fourteenth College (K14)",
+  "Tan Sri Aishah Ghani College (KTAG)",
+  "Tan Sri Mustaffa Babjee College (KMB)",
+  "Sri Rajang College (UPMS, Bintulu Campus)",
+  "KMR OnePUTRA Residence",
+  OFF_CAMPUS,
+] as const;
+
+/** Blocks per residential college; off-campus students don't pick a block. */
+export const COLLEGE_BLOCKS: Record<string, readonly string[]> = {
+  // KTDI (merged with former Kolej Kedua & Kelima)
+  "Kolej Tun Dr Ismail (KTDI)": [
+    // Original KTDI — flowers, Lembah zone
+    "Mawar", "Melati",
+    // Former Kolej Kedua — birds
+    "Merpati", "Enggang", "Rajawali", "Rajaudang", "Helang",
+    // Former Kolej Kelima — freshwater fish
+    "Jelawat", "Kalui", "Kelah",
+  ],
+  // KC (merged with former Kolej Keenam)
+  "Chancellor College (Kolej Canselor)": [
+    // Original KC — rice varieties
+    "Murni", "Masria", "Malinja", "Mahsuri",
+    // Former Kolej Keenam — fruits
+    "Cermai", "Delima", "Keranji", "Salak",
+  ],
+  // KOSASS (merged with former Kolej Tun Perak)
+  "Sultan Alaeddin Suleiman Shah College (KOSASS)": [
+    "Rusa", "Kijang", "Seladang", "Napuh", "Pelanduk",
+    "Blok A", "Blok B", "Blok C", "Blok D",
+  ],
+  "Kolej Pendeta Za'ba (KPZ)": ["Arif", "Bestari", "Bijaksana", "Cendekiawan", "Pintar"],
+  "Tan Sri Mustaffa Babjee College (KMB)": ["Blok A", "Blok B", "Blok C", "Blok D"],
+  "Tenth College (K10)": ["Blok A", "Blok B", "Blok C", "Blok D"],
+  // Serumpun zone — alphanumeric, L = Lelaki (male), P = Perempuan (female)
+  "Twelfth College (K12)": ["L1", "L2", "L3", "P1", "P2", "P3"],
+  "Fourteenth College (K14)": ["L1", "L2", "L3", "P1", "P2", "P3"],
+  "Tan Sri Aishah Ghani College (KTAG)": ["L1", "L2", "L3", "P1", "P2", "P3"],
+  "Sri Rajang College (UPMS, Bintulu Campus)": [
+    "Blok 1", "Blok 2", "Blok 3", "Blok 4", "Blok 5",
+    "Blok 6", "Blok 7", "Blok 8", "Blok 9", "Blok 10",
+  ],
+  // KMR OnePUTRA Residence (private-managed, UPM Holdings)
+  "KMR OnePUTRA Residence": ["Resak", "Kempas", "Merbau", "Cengal", "Kemuning"],
+  [OFF_CAMPUS]: [],
+};
+
 export const CONTACT_METHODS: { value: ContactMethod; label: string }[] = [
   { value: "whatsapp", label: "WhatsApp" },
   { value: "sms", label: "SMS" },

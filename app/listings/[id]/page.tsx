@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { storagePublicUrl } from "@/lib/constants";
+import type { ContactMethod } from "@/types/database.types";
 
 /**
  * Item detail page — Milestone 4 (Sarah).
@@ -30,11 +31,21 @@ export default async function ListingDetailPage({
     title: string;
     description: string;
     price_note: string | null;
+    contact_method: ContactMethod;
     listing_images?: { id: string; storage_path: string; sort_order: number }[];
   };
   const images: { id: string; storage_path: string; sort_order: number }[] = (
     l.listing_images ?? []
   ).sort((a, b) => a.sort_order - b.sort_order);
+
+  // contact_value is never readable by clients (column-level grant in the
+  // schema). The href comes from the listing_contact_href RPC, which returns
+  // only the deep link — the raw number/handle never reaches the browser.
+  const { data: contactHrefData } = await supabase.rpc("listing_contact_href", {
+    listing_id: id,
+  });
+  const contactHref: string =
+    (contactHrefData as string | null) ?? `/?contact=${listing.id}`;
 
   return (
     <article style={{ maxWidth: 720, margin: "0 auto" }}>
@@ -51,12 +62,7 @@ export default async function ListingDetailPage({
       <p style={{ color: "var(--muted)" }}>{l.price_note ?? "Contact for price"}</p>
       <p>{l.description}</p>
 
-      <a
-        className="button"
-        href={`/?contact=${listing.id}`}
-        // TODO (Sarah): replace with a real deep link using contactLink()
-        // from lib/constants.ts once the contact fields are rendered client-side.
-      >
+      <a className="button" href={contactHref}>
         Contact lender
       </a>
     </article>

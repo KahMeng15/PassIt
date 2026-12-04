@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isUpmEmail } from "@/lib/constants";
 
 const PROTECTED_ROUTES = ["/my-listings", "/listings/new", "/profile"];
 
@@ -41,11 +42,40 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith(route),
   );
 
+  const isSignupPath = request.nextUrl.pathname.startsWith("/signup");
+
   if (isProtected && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);
+  }
+
+  // UPM-only gate (defense in depth): the login form and auth callback both
+  // enforce @upm.edu.my, but any session created another way can't use
+  // protected routes either.
+  if (user) {
+    if (!isUpmEmail(user.email ?? "")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.searchParams.set("error", "invalid_domain");
+      return NextResponse.redirect(url);
+    }
+  }
+
+  // New users must finish signup before using the app.
+  if (user && !isSignupPath) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("profile_completed")
+      .eq("id", user.id)
+      .single();
+
+    if (!profile?.profile_completed) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/signup/complete";
+      return NextResponse.redirect(url);
+    }
   }
 
   return response;
