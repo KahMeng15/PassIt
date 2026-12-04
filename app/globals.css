@@ -85,6 +85,14 @@ body {
   color: var(--muted);
 }
 
+/* Compact buttons inside the header (e.g. Sign out) so the nav keeps the
+   logo left-aligned on narrow screens */
+.site-header .button {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+}
+
 /* Page title row with avatar (mockup: "Kolej Canselor" + black dot) */
 .page-head {
   display: flex;
