@@ -543,6 +543,13 @@ body {
   padding: 0.45rem 1.5rem;
 }
 
+/* Selected filter chip (college scope on the feed) */
+.button.outline.chip-active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
 .button.block {
   display: block;
   width: 100%;
