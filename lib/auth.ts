@@ -18,9 +18,14 @@ export const getSession = cache(async () => {
 
   if (!user) return { user: null, profile: null };
 
+  // Select only columns granted by the schema: the migration revokes
+  // table-level SELECT (phone and block are private), so select("*") would
+  // fail with a permission error and silently return a null profile.
   const { data: profile } = await supabase
     .from("profiles")
-    .select("*")
+    .select(
+      "id, email, full_name, avatar_url, phone, student_year, faculty, college, block, profile_completed, created_at",
+    )
     .eq("id", user.id)
     .single();
 

@@ -1,0 +1,178 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  STUDENT_YEARS,
+  UPM_FACULTIES,
+  UPM_COLLEGES,
+  COLLEGE_BLOCKS,
+  OFF_CAMPUS,
+} from "@/lib/constants";
+
+type Props = {
+  profile: {
+    email: string;
+    full_name: string | null;
+    phone: string | null;
+    student_year: string | null;
+    faculty: string | null;
+    college: string | null;
+    block: string | null;
+  };
+};
+
+const NO_BLOCK = "—"; // placeholder shown when off-campus is selected
+
+/**
+ * Profile editor — same fields as the signup completion form, minus the
+ * sign-up flow. Email is verified via OTP and read-only. Phone is optional;
+ * the college block depends on the chosen college.
+ */
+export function EditProfileForm({ profile }: Props) {
+  const router = useRouter();
+  const [fullName, setFullName] = useState(profile.full_name ?? "");
+  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [studentYear, setStudentYear] = useState(profile.student_year ?? "");
+  const [faculty, setFaculty] = useState(profile.faculty ?? "");
+  const [college, setCollege] = useState(profile.college ?? "");
+  const [block, setBlock] = useState(profile.block ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const blocks = useMemo(() => (college ? COLLEGE_BLOCKS[college] ?? [] : []), [college]);
+
+  function handleCollegeChange(value: string) {
+    setCollege(value);
+    setBlock(""); // reset block when the college changes
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSaved(false);
+
+    if (!fullName.trim()) return setError("Please enter your full name.");
+    if (!studentYear) return setError("Please select your current student year.");
+    if (!faculty) return setError("Please select your faculty.");
+    if (!college) return setError("Please select your college.");
+
+    setSaving(true);
+    const res = await fetch("/api/profile/complete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        full_name: fullName.trim(),
+        phone: phone.trim() || null,
+        student_year: studentYear,
+        faculty,
+        college,
+        block: college === OFF_CAMPUS ? null : block || null,
+      }),
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      setError(body?.error ?? "Could not save your profile. Please try again.");
+      setSaving(false);
+      return;
+    }
+
+    setSaving(false);
+    setSaved(true);
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label className="field">
+        <span>Full name</span>
+        <input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+      </label>
+
+      <label className="field">
+        <span>UPM email (verified via sign-in code)</span>
+        <input value={profile.email} readOnly disabled />
+      </label>
+
+      <label className="field">
+        <span>Mobile number (optional)</span>
+        <input
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="e.g. 0123456789"
+        />
+      </label>
+
+      <label className="field">
+        <span>Current student year</span>
+        <select value={studentYear} onChange={(e) => setStudentYear(e.target.value)} required>
+          <option value="" disabled>
+            Select year
+          </option>
+          {STUDENT_YEARS.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="field">
+        <span>Faculty</span>
+        <select value={faculty} onChange={(e) => setFaculty(e.target.value)} required>
+          <option value="" disabled>
+            Select faculty
+          </option>
+          {UPM_FACULTIES.map((f) => (
+            <option key={f} value={f}>
+              {f}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="field">
+        <span>College</span>
+        <select value={college} onChange={(e) => handleCollegeChange(e.target.value)} required>
+          <option value="" disabled>
+            Select college
+          </option>
+          {UPM_COLLEGES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="field">
+        <span>Block {college === OFF_CAMPUS ? "(not applicable)" : ""}</span>
+        <select
+          value={block}
+          onChange={(e) => setBlock(e.target.value)}
+          disabled={!college || college === OFF_CAMPUS}
+          required={!!college && college !== OFF_CAMPUS}
+        >
+          <option value="" disabled>
+            {college === OFF_CAMPUS ? NO_BLOCK : college ? "Select block" : "Select a college first"}
+          </option>
+          {blocks.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {error && <p className="error-text">{error}</p>}
+      {saved && !error && <p style={{ color: "var(--brand)" }}>Saved ✓</p>}
+
+      <button className="button" type="submit" disabled={saving}>
+        {saving ? "Saving…" : "Save changes"}
+      </button>
+    </form>
+  );
+}

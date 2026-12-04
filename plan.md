@@ -17,7 +17,7 @@
 
 | Member | Role |
 |---|---|
-| **Kah Meng** | Backend: auth & user management (Google OAuth, UPM domain gate, profiles, RLS on user data) |
+| **Kah Meng** | Backend: auth & user management (email OTP auth, UPM domain gate, profiles, RLS on user data) |
 | **Qaiyyum** | Backend: listings (listings schema, images/storage, availability system, cron email job) |
 | **Sarah** | Initial frontend design (all screens) and frontend coding for listings (create/edit form, browse feed, item detail) |
 | **Jana** | Review of frontend design; frontend coding for user management (auth screens, availability nudge UI, profile) |
@@ -47,7 +47,7 @@
 ### Nice-to-haves (stretch goals)
 
 5. **Saved items** — bookmark/favorite listings.
-6. **User profiles** — display name, avatar (from Google), joined date, and their public listings.
+6. **User profiles** — display name, avatar (optional), joined date, and their public listings.
 7. **Ratings** — simple thumbs-up / star ratings on lenders after contact (honor-system based, since transactions happen off-platform).
 8. **Categories/tags** — shirts & uniforms, electronics, tripods & mics, books, sports gear, etc.
 
@@ -65,7 +65,7 @@ Vercel (hosting, SSR/ISR pages, Vercel Cron triggers)
         │
         ▼
 Supabase
-  ├─ Auth (Google OAuth + email-domain restriction)
+  ├─ Auth (passwordless email OTP + email-domain restriction)
   ├─ Postgres (users, listings, images, availability checks)
   ├─ Storage (listing images, max 5 per item)
   ├─ Edge Functions (availability-check email sender)
@@ -93,7 +93,7 @@ Supabase
 | # | Milestone | Owner(s) | Notes |
 |---|---|---|---|
 | 1 | Project setup | **Kah Meng** | Next.js (App Router) + Supabase client, deploy to Vercel, env vars |
-| 2 | Auth | **Kah Meng** (backend) + **Jana** (frontend) | Google OAuth, UPM email-domain gate, profile row auto-created on first sign-in; Jana builds sign-in screens & error states |
+| 2 | Auth | **Kah Meng** (backend) + **Jana** (frontend) | Passwordless email OTP, UPM email-domain gate, profile row auto-created on first sign-in; Jana builds sign-in screens & error states |
 | 3 | Listings CRUD | **Qaiyyum** (backend) + **Sarah** (frontend) | Create/edit/delete form, Supabase Storage image upload (≤5), contact method picker |
 | 4 | Browse experience | **Qaiyyum** (queries/filters API) + **Sarah** (feed, item detail, contact deep links) | Feed with image cards, search + filters |
 | 5 | Availability system | **Qaiyyum** (status model, stale logic) + **Jana** (in-app nudge UI on login) | Temp w/ date, permanent, stale-item auto-hide |
@@ -103,7 +103,7 @@ Supabase
 
 ## 7. Anti-scam stance (why the UPM gate matters)
 
-- Only `@upm.edu.my` Google accounts can sign in — no anonymous outsiders.
+- Only `@upm.edu.my` accounts can sign in (verified via OTP email) — no anonymous outsiders.
 - No payments inside the app means PassIt never touches money, which cuts the biggest scam surface.
 - Contact happens via verified personal channels (WhatsApp/Telegram/etc.), so users can see who they're talking to.
 - Future hardening: report-listing button, rating-based trust signals.

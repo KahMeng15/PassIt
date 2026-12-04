@@ -3,8 +3,7 @@ import type { NextConfig } from "next";
 /**
  * Modern security headers. These apply to every response Vercel serves.
  * - HSTS: force HTTPS, includes preloading
- * - CSP: scripts/styles/images limited to first-party + Supabase + Google
- *   avatars; blocks inline event handlers that aren't Next's hydration script
+ * - CSP: scripts/styles/images limited to first-party + Supabase; blocks inline event handlers that aren't Next's hydration script
  *   (Next requires 'unsafe-inline' for its inline bootstrap script).
  * - X-Frame-Options / frame-ancestors: clickjacking protection
  * - X-Content-Type-Options: stops MIME sniffing
@@ -28,7 +27,7 @@ const securityHeaders = [
       // Dev also needs 'unsafe-eval' for react-refresh; prod stays strict.
       `script-src 'self' 'unsafe-inline' ${isDev ? "'unsafe-eval' " : ""}https://cdn.jsdelivr.net`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://*.supabase.co https://lh3.googleusercontent.com",
+      "img-src 'self' data: blob: https://*.supabase.co",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
       "font-src 'self' data:",
       "object-src 'none'",

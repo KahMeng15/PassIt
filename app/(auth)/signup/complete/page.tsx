@@ -5,7 +5,7 @@ import { CompleteSignupForm } from "./complete-signup-form";
 /**
  * Signup completion form — shown after first sign-in (middleware redirects
  * anyone whose profile isn't completed here). With email OTP there's no
- * Google profile to prefill; the name starts empty and the email comes from
+ * verified email to prefill; the name starts empty and the email comes from
  * the verified OTP address.
  */
 export default async function CompleteSignupPage() {
