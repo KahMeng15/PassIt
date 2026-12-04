@@ -8,6 +8,11 @@ const PROTECTED_ROUTES = ["/my-listings", "/listings/new", "/profile"];
  * protected routes to signed-in users.
  */
 export async function middleware(request: NextRequest) {
+  // Dev preview pages must render without Supabase env vars / sign-in
+  if (request.nextUrl.pathname.startsWith("/dev")) {
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

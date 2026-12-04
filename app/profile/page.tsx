@@ -1,23 +1,135 @@
+import Link from "next/link";
 import { getSession } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
 
 /**
  * Profile page — stretch goal (Jana).
- * Shows display name, avatar from Google, joined date, and public listings.
+ * Layout follows the wireframe "Profile View" screen: avatar + name with a
+ * back arrow, "Rental's collection:" photo strip, Likes row, and a
+ * "History:" list of the user's listings with availability status.
  */
 export default async function ProfilePage() {
-  const { profile } = await getSession();
+  const { user, profile } = await getSession();
+  if (!user) return null; // middleware already redirects
+
+  const supabase = await createClient();
+  const { data: listings } = await supabase
+    .from("listings")
+    .select("*, listing_images(storage_path, sort_order)")
+    .eq("owner_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const rows = (listings ?? []) as Array<{
+    id: string;
+    title: string;
+    status: keyof typeof LISTING_STATUS_LABELS;
+    listing_images?: { id: string; storage_path: string; sort_order: number }[];
+  }>;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
   return (
-    <div style={{ maxWidth: 480, margin: "0 auto", textAlign: "center" }}>
-      <h1>Profile</h1>
-      {profile ? (
-        <>
-          <p>{profile.full_name ?? "Anonymous student"}</p>
-          <p style={{ color: "var(--muted)" }}>{profile.email}</p>
-        </>
-      ) : (
-        <p className="error-text">Not signed in.</p>
-      )}
+    <div style={{ maxWidth: 640, margin: "0 auto" }}>
+      {/* Wireframe top row: black avatar circle + username, back arrow */}
+      <div className="profile-top-row">
+        {profile?.avatar_url ? (
+          <img className="avatar-circle" src={profile.avatar_url} alt="You" />
+        ) : (
+          <span className="avatar-circle" />
+        )}
+        <span className="profile-username">
+          {profile?.full_name ?? "User"}
+        </span>
+        <Link href="/" className="profile-back" aria-label="Back to home">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M19 12H5" />
+            <path d="m12 19-7-7 7-7" />
+          </svg>
+        </Link>
+      </div>
+
+      <section style={{ marginBottom: "1.25rem" }}>
+        <h2 className="profile-section-title">Rental&apos;s collection:</h2>
+        {!rows.length ? (
+          <div className="empty-state">
+            <p>You haven&apos;t listed anything yet.</p>
+            <Link href="/listings/new" className="button">
+              + List an item
+            </Link>
+          </div>
+        ) : (
+          <div className="collection-strip">
+            {rows.map((listing) => {
+              const cover = listing.listing_images?.[0]?.storage_path;
+              return (
+                <Link
+                  key={listing.id}
+                  href={`/listings/${listing.id}`}
+                  className="collection-thumb"
+                  title={listing.title}
+                >
+                  {cover ? (
+                    <img
+                      src={storagePublicUrl(supabaseUrl, cover)}
+                      alt={listing.title}
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section style={{ marginBottom: "2rem" }}>
+        <h2 className="profile-section-title">History:</h2>
+        {!rows.length ? (
+          <p style={{ color: "var(--muted)" }}>No listings yet.</p>
+        ) : (
+          <ul className="history-list">
+            {rows.map((listing) => (
+              <li key={listing.id}>
+                <Link href={`/listings/${listing.id}`} className="history-item">
+                  <span className="history-thumb" />
+                  <span className="history-lines">
+                    <span className="history-line primary">{listing.title}</span>
+                    <span className="history-line">
+                      {LISTING_STATUS_LABELS[listing.status]}
+                    </span>
+                  </span>
+                  <span className="history-check">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
