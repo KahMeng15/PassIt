@@ -734,6 +734,15 @@ body {
   cursor: pointer;
 }
 
+/* Drag-to-reorder thumbnails */
+.preview-item[draggable="true"] {
+  cursor: grab;
+}
+
+.preview-item.dragging {
+  opacity: 0.45;
+}
+
 /* ---------- Mobile responsiveness ---------- */
 @media (max-width: 640px) {
   /* Fluid page padding */

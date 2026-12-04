@@ -84,6 +84,7 @@ export default function ListingForm({
     existingImages.map((img) => img.id),
   );
   const [brokenImageIds, setBrokenImageIds] = useState<string[]>([]);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   const keptImages = existingImages.filter(
     (img) => keptImageIds.includes(img.id) && !brokenImageIds.includes(img.id),
@@ -108,20 +109,34 @@ export default function ListingForm({
     setFiles(files.filter((_, i) => i !== index));
   }
 
-  function moveFile(index: number, dir: -1 | 1) {
-    const target = index + dir;
-    if (target < 0 || target >= files.length) return;
-    const next = [...files];
-    [next[index], next[target]] = [next[target], next[index]];
-    setFiles(next);
+  // Drag-to-reorder across the combined strip (existing + new images).
+  // Indices run over the unified list: kept images first, then local files.
+  function reorder(from: number, to: number) {
+    if (from === to) return;
+    const keptCount = keptImages.length;
+    if (from < keptCount) {
+      // Reordering existing images among themselves (position 0 = cover)
+      const ids = keptImages.map((img) => img.id);
+      const [moved] = ids.splice(from, 1);
+      ids.splice(Math.min(to, keptCount - 1), 0, moved);
+      setKeptImageIds(ids);
+    } else {
+      const fromLocal = from - keptCount;
+      const next = [...files];
+      const [moved] = next.splice(fromLocal, 1);
+      const clampedTo = Math.max(0, Math.min(to - keptCount, next.length));
+      next.splice(clampedTo, 0, moved);
+      setFiles(next);
+    }
   }
 
-  /** Make a pending local image the cover (swap it to the front). */
-  function makeCover(index: number) {
-    if (index <= 0) return;
-    const next = [...files];
-    [next[0], next[index]] = [next[index], next[0]];
-    setFiles(next);
+  function onThumbDragStart(index: number) {
+    setDragIndex(index);
+  }
+
+  function onThumbDrop(index: number) {
+    if (dragIndex !== null) reorder(dragIndex, index);
+    setDragIndex(null);
   }
 
   function toggleImage(imageId: string) {
@@ -158,11 +173,12 @@ export default function ListingForm({
 
     const categoryValue = category === "Other" ? null : category;
 
-    // The full ordered image list after this save: kept existing paths first,
-    // then new uploads — used to rewrite sort_order on edit.
-    const keptPaths = existingImages
-      .filter((img) => keptImageIds.includes(img.id))
-      .sort((a, b) => a.sort_order - b.sort_order)
+    // The full ordered image list after this save, in the owner's visual
+    // order (kept images follow keptImageIds order, which drag-reordering
+    // mutates; new uploads are appended). Used to rewrite sort_order on edit.
+    const keptPaths = keptImageIds
+      .map((id) => existingImages.find((img) => img.id === id))
+      .filter((img): img is ExistingImage => Boolean(img) && !brokenImageIds.includes(img!.id))
       .map((img) => img.storage_path);
 
     let listingId: string;
@@ -358,10 +374,19 @@ export default function ListingForm({
         </p>
       </div>
 
-      {keptImages.length > 0 && (
-        <div className="preview-grid" style={{ marginBottom: "1rem" }}>
+      {/* Unified thumbnail strip: existing + new photos, drag to reorder.
+          Position 0 is the cover. "+ Add photo" sits inline at the end. */}
+      <div className="preview-grid" style={{ marginBottom: "1rem" }}>
           {keptImages.map((img, i) => (
-            <div key={img.id} className="preview-item preview-badge">
+            <div
+              key={img.id}
+              className={`preview-item preview-badge${dragIndex === i ? " dragging" : ""}`}
+              draggable
+              onDragStart={() => onThumbDragStart(i)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={() => onThumbDrop(i)}
+              onDragEnd={() => setDragIndex(null)}
+            >
               <img
                 src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${img.storage_path}`}
                 alt=""
@@ -373,45 +398,6 @@ export default function ListingForm({
                   type="button"
                   onClick={() => toggleImage(img.id)}
                   aria-label="Remove image"
-                  style={{ color: "#dc2626" }}
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {files.length > 0 && (
-        <div className="preview-grid" style={{ marginBottom: "1rem" }}>
-          {files.map((file, i) => (
-            <div
-              key={`${file.name}-${file.lastModified}`}
-              className="preview-item preview-badge"
-            >
-              <img
-                src={URL.createObjectURL(file)}
-                alt=""
-              />
-              {keptImages.length === 0 && i === 0 && (
-                <span className="cover-badge">Cover</span>
-              )}
-              <div className="preview-actions">
-                {i === 0 && keptImages.length === 0 ? null : (
-                  <button
-                    type="button"
-                    onClick={() => makeCover(i)}
-                    aria-label="Make cover"
-                    title="Make cover"
-                  >
-                    ★
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => removeFile(i)}
-                  aria-label="Remove image"
                   title="Remove"
                   style={{ color: "#dc2626" }}
                 >
@@ -420,27 +406,51 @@ export default function ListingForm({
               </div>
             </div>
           ))}
-        </div>
-      )}
 
-      {/* Add-more tile: shown until the 5-image cap is reached */}
-      {totalImages < MAX_IMAGES && (
-        <label
-          className="preview-item add-image-tile"
-          aria-label="Add another image"
-        >
-          + Add photo
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={(e) => {
-              if (e.target.files) addFiles(e.target.files);
-              e.target.value = "";
-            }}
-          />
-        </label>
-      )}
+          {files.map((file, i) => {
+            const unifiedIndex = keptImages.length + i;
+            return (
+              <div
+                key={`${file.name}-${file.lastModified}`}
+                className={`preview-item preview-badge${dragIndex === unifiedIndex ? " dragging" : ""}`}
+                draggable
+                onDragStart={() => onThumbDragStart(unifiedIndex)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => onThumbDrop(unifiedIndex)}
+                onDragEnd={() => setDragIndex(null)}
+              >
+                <img src={URL.createObjectURL(file)} alt="" />
+                {unifiedIndex === 0 && <span className="cover-badge">Cover</span>}
+                <div className="preview-actions">
+                  <button
+                    type="button"
+                    onClick={() => removeFile(i)}
+                    aria-label="Remove image"
+                    title="Remove"
+                    style={{ color: "#dc2626" }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+
+          {totalImages < MAX_IMAGES && (
+            <label className="preview-item add-image-tile" aria-label="Add another image">
+              + Add photo
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => {
+                  if (e.target.files) addFiles(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          )}
+      </div>
 
       <label className="field">
         <span>Item:</span>
