@@ -294,36 +294,41 @@ export default function ListingForm({
 
       <div className="field">
         <label className="upload-dropzone">
-          <div className="img-fallback">
-            {files[0] || keptImages[0] ? "" : "UPLOAD PHOTO"}
-          </div>
           {files[0] ? (
-            <img
-              src={URL.createObjectURL(files[0])}
-              alt=""
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: "inherit",
-              }}
-            />
+            <>
+              <div className="img-fallback">NO IMAGE</div>
+              <img
+                src={URL.createObjectURL(files[0])}
+                alt=""
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  borderRadius: "inherit",
+                }}
+              />
+            </>
           ) : keptImages[0] ? (
-            <img
-              src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${keptImages[0].storage_path}`}
-              alt=""
-              style={{
-                position: "absolute",
-                inset: 0,
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-                borderRadius: "inherit",
-              }}
-            />
-          ) : null}
+            <>
+              <div className="img-fallback">NO IMAGE</div>
+              <img
+                src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${keptImages[0].storage_path}`}
+                alt=""
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  borderRadius: "inherit",
+                }}
+              />
+            </>
+          ) : (
+            "UPLOAD PHOTO"
+          )}
           <input
             type="file"
             accept="image/*"
