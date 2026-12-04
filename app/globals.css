@@ -675,3 +675,80 @@ body {
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
 }
+
+/* ---------- Mobile responsiveness ---------- */
+@media (max-width: 640px) {
+  /* Fluid page padding */
+  .container {
+    padding: 1rem 0.75rem;
+  }
+
+  /* Site header: keep items on one row, tighter spacing */
+  .site-header {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .site-header nav {
+    gap: 0.6rem;
+  }
+
+  .site-header nav a {
+    font-size: 0.85rem;
+  }
+
+  /* Feed: stack the filter dropdowns below the search bar */
+  .filter-bar {
+    flex-wrap: wrap;
+  }
+
+  .filter-bar select {
+    flex: 1 1 45%;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* Feed cards: single column on phones */
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Detail page spec rows stay readable */
+  .spec-row {
+    flex-wrap: wrap;
+  }
+
+  /* Forms: full-width fields, no side gutters crowding */
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+  }
+
+  /* College grid: 2 columns on narrow screens (3 fits down to ~360px,
+     2 is comfortable) */
+  .colleges-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Profile: smaller collection thumbs so 3 fit per row */
+  .collection-thumb {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  /* History rows: prevent long titles from pushing the check icon out */
+  .history-item {
+    gap: 0.6rem;
+  }
+}
+
+@media (max-width: 380px) {
+  /* Very narrow phones: keep labels legible */
+  .college-name {
+    font-size: 0.7rem;
+  }
+
+  .site-header nav a {
+    font-size: 0.8rem;
+  }
+}
