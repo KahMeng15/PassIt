@@ -49,6 +49,10 @@ export async function POST(request: Request) {
       faculty,
       college,
       block: college === OFF_CAMPUS ? null : block,
+      // Only overwrite the avatar when a new picture was uploaded
+      ...(typeof body?.avatar_url === "string" && body.avatar_url
+        ? { avatar_url: body.avatar_url }
+        : {}),
       profile_completed: true,
     })
     .eq("id", user.id);
