@@ -28,6 +28,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [sentNotice, setSentNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const shownError = error ?? (urlError && ERROR_MESSAGES[urlError]) ?? null;
@@ -60,6 +61,8 @@ export default function LoginPage() {
 
     setLoading(false);
     setStep("otp");
+    // Confirmation copy per request: shown at the bottom of the code step
+    setSentNotice("Check your email for the sign-in code.");
   }
 
   async function handleVerifyOtp(e: React.FormEvent) {
@@ -93,13 +96,12 @@ export default function LoginPage() {
     <div style={{ maxWidth: 420, margin: "4rem auto", textAlign: "center" }}>
       <h1>Sign in to PassIt</h1>
       <p style={{ color: "var(--muted)" }}>
-        Only UPM accounts (@upm.edu.my) can sign in. No password — we email you a code.
+        Only UPM accounts (@upm.edu.my).
       </p>
 
       {step === "email" ? (
         <form onSubmit={handleRequestOtp}>
           <label className="field">
-            <span>UPM email</span>
             <input
               type="email"
               value={email}
@@ -150,6 +152,12 @@ export default function LoginPage() {
       )}
 
       {shownError && <p className="error-text" style={{ marginTop: "1rem" }}>{shownError}</p>}
+
+      {step === "otp" && sentNotice && !shownError && (
+        <p style={{ color: "var(--muted)", marginTop: "1.25rem", fontSize: "0.9rem" }}>
+          {sentNotice}
+        </p>
+      )}
     </div>
   );
 }

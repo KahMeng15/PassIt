@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
 import { EditProfileForm } from "./edit-profile-form";
+import { SignOutButton } from "@/components/sign-out-button";
 
 /**
  * Profile page — stretch goal (Jana) + Auth milestone (profile editing).
@@ -152,6 +153,11 @@ export default async function ProfilePage() {
           <p className="error-text">Not signed in.</p>
         )}
       </section>
+
+      {/* Sign out at the very bottom of the page, centered */}
+      <div className="profile-signout">
+        <SignOutButton />
+      </div>
     </div>
   );
 }
