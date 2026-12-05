@@ -568,6 +568,13 @@ button.colleges-select-all {
   padding: 0.45rem 1.5rem;
 }
 
+/* Selected filter chip (college scope on the feed) */
+.button.outline.chip-active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
 .button.block {
   display: block;
   width: 100%;
@@ -628,6 +635,26 @@ button.colleges-select-all {
   height: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+/* Clean fallback behind images: shows "NO IMAGE" when the img fails */
+.img-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--photo);
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+}
+
+.preview-item {
+  position: relative;
+}
+
+.preview-item img {
+  position: relative;
 }
 
 .error-text {
@@ -707,6 +734,45 @@ button.colleges-select-all {
   font-size: 0.6rem;
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
+}
+
+/* "+ Add photo" tile — dashed outline, same size as a thumbnail */
+.add-image-tile {
+  width: 96px;
+  height: 72px;
+  border: 2px dashed var(--border);
+  border-radius: 0.6rem;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--card);
+  position: relative;
+  overflow: hidden;
+}
+
+.add-image-tile:hover {
+  border-color: var(--muted);
+}
+
+.add-image-tile input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Drag-to-reorder thumbnails */
+.preview-item[draggable="true"] {
+  cursor: grab;
+}
+
+.preview-item.dragging {
+  opacity: 0.45;
 }
 
 /* ---------- Mobile responsiveness ---------- */
