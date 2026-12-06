@@ -209,6 +209,11 @@ export default async function ProfilePage() {
           <p className="error-text">Not signed in.</p>
         )}
       </section>
+
+      {/* Sign out at the very bottom of the page, centered */}
+      <div className="profile-signout">
+        <SignOutButton />
+      </div>
     </div>
   );
 }

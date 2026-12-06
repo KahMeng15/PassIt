@@ -295,11 +295,13 @@ body {
   margin: 0 0 1rem;
 }
 
-.colleges-select-all {
+button.colleges-select-all {
   display: block;
   margin: 0 auto 1.5rem;
   padding: 0.45rem 1.25rem;
   font-size: 0.9rem;
+  font-family: inherit;
+  text-align: center;
 }
 
 .colleges-grid {
@@ -335,6 +337,25 @@ body {
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 600;
+  overflow: hidden;
+}
+
+/* College logo image fills the circle; .contain fits wide logos whole */
+.college-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.college-circle img.contain {
+  object-fit: contain;
+  padding: 0.45rem;
+}
+
+.college-abbr {
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .college-item:hover .college-circle {
@@ -342,10 +363,10 @@ body {
 }
 
 /* Selected state: filled circle + label emphasis */
+/* Selected state: thicker black ring + bold label (works with logo fills) */
 .college-item.selected .college-circle {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #fff;
+  border: 3px solid var(--brand);
+  box-shadow: 0 0 0 2px #fff inset;
 }
 
 .college-item.selected .college-name {
@@ -365,6 +386,10 @@ body {
 }
 
 /* History list: circle thumb + text lines + check icon */
+.profile-signout {
+  text-align: center;
+  padding-bottom: 2rem;
+}
 .history-list {
   list-style: none;
   margin: 0;
