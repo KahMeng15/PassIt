@@ -11,10 +11,13 @@ import ListingForm, { type EditableListing } from "@/components/listings/listing
  */
 export default async function EditListingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   const { id } = await params;
+  const { from } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -63,5 +66,11 @@ export default async function EditListingPage({
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((img) => ({ id: img.id, storage_path: img.storage_path, sort_order: img.sort_order }));
 
-  return <ListingForm initial={initial} existingImages={existingImages} />;
+  return (
+    <ListingForm
+      initial={initial}
+      existingImages={existingImages}
+      fromMyListings={from === "my-listings"}
+    />
+  );
 }
