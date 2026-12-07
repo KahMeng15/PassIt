@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { CATEGORY_OPTIONS, CONTACT_METHODS } from "@/lib/constants";
+import { CATEGORY_OPTIONS, CONTACT_METHODS, isPhoneNumber, normalizePhone } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import Combobox from "@/components/combobox";
 import BackButton from "@/components/back-button";
 import ContactMethodDropdown from "@/components/contact-method-dropdown";
+import { compressImage } from "@/lib/image-compression";
 
 const MAX_IMAGES = 5;
 const BUCKET = "listing-images";
@@ -185,6 +186,14 @@ export default function ListingForm({
     }
 
     const categoryValue = category === "Other" ? null : category;
+    // Store phone contacts in international form (6012...): wa.me links and
+    // most SMS handlers need the country code, but users type 012....
+    const normalizedContact =
+      (contactMethod === "whatsapp" || contactMethod === "sms") &&
+      isPhoneNumber(contactValue) &&
+      contactValue.replace(/\D/g, "").startsWith("0")
+        ? normalizePhone(contactValue)
+        : contactValue.trim();
     // price_note from the Rental Type selector: free = "Free", paid = "RM <n>"
     const priceNoteValue =
       rentalType === "free"
@@ -212,7 +221,7 @@ export default function ListingForm({
           category: categoryValue,
           price_note: priceNoteValue,
           contact_method: contactMethod,
-          ...(useMyNumber ? {} : { contact_value: contactValue.trim() }),
+          ...(useMyNumber ? {} : { contact_value: normalizedContact }),
         })
         .eq("id", initial.id);
 
@@ -260,7 +269,7 @@ export default function ListingForm({
           category: categoryValue,
           price_note: priceNoteValue,
           contact_method: contactMethod,
-          contact_value: contactValue.trim(),
+          contact_value: normalizedContact,
         })
         .select("id")
         .single();
@@ -277,7 +286,8 @@ export default function ListingForm({
     const baseIndex = keptPaths.length;
     const uploadedPaths: string[] = [];
     for (let i = 0; i < Math.min(files.length, MAX_IMAGES - baseIndex); i++) {
-      const file = files[i];
+      // Compress for web (max 1920px long edge, WebP ~80%) before upload.
+      const file = await compressImage(files[i]);
       const path = `${user.id}/${listingId}/${Date.now()}-${i}-${file.name}`;
       const { error: uploadError } = await supabase.storage
         .from(BUCKET)
@@ -594,6 +604,17 @@ export default function ListingForm({
           <input
             value={contactValue}
             onChange={(e) => setContactValue(e.target.value)}
+            onBlur={() => {
+              // WhatsApp/SMS links need the international form (6012...), but
+              // Malaysians type 012... — add the country code on blur.
+              if (
+                (contactMethod === "whatsapp" || contactMethod === "sms") &&
+                isPhoneNumber(contactValue) &&
+                contactValue.replace(/\D/g, "").startsWith("0")
+              ) {
+                setContactValue(normalizePhone(contactValue));
+              }
+            }}
             required
             placeholder={contactPlaceholder}
           />

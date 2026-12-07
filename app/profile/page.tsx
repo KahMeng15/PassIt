@@ -1,16 +1,30 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
-import { SignOutButton } from "@/components/sign-out-button";
 import { EditProfileForm } from "./edit-profile-form";
+import { SignOutButton } from "@/components/sign-out-button";
+import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
+
+/** Maps a profile.college value (UPM_COLLEGES entries) to a logo id in public/colleges/. */
+const COLLEGE_LOGO_IDS: Record<string, string> = {
+  "Chancellor College (Kolej Canselor)": "kc",
+  "Sultan Alaeddin Suleiman Shah College (KOSASS)": "kosass",
+  "Kolej Pendeta Za'ba (KPZ)": "kpz",
+  "Kolej Tun Dr Ismail (KTDI)": "ktdi",
+  "Tenth College (K10)": "k10",
+  "Twelfth College (K12)": "k12",
+  "Fourteenth College (K14)": "k14",
+  "Tan Sri Aishah Ghani College (KTAG)": "ktag",
+  "Tan Sri Mustaffa Babjee College (KMB)": "kmb",
+  "Sri Rajang College (UPMS, Bintulu Campus)": "upms",
+};
 
 /**
  * Profile page — stretch goal (Jana) + Auth milestone (profile editing).
- * Layout follows the wireframe "Profile View" screen: avatar + name with a
- * back arrow, "Rental's collection:" photo strip, and a "History:" list of
- * the user's listings with availability status — followed by the editable
- * signup-fields form (name, phone, year, faculty, college, block).
+ * Layout follows the wireframe "Profile View" screen: avatar + name (with
+ * UPM-verified chip and college badge), stats row, "Rental's collection:"
+ * photo strip, and a "History:" list of the user's listings with
+ * availability status — followed by the editable profile-details form.
  */
 export default async function ProfilePage() {
   const { user, profile } = await getSession();
@@ -33,6 +47,16 @@ export default async function ProfilePage() {
   }>;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const activeCount = rows.filter(
+    (r) => r.status === "available",
+  ).length;
+  const joined = profile?.created_at
+    ? new Date(profile.created_at).toLocaleDateString("en-MY", {
+        month: "short",
+        year: "numeric",
+      })
+    : null;
+  const collegeLogo = COLLEGE_LOGO_IDS[profile?.college ?? ""];
 
   // Liked items: the user's likes joined to listings. RLS in
   // 0004_listing_likes.sql lets a user read all likes (counts are public);
@@ -62,16 +86,8 @@ export default async function ProfilePage() {
 
   return (
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
-      {/* Wireframe top row: black avatar circle + username, back arrow */}
+      {/* Wireframe top row: back arrow, avatar, username, college badge */}
       <div className="profile-top-row">
-        {profile?.avatar_url ? (
-          <img className="avatar-circle" src={profile.avatar_url} alt="You" />
-        ) : (
-          <span className="avatar-circle" />
-        )}
-        <span className="profile-username">
-          {profile?.full_name ?? "User"}
-        </span>
         <Link href="/" className="profile-back" aria-label="Back to home">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -88,6 +104,46 @@ export default async function ProfilePage() {
             <path d="m12 19-7-7 7-7" />
           </svg>
         </Link>
+        {/* Clicking the avatar jumps into edit mode with the file picker open */}
+        <Link
+          href="/profile?edit=avatar"
+          className="avatar-circle profile-avatar-link"
+          aria-label="Change profile picture"
+          title="Change profile picture"
+        >
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="You" />
+          ) : null}
+        </Link>
+        <span className="profile-username">
+          {profile?.full_name ?? "User"}
+        </span>
+        {collegeLogo && (
+          <img
+            className="profile-college-badge"
+            src={`/colleges/${collegeLogo}.png`}
+            alt={profile?.college ?? ""}
+            title={profile?.college ?? ""}
+          />
+        )}
+      </div>
+
+      {/* Stats row */}
+      <div className="profile-stats">
+        <div className="profile-stat">
+          <span className="profile-stat-num">{activeCount}</span>
+          <span className="profile-stat-label">active listings</span>
+        </div>
+        <div className="profile-stat">
+          <span className="profile-stat-num">{rows.length}</span>
+          <span className="profile-stat-label">total listed</span>
+        </div>
+        {joined && (
+          <div className="profile-stat">
+            <span className="profile-stat-num">{joined}</span>
+            <span className="profile-stat-label">member since</span>
+          </div>
+        )}
       </div>
 
       <section style={{ marginBottom: "1.25rem" }}>
@@ -154,43 +210,26 @@ export default async function ProfilePage() {
         )}
       </section>
 
+      {/* Likes row (wireframe: circular heart icon + label) */}
       <section style={{ marginBottom: "2rem" }}>
-        <h2 className="profile-section-title">History:</h2>
-        {!rows.length ? (
-          <p style={{ color: "var(--muted)" }}>No listings yet.</p>
-        ) : (
-          <ul className="history-list">
-            {rows.map((listing) => (
-              <li key={listing.id}>
-                <Link href={`/listings/${listing.id}`} className="history-item">
-                  <span className="history-thumb" />
-                  <span className="history-lines">
-                    <span className="history-line primary">{listing.title}</span>
-                    <span className="history-line">
-                      {LISTING_STATUS_LABELS[listing.status]}
-                    </span>
-                  </span>
-                  <span className="history-check">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="m9 12 2 2 4-4" />
-                    </svg>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Link href="/" className="profile-likes-row">
+          <span className="profile-likes-icon">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </span>
+          Likes
+        </Link>
       </section>
 
       {/* Editable signup fields (email is read-only) */}
@@ -198,6 +237,7 @@ export default async function ProfilePage() {
         <h2 className="profile-section-title">Profile details:</h2>
         {profile ? (
           <EditProfileForm
+            avatarUrl={profile.avatar_url}
             profile={{
               email: profile.email,
               full_name: profile.full_name,
@@ -213,10 +253,10 @@ export default async function ProfilePage() {
         )}
       </section>
 
-      {/* Sign out lives here instead of the global header */}
-      <section style={{ marginBottom: "2rem" }}>
+      {/* Sign out at the very bottom of the page, centered */}
+      <div className="profile-signout">
         <SignOutButton />
-      </section>
+      </div>
     </div>
   );
 }

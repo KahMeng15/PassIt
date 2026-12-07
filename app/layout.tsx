@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { getSession } from "@/lib/auth";
+import { SignOutButton } from "@/components/sign-out-button";
 
 export const metadata: Metadata = {
   title: "PassIt — borrow instead of buy",
@@ -32,16 +33,7 @@ export default async function RootLayout({
             {user ? (
               <>
                 <Link href="/my-listings">My Listings</Link>
-                <Link
-                  href="/profile"
-                  className="avatar-circle"
-                  aria-label="My profile"
-                  title={profile?.full_name ?? "My profile"}
-                >
-                  <span style={{ color: "#fff", fontSize: "0.9rem" }}>
-                    {profile?.full_name?.charAt(0).toUpperCase() ?? "U"}
-                  </span>
-                </Link>
+                <SignOutButton />
               </>
             ) : (
               <Link href="/login">Sign in</Link>
