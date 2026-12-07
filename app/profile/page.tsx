@@ -7,15 +7,15 @@ import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
 
 /** Maps a profile.college value (UPM_COLLEGES entries) to a logo id in public/colleges/. */
 const COLLEGE_LOGO_IDS: Record<string, string> = {
-  "Chancellor College (Kolej Canselor)": "kc",
+  "Chancellor College (KC)": "kc",
   "Sultan Alaeddin Suleiman Shah College (KOSASS)": "kosass",
-  "Kolej Pendeta Za'ba (KPZ)": "kpz",
-  "Kolej Tun Dr Ismail (KTDI)": "ktdi",
+  "Pendeta Za'ba College (KPZ)": "kpz",
+  "Tun Dr Ismail College (KTDI)": "ktdi",
   "Tenth College (K10)": "k10",
   "Twelfth College (K12)": "k12",
   "Fourteenth College (K14)": "k14",
-  "Tan Sri Aishah Ghani College (KTAG)": "ktag",
-  "Tan Sri Mustaffa Babjee College (KMB)": "kmb",
+  "Aishah Ghani College (KTAG)": "ktag",
+  "Mustaffa Babjee College (KMB)": "kmb",
   "Sri Rajang College (UPMS, Bintulu Campus)": "upms",
 };
 
@@ -115,7 +115,11 @@ export default async function ProfilePage() {
         >
           {profile?.avatar_url ? (
             <img src={profile.avatar_url} alt="You" />
-          ) : null}
+          ) : (
+            <span className="avatar-initial">
+              {(profile?.full_name ?? "U").charAt(0).toUpperCase()}
+            </span>
+          )}
         </Link>
         <span className="profile-username">{profile?.full_name ?? "User"}</span>
         {collegeLogo && (

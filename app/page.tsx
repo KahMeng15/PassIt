@@ -94,15 +94,15 @@ export default async function HomePage({
   // - ?college=kc,k14,… → the specific colleges picked on /colleges
   // - no param → "mine" (the signed-in user's college), when they have one
   const COLLEGE_ID_TO_NAME: Record<string, string> = {
-    kc: "Chancellor College (Kolej Canselor)",
+    kc: "Chancellor College (KC)",
     kosass: "Sultan Alaeddin Suleiman Shah College (KOSASS)",
-    kpz: "Kolej Pendeta Za'ba (KPZ)",
-    ktdi: "Kolej Tun Dr Ismail (KTDI)",
+    kpz: "Pendeta Za'ba College (KPZ)",
+    ktdi: "Tun Dr Ismail College (KTDI)",
     k10: "Tenth College (K10)",
     k12: "Twelfth College (K12)",
     k14: "Fourteenth College (K14)",
-    ktag: "Tan Sri Aishah Ghani College (KTAG)",
-    kmb: "Tan Sri Mustaffa Babjee College (KMB)",
+    ktag: "Aishah Ghani College (KTAG)",
+    kmb: "Mustaffa Babjee College (KMB)",
     upms: "Sri Rajang College (UPMS, Bintulu Campus)",
   };
   const collegeParamIds =
@@ -200,14 +200,33 @@ export default async function HomePage({
   return (
     <div>
       <div className="page-head">
-        <h1>Borrow Instead Of Buy</h1>
+        <div className="page-head-titles">
+          <h1>Browse Items</h1>
+          <p className="page-subhead">{scopeLabel ?? "All colleges"}</p>
+        </div>
+        {/* Desktop: pill button beside the heading; hidden on mobile (block button below) */}
+        <Link
+          href="/listings/new"
+          className="list-item-pill"
+          aria-label="List an item"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          List an item
+        </Link>
       </div>
-      <p
-        style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}
-      >
-        Items UPM students are lending out right now. Need something only once?
-        Borrow it.
-      </p>
 
       <form method="GET">
         <div className="search-bar">
@@ -280,20 +299,9 @@ export default async function HomePage({
         </div>
       </form>
 
-      <p
-        className={`college-scope-note${scopeLabel ? " visible" : ""}`}
-        aria-hidden={!scopeLabel}
-      >
-        {scopeLabel ? (
-          <>
-            Showing items from <strong>{scopeLabel}</strong>
-          </>
-        ) : null}
-      </p>
-
       <Link
         href="/listings/new"
-        className="button block"
+        className="button block list-item-block"
         style={{ marginBottom: "1.5rem" }}
       >
         + List an item

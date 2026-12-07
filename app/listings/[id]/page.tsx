@@ -97,11 +97,6 @@ export default async function ListingDetailPage({
   }
   const isOwnListing =
     viewer?.id === (listing as { owner_id?: string }).owner_id;
-  const updatedAt = new Date(l.updated_at).toLocaleDateString("en-MY", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
 
   // contact_value is never readable by clients (column-level grant in the
   // schema). The href comes from the listing_contact_href RPC, which returns
@@ -135,11 +130,12 @@ export default async function ListingDetailPage({
             alt={ownerName}
           />
         ) : (
-          <span className="avatar-circle" />
+          <span className="avatar-circle">
+            <span className="avatar-initial">{ownerName.charAt(0).toUpperCase()}</span>
+          </span>
         )}
         <div>
           <p className="owner-name">{ownerName}</p>
-          <p className="owner-sub">Update last: {updatedAt}</p>
         </div>
       </div>
 

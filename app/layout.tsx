@@ -44,7 +44,7 @@ export default async function RootLayout({
                       alt={profile.full_name ?? "Profile"}
                     />
                   ) : (
-                    <span style={{ color: "#fff", fontSize: "0.9rem" }}>
+                    <span className="avatar-initial">
                       {profile?.full_name?.charAt(0).toUpperCase() ?? "U"}
                     </span>
                   )}
