@@ -23,7 +23,7 @@ const COLLEGES = [
 ];
 
 /**
- * Logo lives at public/colleges/<id>.png. The server page passes the list
+ * Logo lives at public/colleges/<id>.webp. The server page passes the list
  * of ids that actually have a logo file; the rest show their abbreviation.
  * Wide wordmark logos (ktdi) use "contain" so they aren't cropped.
  */
@@ -34,7 +34,7 @@ function CollegeLogo({ id, abbr, hasLogo, selected }: { id: string; abbr: string
     <span className={`college-circle${selected ? " selected" : ""}`}>
       {hasLogo ? (
         <img
-          src={`/colleges/${id}.png`}
+          src={`/colleges/${id}.webp`}
           alt=""
           className={WIDE_LOGOS.includes(id) ? "contain" : ""}
         />
