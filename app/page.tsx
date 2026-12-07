@@ -86,20 +86,32 @@ const ICON_PATHS = {
   chat:
     "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
   handshake:
-    "M11 17 7 13l2-2 3 3 4-4 2 2-5 5z M2 8l4-4 5 2 5-2 6 4v8l-4 4",
+    "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z",
   suitcase:
     "M6 8h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3 M6 12v6 M18 12v6",
   plane:
     "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
+  book:
+    "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
+  calculator:
+    "M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M8 6h8 M8 11h.01 M12 11h.01 M16 11h.01 M8 14h.01 M12 14h.01 M16 14h.01 M8 17h.01 M12 17h.01 M16 17h.01",
+  dumbbell:
+    "M6.5 6.5 17.5 17.5 M3 9l6 6 M21 9l-6 6 M12 21l3-3 M9 18l3 3 M21 15l-3 3 M15 21l3-3 M3 15l3 3 M15 3l-3 3 M18 6l-3 3",
+  scooter:
+    "M19 17c.6 0 1-.4 1-1V7a2 2 0 0 0-2-2h-4 M4 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0z M18 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0z M6 18h10",
 };
 
 /* ---------- floating item chips in hero ---------- */
 const HERO_ITEMS = [
-  { icon: "shirt", label: "Corporate shirt", x: "8%", delay: "0s" },
-  { icon: "microscope", label: "Microscope", x: "26%", delay: "1.2s" },
-  { icon: "camera", label: "Tripod", x: "58%", delay: "0.6s" },
-  { icon: "cap", label: "Graduation gown", x: "76%", delay: "1.8s" },
-  { icon: "gamepad", label: "Switch console", x: "88%", delay: "0.9s" },
+  { icon: "shirt", label: "Corporate shirt", x: "6%", delay: "0s" },
+  { icon: "microscope", label: "Microscope", x: "18%", delay: "1.2s" },
+  { icon: "calculator", label: "Calculator", x: "30%", delay: "2.1s" },
+  { icon: "book", label: "Textbooks", x: "42%", delay: "0.5s" },
+  { icon: "camera", label: "Tripod", x: "55%", delay: "0.6s" },
+  { icon: "cap", label: "Graduation gown", x: "67%", delay: "1.8s" },
+  { icon: "dumbbell", label: "Dumbbells", x: "78%", delay: "2.6s" },
+  { icon: "scooter", label: "E-scooter", x: "89%", delay: "1.4s" },
+  { icon: "gamepad", label: "Switch console", x: "97%", delay: "0.9s" },
 ];
 
 /* ---------- how it works steps ---------- */
@@ -178,7 +190,6 @@ export default function LandingPage() {
           ))}
         </div>
 
-        <p className="landing-badge">For UPM students, by UPM students</p>
         <h1 className="landing-title">
           Why buy it for one day
           <br />
@@ -221,7 +232,7 @@ export default function LandingPage() {
             <span className="landing-swap-emoji">
               <Icon d={ICON_PATHS.handshake} size={40} />
             </span>
-            <p>Aiman needs one for his internship interview tomorrow</p>
+            <p>Aiman needs a blazer for his internship interview tomorrow</p>
             <span className="landing-tag borrower">borrower</span>
           </div>
         </div>
