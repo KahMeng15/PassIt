@@ -8,6 +8,7 @@ import type { ContactMethod } from "@/types/database.types";
 import Combobox from "@/components/combobox";
 import BackButton from "@/components/back-button";
 import ContactMethodDropdown from "@/components/contact-method-dropdown";
+import { compressImage } from "@/lib/image-compression";
 
 const MAX_IMAGES = 5;
 const BUCKET = "listing-images";
@@ -285,7 +286,8 @@ export default function ListingForm({
     const baseIndex = keptPaths.length;
     const uploadedPaths: string[] = [];
     for (let i = 0; i < Math.min(files.length, MAX_IMAGES - baseIndex); i++) {
-      const file = files[i];
+      // Compress for web (max 1920px long edge, WebP ~80%) before upload.
+      const file = await compressImage(files[i]);
       const path = `${user.id}/${listingId}/${Date.now()}-${i}-${file.name}`;
       const { error: uploadError } = await supabase.storage
         .from(BUCKET)
