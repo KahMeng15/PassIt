@@ -12,7 +12,7 @@ export function SignOutButton() {
     // Clear the middleware's profile-completed cache so a different
     // account signing in on this browser gets checked properly.
     document.cookie = "sb-profile-completed=; Max-Age=0; path=/";
-    router.push("/feed");
+    router.push("/browse");
     router.refresh();
   }
 

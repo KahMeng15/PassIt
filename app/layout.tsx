@@ -25,7 +25,7 @@ export default async function RootLayout({
     <html lang="en">
       <body>
         <header className="site-header">
-          <Link href="/feed" className="logo">
+          <Link href="/browse" className="logo">
             PassIt
           </Link>
           <HeaderNav

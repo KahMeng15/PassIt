@@ -199,7 +199,7 @@ export default function LandingPage() {
           borrow the things you only need once, straight from students around you.
         </p>
         <div className="landing-cta-row">
-          <Link href="/feed" className="button landing-cta">
+          <Link href="/browse" className="button landing-cta">
             Start borrowing →
           </Link>
           <Link href="/listings/new" className="button secondary landing-cta">
@@ -282,7 +282,7 @@ export default function LandingPage() {
         </h2>
         <p>Turn it into side income while it waits for its next adventure.</p>
         <div className="landing-cta-row">
-          <Link href="/feed" className="button landing-cta">
+          <Link href="/browse" className="button landing-cta">
             Browse the feed
           </Link>
           <Link href="/listings/new" className="button secondary landing-cta">

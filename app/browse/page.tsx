@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_OPTIONS, storagePublicUrl } from "@/lib/constants";
-import FilterPanel from "@/components/feed-filter-panel";
+import FilterPanel from "@/components/browse-filter-panel";
 import LikeButton from "@/components/like-button";
 import type { ContactMethod } from "@/types/database.types";
 
