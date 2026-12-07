@@ -86,13 +86,14 @@ export default async function HomePage({
     kmb: "Tan Sri Mustaffa Babjee College (KMB)",
     upms: "Sri Rajang College (UPMS, Bintulu Campus)",
   };
-  const collegeIds = college && college !== "all"
-    ? college
-        .split(",")
-        .map((c) => c.trim())
-        .filter((c) => c in COLLEGE_ID_TO_NAME)
-        .map((c) => COLLEGE_ID_TO_NAME[c])
-    : [];
+  const collegeParamIds =
+    college && college !== "all"
+      ? college
+          .split(",")
+          .map((c) => c.trim())
+          .filter((c) => c in COLLEGE_ID_TO_NAME)
+      : [];
+  const collegeIds = collegeParamIds.map((c) => COLLEGE_ID_TO_NAME[c]);
   const showAllColleges = college === "all" || !myCollege;
   const showSpecific = collegeIds.length > 0;
   const activeCollege = showAllColleges ? null : myCollege;
@@ -161,13 +162,6 @@ export default async function HomePage({
     <div>
       <div className="page-head">
         <h1>Borrow Instead Of Buy</h1>
-        <Link
-          href="/colleges"
-          className="button secondary"
-          style={{ padding: "0.45rem 0.9rem", fontSize: "0.85rem" }}
-        >
-          Colleges
-        </Link>
       </div>
       <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}>
         Items UPM students are lending out right now. Need something only once? Borrow it.
@@ -190,7 +184,8 @@ export default async function HomePage({
               category: categoryFilter,
               contact: contactFilter,
               rent: rentFilter,
-              college: showAllColleges ? "all" : "mine",
+              college: showSpecific ? "picked" : showAllColleges ? "all" : "mine",
+              pickedColleges: collegeParamIds,
             }}
           />
           {contactFilter.length > 0 && (
