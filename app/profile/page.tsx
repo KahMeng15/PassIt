@@ -113,7 +113,11 @@ export default async function ProfilePage() {
         >
           {profile?.avatar_url ? (
             <img src={profile.avatar_url} alt="You" />
-          ) : null}
+          ) : (
+            <span className="avatar-initial">
+              {(profile?.full_name ?? "U").charAt(0).toUpperCase()}
+            </span>
+          )}
         </Link>
         <span className="profile-username">
           {profile?.full_name ?? "User"}

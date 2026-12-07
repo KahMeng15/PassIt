@@ -103,7 +103,9 @@ export default async function ListingDetailPage({
         {l.profiles?.avatar_url ? (
           <img className="avatar-circle" src={l.profiles.avatar_url} alt={ownerName} />
         ) : (
-          <span className="avatar-circle" />
+          <span className="avatar-circle">
+            <span className="avatar-initial">{ownerName.charAt(0).toUpperCase()}</span>
+          </span>
         )}
         <div>
           <p className="owner-name">{ownerName}</p>

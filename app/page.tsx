@@ -165,17 +165,16 @@ export default async function HomePage({
           <h1>Browse Items</h1>
           <p className="page-subhead">{scopeLabel ?? "All colleges"}</p>
         </div>
-        {/* Desktop: icon beside the heading; hidden on mobile (block button below) */}
+        {/* Desktop: pill button beside the heading; hidden on mobile (block button below) */}
         <Link
           href="/listings/new"
-          className="icon-button list-item-icon"
+          className="list-item-pill"
           aria-label="List an item"
-          title="List an item"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -186,6 +185,7 @@ export default async function HomePage({
             <path d="M12 5v14" />
             <path d="M5 12h14" />
           </svg>
+          List an item
         </Link>
       </div>
 
