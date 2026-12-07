@@ -1021,7 +1021,7 @@ button.colleges-select-all {
   flex-shrink: 0;
 }
 
-/* Detail "Text Me" pill: centered, icon before the text (original layout) */
+/* Detail "Text Me" pill: centered single line */
 .contact-button-inner {
   display: inline-flex;
   align-items: center;
