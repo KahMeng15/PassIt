@@ -21,7 +21,7 @@ See `plan.md` for the full product plan, team roles, and milestones.
 
 1. Create a new project at supabase.com.
 2. Run the schema: open **SQL Editor** in the Supabase dashboard, paste the contents of `supabase/migrations/0001_init.sql`, and run it. This creates all tables, enums, RLS policies, the profile auto-create trigger, the ≤5-images trigger, the public `listing-images` storage bucket, the signup-completion profile fields, contact privacy (private `phone` + `contact_value`), and the `listing_contact_href` deep-link RPC.
-3. Enable Email OTP (passwordless): **Authentication → Providers → Email** is on by default. Turn **off** "Confirm email" for the native OTP flow (the OTP *is* the confirmation) and make sure "Enable Signup" allows users to sign in without a password. Auth emails come from Supabase's built-in SMTP — add custom SMTP (Brevo) under **Authentication → Emails → SMTP Settings** so the 6-digit codes land reliably in UPM inboxes: host `smtp-relay.brevo.com`, port `587`, username = your Brevo login email, password = your Brevo **SMTP key** (`xsmtpsib-...`, not the API key), sender = your verified Brevo sender.
+3. Enable Email OTP (passwordless): **Authentication → Providers → Email** is on by default. Turn **off** "Confirm email" for the native OTP flow (the OTP _is_ the confirmation) and make sure "Enable Signup" allows users to sign in without a password. Auth emails come from Supabase's built-in SMTP — add custom SMTP (Brevo) under **Authentication → Emails → SMTP Settings** so the 6-digit codes land reliably in UPM inboxes: host `smtp-relay.brevo.com`, port `587`, username = your Brevo login email, password = your Brevo **SMTP key** (`xsmtpsib-...`, not the API key), sender = your verified Brevo sender.
 4. Under **Authentication → URL Configuration**, add `http://localhost:3000/auth/callback` to the redirect allow-list for local testing, and your production URL when deployed.
 5. Set session length: **Authentication → Sessions** — access token 1 hour (auto-refreshed invisibly), refresh token expiry **30 days** so users stay signed in for a month before re-authenticating.
 6. Copy your project URL and anon key: **Project Settings → API**.
@@ -82,12 +82,12 @@ types/database.types.ts       DB types (placeholder — regenerate, see below)
 
 ## Who works on what (starting points)
 
-| Member | Files to start from |
-|---|---|
+| Member                                | Files to start from                                                                                                                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Kah Meng** — auth & user management | `app/(auth)/auth/callback/route.ts` (UPM gate — done, verify it), `app/(auth)/login/page.tsx` (OTP flow), `middleware.ts`, profile auto-create trigger in `0001_init.sql`. Test with a real UPM email. |
-| **Qaiyyum** — listings backend | `supabase/migrations/0001_init.sql` (schema done), `app/api/availability-check/route.ts` (stub with TODOs), storage upload logic in `app/listings/new/page.tsx`. |
-| **Sarah** — listings frontend | `app/page.tsx` (feed — add search/filters), `app/listings/[id]/page.tsx` (gallery + wire up `contactLink()` from `lib/constants.ts`), `app/listings/new/page.tsx` (polish form, previews). |
-| **Jana** — user mgmt frontend | `app/(auth)/login/page.tsx` (error states — done, polish), `app/my-listings/page.tsx` (build the availability nudge UI — TODOs marked), `app/profile/page.tsx`. |
+| **Qaiyyum** — listings backend        | `supabase/migrations/0001_init.sql` (schema done), `app/api/availability-check/route.ts` (stub with TODOs), storage upload logic in `app/listings/new/page.tsx`.                                       |
+| **Sarah** — listings frontend         | `app/page.tsx` (feed — add search/filters), `app/listings/[id]/page.tsx` (gallery + wire up `contactLink()` from `lib/constants.ts`), `app/listings/new/page.tsx` (polish form, previews).             |
+| **Jana** — user mgmt frontend         | `app/(auth)/login/page.tsx` (error states — done, polish), `app/my-listings/page.tsx` (build the availability nudge UI — TODOs marked), `app/profile/page.tsx`.                                        |
 
 Every TODO in the code is tagged with a milestone number that maps to the table in `plan.md` §6.
 

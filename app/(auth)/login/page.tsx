@@ -3,7 +3,15 @@ import LoginForm from "./login-form";
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div style={{ maxWidth: 420, margin: "4rem auto", textAlign: "center" }}>Loading…</div>}>
+    <Suspense
+      fallback={
+        <div
+          style={{ maxWidth: 420, margin: "4rem auto", textAlign: "center" }}
+        >
+          Loading…
+        </div>
+      }
+    >
       <LoginForm />
     </Suspense>
   );

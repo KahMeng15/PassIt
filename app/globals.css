@@ -480,6 +480,54 @@ button.colleges-select-all {
   box-shadow: 0 0 0 2px #fff inset;
 }
 
+/* ---------- Signup step-2 block list (click to select) ---------- */
+
+/* Step-2 college picking: 5 per row; once something is picked, dim the
+   others to highlight the selection (still clickable). */
+.colleges-grid-picking {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.colleges-grid-picking.has-selection .college-item:not(.selected) {
+  opacity: 0.35;
+}
+
+.colleges-grid-picking.has-selection
+  .college-item:not(.selected)
+  .college-name {
+  color: var(--muted);
+}
+
+.colleges-grid-picking .college-item {
+  transition: opacity 0.2s;
+}
+
+.block-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.block-option {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: var(--text);
+  padding: 0.45rem 1.1rem;
+  cursor: pointer;
+}
+
+.block-option:hover {
+  background: var(--bg);
+}
+
+.block-option.selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
 .college-item.selected .college-name {
   color: var(--text);
   font-weight: 600;
@@ -1052,7 +1100,9 @@ button.colleges-select-all {
   height: 2px;
   border-radius: 2px;
   background: var(--text);
-  transition: transform 0.15s, opacity 0.15s;
+  transition:
+    transform 0.15s,
+    opacity 0.15s;
 }
 
 /* Turn into an X when open */
@@ -1298,7 +1348,9 @@ button.colleges-select-all {
   color: var(--text);
   background: var(--card);
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .date-picker-field.open,
@@ -1449,7 +1501,9 @@ input[type="date"] {
   color: var(--text);
   background: var(--card);
   color-scheme: light;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 input[type="date"]:focus {
@@ -1738,7 +1792,10 @@ input[type="date"]:focus {
   border-color: var(--brand);
   color: #fff;
   font-weight: 600;
-  transition: background 0.25s, border-color 0.25s, color 0.25s;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s;
 }
 
 /* Smooth appear/disappear for the RM price input */
@@ -1801,7 +1858,9 @@ label.checkbox-field .round-checkbox,
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: background 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .round-checkbox:checked {

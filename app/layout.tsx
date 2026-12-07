@@ -39,7 +39,10 @@ export default async function RootLayout({
                   title={profile?.full_name ?? "My profile"}
                 >
                   {profile?.avatar_url ? (
-                    <img src={profile.avatar_url} alt={profile.full_name ?? "Profile"} />
+                    <img
+                      src={profile.avatar_url}
+                      alt={profile.full_name ?? "Profile"}
+                    />
                   ) : (
                     <span className="avatar-initial">
                       {profile?.full_name?.charAt(0).toUpperCase() ?? "U"}

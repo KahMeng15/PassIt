@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { COLLEGE_META, WIDE_LOGOS } from "@/lib/colleges";
+import { SIGNUP_NEXT_KEY, safeNextPath } from "@/lib/auth-redirect";
 
 /**
  * College picker — "College Screen" wireframe.
@@ -9,32 +11,26 @@ import { useRouter } from "next/navigation";
  * one or more and confirms, which goes to the browse feed filtered by the
  * selected colleges (?college=kc,ktdi,... — feed filtering comes later).
  */
-const COLLEGES = [
-  { id: "kc", name: "Chancellor College", abbr: "KC" },
-  { id: "k14", name: "Fourteenth College", abbr: "K14" },
-  { id: "kpz", name: "Pendeta Za'ba College", abbr: "KPZ" },
-  { id: "ktdi", name: "Tun Dr Ismail College", abbr: "KTDI" },
-  { id: "upms", name: "Sri Rajang College (Bintulu)", abbr: "UPMS" },
-  { id: "kosass", name: "Sultan Alaeddin Suleiman Shah College", abbr: "KOSASS" },
-  { id: "k12", name: "Twelfth College", abbr: "K12" },
-  { id: "ktag", name: "Aishah Ghani College", abbr: "KTAG" },
-  { id: "k10", name: "Tenth College", abbr: "K10" },
-  { id: "kmb", name: "Mustaffa Babjee College", abbr: "KMB" },
-];
-
 /**
- * Logo lives at public/colleges/<id>.png. The server page passes the list
+ * Logo lives at public/colleges/<id>.webp. The server page passes the list
  * of ids that actually have a logo file; the rest show their abbreviation.
- * Wide wordmark logos (ktdi) use "contain" so they aren't cropped.
  */
-const WIDE_LOGOS = ["ktdi"];
-
-function CollegeLogo({ id, abbr, hasLogo, selected }: { id: string; abbr: string; hasLogo: boolean; selected: boolean }) {
+function CollegeLogo({
+  id,
+  abbr,
+  hasLogo,
+  selected,
+}: {
+  id: string;
+  abbr: string;
+  hasLogo: boolean;
+  selected: boolean;
+}) {
   return (
     <span className={`college-circle${selected ? " selected" : ""}`}>
       {hasLogo ? (
         <img
-          src={`/colleges/${id}.png`}
+          src={`/colleges/${id}.webp`}
           alt=""
           className={WIDE_LOGOS.includes(id) ? "contain" : ""}
         />
@@ -45,7 +41,11 @@ function CollegeLogo({ id, abbr, hasLogo, selected }: { id: string; abbr: string
   );
 }
 
-export default function CollegePicker({ availableLogos }: { availableLogos: string[] }) {
+export default function CollegePicker({
+  availableLogos,
+}: {
+  availableLogos: string[];
+}) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -56,13 +56,22 @@ export default function CollegePicker({ availableLogos }: { availableLogos: stri
   }
 
   function toggleAll() {
-    const allSelected = selected.length === COLLEGES.length;
-    setSelected(allSelected ? [] : COLLEGES.map((c) => c.id));
+    const allSelected = selected.length === COLLEGE_META.length;
+    setSelected(allSelected ? [] : COLLEGE_META.map((c) => c.id));
   }
 
   function confirmSelection() {
     if (selected.length === 0) return;
-    router.push(`/?college=${selected.join(",")}`);
+    // If the user came from a gated deep link (e.g. a listing they tried to
+    // contact while signed out), send them back there; default is the feed.
+    let next: string | null = null;
+    try {
+      next = safeNextPath(sessionStorage.getItem(SIGNUP_NEXT_KEY));
+      sessionStorage.removeItem(SIGNUP_NEXT_KEY);
+    } catch {
+      // storage unavailable — default destination
+    }
+    router.push(next ?? `/?college=${selected.join(",")}`);
   }
 
   return (
@@ -77,11 +86,13 @@ export default function CollegePicker({ availableLogos }: { availableLogos: stri
         className="button secondary colleges-select-all"
         onClick={toggleAll}
       >
-        {selected.length === COLLEGES.length ? "Deselect all" : "Select all"}
+        {selected.length === COLLEGE_META.length
+          ? "Deselect all"
+          : "Select all"}
       </button>
 
       <div className="colleges-grid">
-        {COLLEGES.map((college) => {
+        {COLLEGE_META.map((college) => {
           const isSelected = selected.includes(college.id);
           return (
             <button

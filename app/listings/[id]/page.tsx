@@ -27,12 +27,21 @@ export default async function ListingDetailPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const isAuthenticated = !!user;
+
+  // The owner's block is fetched only for authenticated viewers — the schema
+  // grants SELECT on profiles.block to authenticated users only (0002), so
+  // anon requests physically cannot read it. Selecting it signed-out would
+  // error, hence the conditional select string.
+  const ownerFields = isAuthenticated
+    ? "full_name, avatar_url, college, block"
+    : "full_name, avatar_url, college";
 
   const { data: listing } = await supabase
     .from("listings")
     .select(
       // No select("*") — contact_value is column-revoked (0003), so * fails.
-      "id, owner_id, title, description, category, price_note, contact_method, status, updated_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(full_name, avatar_url)",
+      `id, owner_id, title, description, category, price_note, contact_method, status, updated_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(${ownerFields})`,
     )
     .eq("id", id)
     .single();
@@ -49,14 +58,25 @@ export default async function ListingDetailPage({
     category: string | null;
     contact_method: ContactMethod;
     updated_at: string;
-    profiles?: { full_name: string | null; avatar_url: string | null } | null;
+    profiles?: {
+      full_name: string | null;
+      avatar_url: string | null;
+      college: string | null;
+      block?: string | null;
+    } | null;
     listing_images?: { id: string; storage_path: string; sort_order: number }[];
   };
   const images = (l.listing_images ?? [])
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((img) => ({ id: img.id, url: storagePublicUrl(supabaseUrl, img.storage_path) }));
+    .map((img) => ({
+      id: img.id,
+      url: storagePublicUrl(supabaseUrl, img.storage_path),
+    }));
 
   const ownerName = l.profiles?.full_name ?? "User";
+  const ownerCollege = l.profiles?.college;
+  // Block is private-ish: shown only to signed-in users (see select above).
+  const ownerBlock = isAuthenticated ? (l.profiles?.block ?? null) : null;
 
   // Likes: total count + whether the signed-in user already liked it.
   const { count: likeCount } = await supabase
@@ -75,21 +95,22 @@ export default async function ListingDetailPage({
       .maybeSingle();
     viewerLiked = !!existingLike;
   }
-  const isOwnListing = viewer?.id === (listing as { owner_id?: string }).owner_id;
-  const updatedAt = new Date(l.updated_at).toLocaleDateString("en-MY", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const isOwnListing =
+    viewer?.id === (listing as { owner_id?: string }).owner_id;
 
   // contact_value is never readable by clients (column-level grant in the
   // schema). The href comes from the listing_contact_href RPC, which returns
   // only the deep link — the raw number/handle never reaches the browser.
-  const { data: contactHrefData } = await supabase.rpc("listing_contact_href", {
-    listing_id: id,
-  });
-  const contactHref: string =
-    (contactHrefData as string | null) ?? `/?contact=${listing.id}`;
+  // Signed-out visitors must not be able to reach the owner: don't call the
+  // RPC at all (the schema grants anon execute, but the UI gates it), and
+  // render the button as a "sign in first" link instead.
+  let contactHref: string | null = null;
+  if (isAuthenticated) {
+    const { data: contactHrefData } = await supabase.rpc("listing_contact_href", {
+      listing_id: id,
+    });
+    contactHref = (contactHrefData as string | null) ?? null;
+  }
 
   return (
     <div className="detail-card">
@@ -97,11 +118,17 @@ export default async function ListingDetailPage({
         {/* Back goes to where the user came from: My Listings when opened
             from there (via ?from=my-listings), the browse feed otherwise. */}
         <BackButton
-          ariaLabel={from === "my-listings" ? "Back to My Listings" : "Back to main page"}
+          ariaLabel={
+            from === "my-listings" ? "Back to My Listings" : "Back to main page"
+          }
           to={from === "my-listings" ? "/my-listings" : "/"}
         />
         {l.profiles?.avatar_url ? (
-          <img className="avatar-circle" src={l.profiles.avatar_url} alt={ownerName} />
+          <img
+            className="avatar-circle"
+            src={l.profiles.avatar_url}
+            alt={ownerName}
+          />
         ) : (
           <span className="avatar-circle">
             <span className="avatar-initial">{ownerName.charAt(0).toUpperCase()}</span>
@@ -158,23 +185,56 @@ export default async function ListingDetailPage({
         <span>{l.price_note ?? "RM 0/day"}</span>
       </div>
 
+      {/* Description sits right under the item info; a divider separates it
+          from the owner's details (college / block) below. */}
       {l.description && (
-        <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>{l.description}</p>
+        <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>
+          {l.description}
+        </p>
       )}
 
-      <a
-        className="button block contact-button"
-        href={contactHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ marginTop: "1.25rem" }}
-      >
-        <span className="contact-button-inner">
-          <ContactIcon method={l.contact_method} />
-          Text Me
-        </span>
-      </a>
-      <p className="last-updated-note">Last updated: {updatedAt}</p>
+      <hr className="detail-divider" style={{ margin: "1.25rem 0" }} />
+
+      {ownerCollege && (
+        <div className="spec-row">
+          <span className="spec-label">College:</span>
+          <span>{ownerCollege}</span>
+        </div>
+      )}
+      {ownerBlock && (
+        <div className="spec-row">
+          <span className="spec-label">Block:</span>
+          <span>{ownerBlock}</span>
+        </div>
+      )}
+
+      {isAuthenticated ? (
+        <a
+          className="button block contact-button"
+          href={contactHref ?? `/?contact=${listing.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ marginTop: "1.25rem" }}
+        >
+          <span className="contact-button-inner">
+            <ContactIcon method={l.contact_method} />
+            Text Me
+          </span>
+        </a>
+      ) : (
+        // Signed-out: send to login (which routes to signup for new users),
+        // remembering this page so we come straight back after auth.
+        <a
+          className="button block contact-button"
+          href={`/login?next=${encodeURIComponent(`/listings/${id}`)}`}
+          style={{ marginTop: "1.25rem" }}
+        >
+          <span className="contact-button-inner">
+            <ContactIcon method={l.contact_method} />
+            Sign in to contact
+          </span>
+        </a>
+      )}
     </div>
   );
 }

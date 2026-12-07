@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          # Placeholder env vars so `next build` can compile pages that read them.
+          # Replace/add with the real variables your app needs at build time.
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+
+  quality:
+    name: Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Prettier check (code formatting)
+        run: npx prettier --check app components lib types middleware.ts README.md
+
+      - name: Check for debug leftovers
+        run: |
+          if grep -rn "console\.log\|debugger" app components lib --include="*.ts" --include="*.tsx"; then
+            echo "::warning::Found console.log/debugger statements (see above)"
+          fi
+
+      - name: Check for large files
+        run: |
+          big=$(find app components lib -type f \( -name "*.ts" -o -name "*.tsx" \) -size +300k)
+          if [ -n "$big" ]; then
+            echo "::error::Files over 300KB committed:$big"
+            exit 1
+          fi
+
+      - name: Verify lockfile is in sync
+        run: npx npm install --package-lock-only --dry-run

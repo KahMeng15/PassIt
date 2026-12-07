@@ -60,7 +60,10 @@ export default function ContactMethodDropdown({
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}
+            style={{
+              transform: open ? "rotate(180deg)" : "none",
+              transition: "transform 0.2s",
+            }}
           >
             <path d="m6 9 6 6 6-6" />
           </svg>

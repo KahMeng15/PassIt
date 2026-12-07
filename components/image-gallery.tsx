@@ -122,7 +122,10 @@ export function ImageGallery({
               aria-current={i === active}
               style={{
                 padding: 0,
-                border: i === active ? "2px solid var(--brand)" : "2px solid transparent",
+                border:
+                  i === active
+                    ? "2px solid var(--brand)"
+                    : "2px solid transparent",
                 borderRadius: "0.5rem",
                 background: "none",
                 cursor: "pointer",
