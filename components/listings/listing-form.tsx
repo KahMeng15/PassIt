@@ -1,25 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { CONTACT_METHODS } from "@/lib/constants";
+import { CATEGORY_OPTIONS, CONTACT_METHODS } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
+import Combobox from "@/components/combobox";
+import BackButton from "@/components/back-button";
+import ContactMethodDropdown from "@/components/contact-method-dropdown";
 
 const MAX_IMAGES = 5;
 const BUCKET = "listing-images";
-
-// Matches the wireframe's Category row. The DB column is free text,
-// so these labels are frontend-only — Qaiyyum can adjust later.
-const CATEGORY_OPTIONS = [
-  "Clothing",
-  "Electronics",
-  "Books",
-  "Sports",
-  "Kitchen",
-  "Tools",
-  "Other",
-];
 
 /** Methods that work with a plain mobile number (vs. needing a handle). */
 const PHONE_METHODS: ContactMethod[] = ["whatsapp", "sms"];
@@ -60,20 +51,42 @@ export type ExistingImage = {
 export default function ListingForm({
   initial,
   existingImages = [],
+  fromMyListings = false,
 }: {
   /** Present = edit mode; absent = create mode. */
   initial?: EditableListing;
   existingImages?: ExistingImage[];
+  /** Edit page passes ?from=my-listings through so the post-save redirect
+      lands on the detail page with the same marker (back → My Listings). */
+  fromMyListings?: boolean;
 }) {
   const isEdit = Boolean(initial?.id);
   const router = useRouter();
+  // ?from=my-listings is carried through to the detail redirect so the
+  // back arrow there returns to My Listings (see detail page's from marker).
+  const searchParams = useSearchParams();
+  const fromMarker =
+    fromMyListings || searchParams.get("from") === "my-listings"
+      ? "?from=my-listings"
+      : "";
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState(initial?.category ?? "Clothing");
-  const [priceNote, setPriceNote] = useState(initial?.price_note ?? "");
+  // Rental type: "paid" = price input shown, saves "RM <n>"; "free" = no price
+  const [rentalType, setRentalType] = useState<"paid" | "free">(
+    initial?.price_note?.trim().toLowerCase() === "free" ? "free" : "paid",
+  );
+  // Price input stays mounted briefly while collapsing so its exit animation plays
+  const [priceVisible, setPriceVisible] = useState(rentalType === "paid");
+  const [priceCollapsing, setPriceCollapsing] = useState(false);
+  const [priceNote, setPriceNote] = useState(
+    initial?.price_note && initial.price_note.trim().toLowerCase() !== "free"
+      ? initial.price_note.replace(/^rm\s*/i, "").trim()
+      : "",
+  );
   const [contactMethod, setContactMethod] = useState<ContactMethod>(
     initial?.contact_method ?? "whatsapp",
   );
@@ -172,6 +185,13 @@ export default function ListingForm({
     }
 
     const categoryValue = category === "Other" ? null : category;
+    // price_note from the Rental Type selector: free = "Free", paid = "RM <n>"
+    const priceNoteValue =
+      rentalType === "free"
+        ? "Free"
+        : priceNote.trim()
+          ? `RM ${priceNote.trim()}`
+          : null;
 
     // The full ordered image list after this save, in the owner's visual
     // order (kept images follow keptImageIds order, which drag-reordering
@@ -190,7 +210,7 @@ export default function ListingForm({
           title,
           description,
           category: categoryValue,
-          price_note: priceNote || null,
+          price_note: priceNoteValue,
           contact_method: contactMethod,
           ...(useMyNumber ? {} : { contact_value: contactValue.trim() }),
         })
@@ -213,7 +233,7 @@ export default function ListingForm({
           title,
           description,
           category: categoryValue,
-          price_note: priceNote || null,
+          price_note: priceNoteValue,
           contact_method: contactMethod,
         }),
       });
@@ -238,7 +258,7 @@ export default function ListingForm({
           title,
           description,
           category: categoryValue,
-          price_note: priceNote || null,
+          price_note: priceNoteValue,
           contact_method: contactMethod,
           contact_value: contactValue.trim(),
         })
@@ -305,7 +325,7 @@ export default function ListingForm({
       }
     }
 
-    router.push(`/listings/${listingId}`);
+    router.push(`/listings/${listingId}${fromMarker}`);
     router.refresh();
   }
 
@@ -323,9 +343,15 @@ export default function ListingForm({
 
   return (
     <form onSubmit={handleSubmit} style={{ maxWidth: 460, margin: "0 auto" }}>
-      <h1 style={{ fontSize: "1.3rem" }}>
-        {isEdit ? "Edit listing" : "List an item"}
-      </h1>
+      <div className="page-head" style={{ justifyContent: "flex-start" }}>
+        <BackButton
+          ariaLabel={isEdit ? "Back to My Listings" : "Back to previous page"}
+          to={isEdit ? "/my-listings" : undefined}
+        />
+        <h1 style={{ fontSize: "1.3rem", margin: 0 }}>
+          {isEdit ? "Edit Listing" : "List An Item"}
+        </h1>
+      </div>
 
       <div className="field">
         <label className="upload-dropzone">
@@ -356,7 +382,7 @@ export default function ListingForm({
               }}
             />
           ) : (
-            "UPLOAD PHOTO"
+            "Upload photo"
           )}
           <input
             type="file"
@@ -453,7 +479,7 @@ export default function ListingForm({
       </div>
 
       <label className="field">
-        <span>Item:</span>
+        <span>Item *</span>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -464,7 +490,7 @@ export default function ListingForm({
       </label>
 
       <label className="field">
-        <span>Description:</span>
+        <span>Description (Optional)</span>
         <textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
@@ -473,42 +499,75 @@ export default function ListingForm({
         />
       </label>
 
-      <label className="field">
-        <span>Category:</span>
-        <select
+      <div className="field">
+        <span>Category *</span>
+        <Combobox
           value={category ?? "Other"}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          {CATEGORY_OPTIONS.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="field">
-        <span>Renting Fees:</span>
-        <input
-          value={priceNote}
-          onChange={(e) => setPriceNote(e.target.value)}
-          placeholder="e.g. Free, RM5/day, negotiable"
+          options={CATEGORY_OPTIONS}
+          onChange={(v) => setCategory(v)}
+          placeholder="Type to search…"
+          ariaLabel="Category"
         />
-      </label>
+      </div>
 
-      <label className="field">
+      <div className="field">
+        <span>Rental Type *</span>
+        <div className="rental-type-row">
+          <button
+            type="button"
+            className={`rental-type-pill${rentalType === "paid" ? " active" : ""}`}
+            onClick={() => {
+              setRentalType("paid");
+              setPriceVisible(true);
+              setPriceCollapsing(false);
+            }}
+          >
+            Paid Rental
+          </button>
+          <button
+            type="button"
+            className={`rental-type-pill${rentalType === "free" ? " active" : ""}`}
+            onClick={() => {
+              setRentalType("free");
+              setPriceNote("");
+              if (priceVisible) {
+                // play the collapse animation, then unmount
+                setPriceCollapsing(true);
+                setTimeout(() => {
+                  setPriceVisible(false);
+                  setPriceCollapsing(false);
+                }, 300);
+              }
+            }}
+          >
+            Free Borrowing
+          </button>
+        </div>
+        {priceVisible && (
+          <div className={`price-input-wrap${priceCollapsing ? " collapsing" : ""}`}>
+            <div className="price-input-row">
+              <span className="price-rm">RM</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={priceNote}
+                onChange={(e) => setPriceNote(e.target.value)}
+                placeholder="Enter rental price"
+                aria-label="Rental price in RM"
+              />
+            </div>
+          </div>
+        )}      </div>
+
+      <div className="field">
         <span>Contact method *</span>
-        <select
+        <ContactMethodDropdown
           value={contactMethod}
-          onChange={(e) => setContactMethod(e.target.value as ContactMethod)}
-        >
-          {CONTACT_METHODS.map((m) => (
-            <option key={m.value} value={m.value}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-      </label>
+          onChange={(v) => setContactMethod(v)}
+          ariaLabel="Contact method"
+        />
+      </div>
 
       {!isEdit && PHONE_METHODS.includes(contactMethod) && (
         <label
@@ -519,7 +578,7 @@ export default function ListingForm({
             type="checkbox"
             checked={useMyNumber}
             onChange={(e) => setUseMyNumber(e.target.checked)}
-            style={{ width: "1.1rem", height: "1.1rem", margin: 0 }}
+            className="round-checkbox"
           />
           <span style={{ marginBottom: 0, fontSize: "0.9rem" }}>Use my mobile number</span>
         </label>
@@ -544,7 +603,7 @@ export default function ListingForm({
       {error && <p className="error-text">{error}</p>}
 
       <button className="button block" type="submit" disabled={saving}>
-        {saving ? "SAVING…" : isEdit ? "SAVE CHANGES" : "UPDATE"}
+        {saving ? "Posting…" : isEdit ? "Save Changes" : "Post"}
       </button>
     </form>
   );

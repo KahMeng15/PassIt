@@ -6,6 +6,7 @@
   --bg: #eef1f6;
   --card: #ffffff;
   --photo: #d9e0ec;
+  --danger: #dc2626;
 }
 
 * {
@@ -60,6 +61,9 @@ body {
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
+  /* Must paint above page content (incl. burger/panel which use
+     z-index 30-40) as they scroll underneath */
+  z-index: 100;
 }
 
 .site-header .logo {
@@ -544,9 +548,13 @@ button.colleges-select-all {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 1rem;
+  /* Cards keep their natural height: one card opening its date box must
+     not stretch the others in the same row. */
+  align-items: start;
 }
 
 .card {
+  position: relative;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 1.25rem;
@@ -591,6 +599,17 @@ button.colleges-select-all {
   width: 65%;
 }
 
+/* Feed-card title row: item name + like heart on one line */
+.card-body .listing-title-row .card-title {
+  font-size: 1rem;
+}
+
+.card-photo-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .photo-placeholder {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -599,6 +618,120 @@ button.colleges-select-all {
   place-items: center;
   color: var(--muted);
   font-size: 0.85rem;
+  /* neutralize inherited link styling so the text never looks clickable */
+  color: var(--muted);
+  text-decoration: none !important;
+}
+
+/* Links wrap the whole card photo; the underline is drawn by the anchor
+   itself (children can't remove an ancestor's decoration), so strip it
+   on the link and let the placeholder keep its muted label look. */
+.card-photo a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* College scope note ("Showing items from …"): fades/slides in and out
+   when the My College filter flips, instead of popping in/out */
+.college-scope-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0 0 0;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translateY(-0.25rem);
+  transition:
+    max-height 0.25s ease,
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    margin 0.25s ease;
+}
+
+.college-scope-note.visible {
+  max-height: 2rem;
+  opacity: 1;
+  transform: none;
+  margin: 0 0 1rem;
+}
+
+/* ---------- Like button (heart) ---------- */
+
+/* Detail page: item name left, like heart right, one line */
+.detail-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.detail-title-row h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: none;
+  background: none;
+  color: var(--muted);
+  padding: 0.25rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.25s ease,
+    transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.like-button:hover {
+  color: var(--danger);
+}
+
+.like-button .like-heart {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.like-button.liked {
+  color: var(--danger);
+}
+
+.like-button.popping {
+  transform: scale(1.3);
+}
+
+.like-button-sm {
+  padding: 0.15rem;
+  font-size: 0.75rem;
+}
+
+.like-button-sm .like-heart {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Read-only like counter beside the item name on My Listings cards */
+.like-count-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.45rem;
+  vertical-align: middle;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.like-count-display .like-heart {
+  width: 0.85rem;
+  height: 0.85rem;
 }
 
 /* Detail card (mockup: Borrower's POV — nested white card) */
@@ -633,18 +766,6 @@ button.colleges-select-all {
   margin-left: auto;
 }
 
-.like-button {
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--card);
-  font-size: 1rem;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-}
-
 .detail-photo {
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -665,6 +786,14 @@ button.colleges-select-all {
 .spec-row .spec-label {
   color: var(--muted);
   flex-shrink: 0;
+}
+
+/* Detail "Text Me" pill: centered, icon before the text (original layout) */
+.contact-button-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 /* Buttons (mockup: solid black pill) */
@@ -706,6 +835,841 @@ button.colleges-select-all {
   background: var(--brand);
   color: #fff;
   border-color: var(--brand);
+}
+
+/* ---------- Filter panel (wireframe "101" screen) ---------- */
+
+.filter-panel-root {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* Burger trigger: white circle like the search button */
+.burger-button {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  padding: 0;
+}
+
+.burger-button .burger-line {
+  display: block;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+/* Turn into an X when open */
+.burger-button.open .burger-line:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.burger-button.open .burger-line:nth-child(2) {
+  opacity: 0;
+}
+.burger-button.open .burger-line:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.filter-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  display: grid;
+  gap: 1.1rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+  z-index: 40;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.filter-title {
+  font-weight: 700;
+  font-size: 1rem;
+  display: block;
+}
+
+.filter-sub {
+  color: var(--muted);
+  font-size: 0.78rem;
+  display: block;
+  margin-top: 0.15rem;
+}
+
+/* Toggle switch: pill with sliding knob, ON = black */
+.toggle-switch {
+  width: 3.4rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  background: var(--border);
+  border: none;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toggle-switch .toggle-knob {
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: #fff;
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+.toggle-switch.on {
+  background: var(--brand);
+}
+
+.toggle-switch.on .toggle-knob {
+  left: calc(100% - 1.7rem);
+}
+
+/* Large variant for My Listings cards (wireframe "007") */
+.toggle-switch.large {
+  width: 100%;
+  max-width: 15rem;
+  height: 2.6rem;
+  display: block;
+}
+
+.toggle-switch.large .toggle-knob {
+  top: 0.3rem;
+  left: 0.3rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.toggle-switch.large.on .toggle-knob {
+  left: calc(100% - 2.3rem);
+}
+
+/* Three-dot listing menu (My Listings cards) — overlaid top-right of photo */
+/* My Listings cards: dim unavailable items with a smooth fade instead of
+   a snap (opacity changes over 0.3s both ways) */
+.listing-card {
+  transition: opacity 0.3s ease;
+}
+
+.listing-card.unavailable {
+  opacity: 0.55;
+}
+
+.card-photo {
+  position: relative;
+}
+
+.card-photo-menu {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 5;
+}
+
+/* Title row on My Listings cards: item name + availability switch inline.
+   Wraps when the date box opens, so the title keeps its full width. */
+.listing-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.listing-title-row .card-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Availability switch in the title row + status dot hint.
+   The wrapper holds the switch row plus (when open) the date box below;
+   the switch row itself never changes width, so the switch — and the
+   item name beside it — stay put when toggling. */
+.availability-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--border);
+  flex-shrink: 0;
+  transition: background 0.25s ease;
+}
+
+.status-dot.on {
+  background: #22c55e;
+}
+
+.availability-label {
+  flex-basis: 100%;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--muted);
+  animation: toggle-reveal 0.25s ease;
+}
+
+.availability-label.off {
+  color: var(--muted);
+}
+
+.unavailable-choice {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--card);
+  animation: toggle-reveal 0.25s ease;
+}
+
+@keyframes toggle-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-0.2rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.unavailable-option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/* The Set button hugs the right edge of the date box on wide screens;
+   on narrow cards it wraps to its own line and aligns right there too */
+.unavailable-option .option-chip {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.unavailable-option-label {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.unavailable-option input[type="date"] {
+  padding: 0.3rem 0.6rem;
+  font: inherit;
+}
+
+/* ---------- Themed date picker (custom calendar popup) ---------- */
+
+.date-picker-root {
+  position: relative;
+}
+
+.date-picker-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--card);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.date-picker-field.open,
+.date-picker-field:focus-visible {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgb(17 17 17 / 0.12);
+}
+
+.date-picker-field .date-placeholder {
+  color: var(--muted);
+}
+
+.date-picker-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* Backdrop behind the calendar: light dim so the popup reads as a focused
+   layer, and a deliberate click-away target */
+.date-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 105;
+  background: rgb(15 23 42 / 0.25);
+  animation: toggle-reveal 0.15s ease;
+}
+
+.date-popup {
+  position: absolute;
+  z-index: 110;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+  padding: 0.85rem;
+  width: 17rem;
+  /* Grow downward from its top edge so it reads as attached to the field,
+     not fading in from nowhere */
+  transform-origin: top center;
+  animation: date-popup-in 0.18s ease;
+}
+
+@keyframes date-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.date-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.date-popup-month {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.date-popup-nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.date-popup-nav button {
+  width: 1.7rem;
+  height: 1.7rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--photo);
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.date-popup-nav button:hover {
+  background: var(--border);
+}
+
+.date-popup-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.2rem;
+  justify-items: center;
+}
+
+.date-popup-weekday {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.25rem 0;
+}
+
+.date-popup-day {
+  width: 2.05rem;
+  height: 2.05rem;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--text);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease;
+}
+
+.date-popup-day:hover:not(:disabled) {
+  background: var(--photo);
+}
+
+.date-popup-day:disabled {
+  color: var(--border);
+  cursor: default;
+}
+
+.date-popup-day.today {
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+
+.date-popup-day.selected {
+  background: var(--brand);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Date field everywhere: rounded pill on the app's theme, brand focus ring,
+   native picker inherits the app's color scheme so its chrome blends in. */
+input[type="date"] {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--card);
+  color-scheme: light;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input[type="date"]:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px rgb(17 17 17 / 0.12);
+}
+
+.listing-menu-button {
+  width: 1.9rem;
+  height: 1.9rem;
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  line-height: 0.5;
+  backdrop-filter: blur(4px);
+}
+
+.listing-menu-button:hover {
+  background: var(--border);
+}
+
+.listing-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  z-index: 40;
+  min-width: 8.5rem;
+  padding: 0.3rem;
+  display: grid;
+}
+
+.listing-menu-option {
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.listing-menu-option:hover {
+  background: var(--bg);
+}
+
+.listing-menu-option.danger {
+  color: var(--danger);
+}
+
+.listing-menu-option.busy {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.listing-menu-error {
+  color: var(--danger);
+  font-size: 0.75rem;
+  padding: 0.3rem 0.9rem;
+  margin: 0;
+}
+
+/* ---------- Delete confirmation dialog (dark, wireframe style) ---------- */
+
+.delete-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(0 0 0 / 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.delete-confirm {
+  background: #1f1f1f;
+  color: #fff;
+  border-radius: 1rem;
+  width: 100%;
+  max-width: 22rem;
+  overflow: hidden;
+  text-align: center;
+  animation: toggle-reveal 0.2s ease;
+}
+
+.delete-confirm-title {
+  margin: 1.4rem 1.25rem 0.35rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.delete-confirm-sub {
+  margin: 0 1.25rem 1.4rem;
+  color: #b9b9b9;
+  font-size: 0.95rem;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.delete-confirm-option {
+  flex: 1;
+  background: none;
+  border: none;
+  border-right: 1px solid rgb(255 255 255 / 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0.95rem 0.5rem;
+  cursor: pointer;
+}
+
+.delete-confirm-option:last-child {
+  border-right: none;
+}
+
+.delete-confirm-option:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+.delete-confirm-option.danger {
+  color: var(--danger);
+}
+
+.delete-confirm-option.busy {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Selectable option chips inside the panel */
+.option-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-left: 0.25rem;
+}
+
+.option-chip {
+  border: none;
+  background: var(--photo);
+  color: var(--text);
+  border-radius: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.option-chip.active {
+  background: var(--brand);
+  color: #fff;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.filter-actions .button {
+  flex: 1;
+}
+
+/* ---------- White combobox / dropdown (listing form fields) ---------- */
+
+.combobox {
+  position: relative;
+}
+
+.combobox-row {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.combobox-input {
+  flex: 1;
+  width: 100%;
+  padding: 0.55rem 0 0.55rem 1.1rem;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font: inherit;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.combobox-input:focus {
+  outline: none;
+}
+
+.combobox-arrow {
+  width: 2.6rem;
+  align-self: stretch;
+  flex-shrink: 0;
+  border: none;
+  padding: 0 0.7rem 0 0.4rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.combobox-list {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.1);
+  z-index: 30;
+  max-height: 14rem;
+  overflow-y: auto;
+  padding: 0.3rem;
+}
+
+.combobox-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.combobox-option:hover {
+  background: var(--bg);
+}
+
+.combobox-option.selected {
+  background: var(--brand);
+  color: #fff;
+}
+
+.combobox-empty {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 0.55rem 0.9rem;
+}
+
+/* Rental Type pill selector (Paid Rental / Free Borrowing) */
+.rental-type-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.rental-type-pill {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.rental-type-pill.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  font-weight: 600;
+  transition: background 0.25s, border-color 0.25s, color 0.25s;
+}
+
+/* Smooth appear/disappear for the RM price input */
+.price-input-wrap {
+  overflow: hidden;
+  animation: price-expand 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.price-input-wrap input {
+  animation: price-fade 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* RM prefix inside the price input, semibold like the mockup */
+.price-input-row {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+  margin-top: 0.6rem;
+}
+
+.price-input-row .price-rm {
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0 0 0 1.1rem;
+  flex-shrink: 0;
+}
+
+.price-input-row input {
+  flex: 1;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0.55rem 1.1rem 0.55rem 0.45rem;
+  font: inherit;
+}
+
+.price-input-row input:focus {
+  outline: none;
+}
+
+/* Round black-and-white checkbox (e.g. "Use my mobile number") */
+label.checkbox-field .round-checkbox,
+.round-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  max-width: 1.4rem;
+  min-width: 1.4rem;
+  flex: 0 0 1.4rem;
+  margin: 0;
+  /* must beat the mobile .field input padding override */
+  padding: 0 !important;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.round-checkbox:checked {
+  background: var(--brand) !important;
+  border-color: var(--brand) !important;
+}
+
+.round-checkbox:checked::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.3rem;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(0.05rem, -0.05rem);
+}
+
+.price-input-wrap.collapsing {
+  animation: price-collapse 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes price-expand {
+  from {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+  to {
+    max-height: 4rem;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes price-collapse {
+  from {
+    max-height: 4rem;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
+
+@keyframes price-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .button.block {
@@ -791,7 +1755,7 @@ button.colleges-select-all {
 }
 
 .error-text {
-  color: #dc2626;
+  color: var(--danger);
   font-size: 0.9rem;
 }
 

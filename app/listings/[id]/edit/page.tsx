@@ -11,10 +11,13 @@ import ListingForm, { type EditableListing } from "@/components/listings/listing
  */
 export default async function EditListingPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   const { id } = await params;
+  const { from } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -22,9 +25,14 @@ export default async function EditListingPage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  // NOTE: no select("*") — contact_value is column-revoked (0003), so * fails.
+  // contact_value must stay out of the select: the edit form treats empty as
+  // "leave unchanged". (The type below includes it only for that fallback.)
   const { data: listing } = await supabase
     .from("listings")
-    .select("*, listing_images(id, storage_path, sort_order)")
+    .select(
+      "id, owner_id, title, description, category, price_note, contact_method, status, unavailable_until, created_at, listing_images(id, storage_path, sort_order)",
+    )
     .eq("id", id)
     .single();
 
@@ -63,5 +71,11 @@ export default async function EditListingPage({
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((img) => ({ id: img.id, storage_path: img.storage_path, sort_order: img.sort_order }));
 
-  return <ListingForm initial={initial} existingImages={existingImages} />;
+  return (
+    <ListingForm
+      initial={initial}
+      existingImages={existingImages}
+      fromMyListings={from === "my-listings"}
+    />
+  );
 }
