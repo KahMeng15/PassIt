@@ -4,8 +4,8 @@ import { getSession } from "@/lib/auth";
 import { storagePublicUrl } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import { ImageGallery } from "@/components/image-gallery";
-import { ContactIcon } from "@/components/contact-icon";
 import BackButton from "@/components/back-button";
+import { ContactIcon } from "@/components/contact-icon";
 import LikeButton from "@/components/like-button";
 
 /**
@@ -106,22 +106,39 @@ export default async function ListingDetailPage({
   // render the button as a "sign in first" link instead.
   let contactHref: string | null = null;
   if (isAuthenticated) {
-    const { data: contactHrefData } = await supabase.rpc("listing_contact_href", {
-      listing_id: id,
-    });
+    const { data: contactHrefData } = await supabase.rpc(
+      "listing_contact_href",
+      {
+        listing_id: id,
+      },
+    );
     contactHref = (contactHrefData as string | null) ?? null;
   }
 
   return (
     <div className="detail-card">
       <div className="owner-row">
-        {/* Back goes to where the user came from: My Listings when opened
-            from there (via ?from=my-listings), the browse feed otherwise. */}
+        {/* Back goes to where the user came from: My Likes (liked page),
+            My Listings, or the browse feed — based on the ?from marker. */}
         <BackButton
           ariaLabel={
-            from === "my-listings" ? "Back to My Listings" : "Back to main page"
+            from === "my-listings"
+              ? "Back to My Listings"
+              : from === "profile"
+                ? "Back to profile"
+                : from === "liked"
+                  ? "Back to My Likes"
+                  : "Back to main page"
           }
-          to={from === "my-listings" ? "/my-listings" : "/"}
+          to={
+            from === "my-listings"
+              ? "/my-listings"
+              : from === "profile"
+                ? "/profile"
+                : from === "liked"
+                  ? "/profile/liked"
+                  : "/"
+          }
         />
         {l.profiles?.avatar_url ? (
           <img
@@ -131,7 +148,9 @@ export default async function ListingDetailPage({
           />
         ) : (
           <span className="avatar-circle">
-            <span className="avatar-initial">{ownerName.charAt(0).toUpperCase()}</span>
+            <span className="avatar-initial">
+              {ownerName.charAt(0).toUpperCase()}
+            </span>
           </span>
         )}
         <div>
@@ -174,6 +193,26 @@ export default async function ListingDetailPage({
           />
         )}
       </div>
+      {/* Location line under the item name, same style as the browse feed.
+          Block is auth-only — see the select above. */}
+      {(ownerCollege || ownerBlock) && (
+        <p className="card-meta card-college" style={{ marginTop: "-0.15rem" }}>
+          <svg
+            className="college-pin"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          {[ownerBlock, ownerCollege].filter(Boolean).join(", ")}
+        </p>
+      )}
       <div style={{ height: "0.75rem" }} />
 
       <div className="spec-row">
@@ -185,28 +224,15 @@ export default async function ListingDetailPage({
         <span>{l.price_note ?? "RM 0/day"}</span>
       </div>
 
-      {/* Description sits right under the item info; a divider separates it
-          from the owner's details (college / block) below. */}
+      {/* Description sits right under the item info. */}
       {l.description && (
         <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>
           {l.description}
         </p>
       )}
 
-      <hr className="detail-divider" style={{ margin: "1.25rem 0" }} />
-
-      {ownerCollege && (
-        <div className="spec-row">
-          <span className="spec-label">College:</span>
-          <span>{ownerCollege}</span>
-        </div>
-      )}
-      {ownerBlock && (
-        <div className="spec-row">
-          <span className="spec-label">Block:</span>
-          <span>{ownerBlock}</span>
-        </div>
-      )}
+      {/* The college/block info lives inside the contact button below (see
+          contact-line). Block stays auth-only — see the select above. */}
 
       {isAuthenticated ? (
         <a

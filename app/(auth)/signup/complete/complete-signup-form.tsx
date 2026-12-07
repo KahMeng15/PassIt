@@ -17,13 +17,12 @@ type Props = {
   };
 };
 
-/** sessionStorage key holding step-1 data between the two signup pages. */
-export const SIGNUP_STEP1_KEY = "passit-signup-step1";
-
 /**
  * Signup completion form — step 1 of 2 (personal info). Email is verified
  * via OTP and read-only; year and faculty use the category-listing Combobox.
  * College and block selection moved to step 2 (/signup/complete/college).
+ * Step-1 values are saved to the profile via /api/profile/step1 so step 2
+ * reads them back server-side (no sessionStorage hand-off).
  * Demo judges arrive with the fields prefilled (still editable).
  */
 export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
@@ -44,30 +43,27 @@ export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
       return setError("Please select your current student year.");
     if (!faculty) return setError("Please select your faculty.");
 
-    // Hand step-1 data to the college/block page. sessionStorage survives
-    // the client-side navigation; if storage is unavailable, fall back to a
-    // URL flag so step 2 can tell the user to go back and fill this in.
-    let carried = false;
-    try {
-      sessionStorage.setItem(
-        SIGNUP_STEP1_KEY,
-        JSON.stringify({
-          full_name: fullName.trim(),
-          phone: phone.trim(),
-          student_year: studentYear,
-          faculty,
-        }),
-      );
-      carried = true;
-    } catch {
-      carried = false;
+    // Save step-1 data to the profile (still marked incomplete) so the
+    // college/block page reads it back from the server — no sessionStorage.
+    setSaving(true);
+    const res = await fetch("/api/profile/step1", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+        student_year: studentYear,
+        faculty,
+      }),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => null);
+      setError(body?.error ?? "Could not save your details. Please try again.");
+      setSaving(false);
+      return;
     }
 
-    router.push(
-      carried
-        ? "/signup/complete/college"
-        : "/signup/complete/college?missing=1",
-    );
+    router.push("/signup/complete/college");
   }
 
   return (
@@ -135,8 +131,8 @@ export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
 
         {error && <p className="error-text">{error}</p>}
 
-        <button className="button" type="submit">
-          Continue
+        <button className="button" type="submit" disabled={saving}>
+          {saving ? "Saving…" : "Continue"}
         </button>
       </form>
     </div>
