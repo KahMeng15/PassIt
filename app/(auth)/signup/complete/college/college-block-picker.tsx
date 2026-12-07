@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { COLLEGE_BLOCKS, OFF_CAMPUS } from "@/lib/constants";
 import { COLLEGE_META, WIDE_LOGOS } from "@/lib/colleges";
 import { SIGNUP_STEP1_KEY } from "../complete-signup-form";
+import { SIGNUP_NEXT_KEY, safeNextPath } from "@/lib/auth-redirect";
 
 type Props = {
   /** Ids that have a logo file in public/colleges/. */
@@ -118,7 +119,16 @@ export function CollegeBlockPicker({ availableLogos, prefill }: Props) {
       // ignore — cleanup only
     }
 
-    router.push("/");
+    // Send the user back where they came from (e.g. the listing they tried
+    // to contact while signed out); default is the browse feed.
+    let next: string | null = null;
+    try {
+      next = safeNextPath(sessionStorage.getItem(SIGNUP_NEXT_KEY));
+      sessionStorage.removeItem(SIGNUP_NEXT_KEY);
+    } catch {
+      // ignore — no stored destination
+    }
+    router.push(next ?? "/");
     router.refresh();
   }
 
