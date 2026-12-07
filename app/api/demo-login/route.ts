@@ -32,11 +32,12 @@ export async function POST() {
   let userId: string | undefined = profileRow?.id;
 
   if (!userId) {
-    const { data: created, error: createError } = await admin.auth.admin.createUser({
-      email: DEMO_EMAIL,
-      password: DEMO_PASSWORD,
-      email_confirm: true, // skip the verification email — this IS the OTP bypass
-    });
+    const { data: created, error: createError } =
+      await admin.auth.admin.createUser({
+        email: DEMO_EMAIL,
+        password: DEMO_PASSWORD,
+        email_confirm: true, // skip the verification email — this IS the OTP bypass
+      });
     if (createError || !created?.user) {
       return NextResponse.json(
         { error: createError?.message ?? "Could not create demo user." },
@@ -47,10 +48,13 @@ export async function POST() {
   } else {
     // 2a. Existing user: make sure the password still matches (in case it
     // drifted) and the email is confirmed.
-    const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
-      password: DEMO_PASSWORD,
-      email_confirm: true,
-    });
+    const { error: updateError } = await admin.auth.admin.updateUserById(
+      userId,
+      {
+        password: DEMO_PASSWORD,
+        email_confirm: true,
+      },
+    );
     if (updateError) {
       return NextResponse.json({ error: updateError.message }, { status: 500 });
     }
@@ -58,16 +62,14 @@ export async function POST() {
 
   // 2b. Reset the profile so the judge sees the signup form. The profile row
   // is created by a database trigger on auth.users; upsert to be safe.
-  const { error: resetError } = await admin
-    .from("profiles")
-    .upsert(
-      {
-        id: userId,
-        email: DEMO_EMAIL,
-        profile_completed: false,
-      },
-      { ignoreDuplicates: false },
-    );
+  const { error: resetError } = await admin.from("profiles").upsert(
+    {
+      id: userId,
+      email: DEMO_EMAIL,
+      profile_completed: false,
+    },
+    { ignoreDuplicates: false },
+  );
   if (resetError) {
     return NextResponse.json({ error: resetError.message }, { status: 500 });
   }

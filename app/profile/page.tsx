@@ -47,9 +47,7 @@ export default async function ProfilePage() {
   }>;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const activeCount = rows.filter(
-    (r) => r.status === "available",
-  ).length;
+  const activeCount = rows.filter((r) => r.status === "available").length;
   const joined = profile?.created_at
     ? new Date(profile.created_at).toLocaleDateString("en-MY", {
         month: "short",
@@ -76,7 +74,11 @@ export default async function ProfilePage() {
       id: string;
       title: string;
       status: keyof typeof LISTING_STATUS_LABELS | null;
-      listing_images?: { id: string; storage_path: string; sort_order: number }[];
+      listing_images?: {
+        id: string;
+        storage_path: string;
+        sort_order: number;
+      }[];
     } | null;
   }>;
 
@@ -115,9 +117,7 @@ export default async function ProfilePage() {
             <img src={profile.avatar_url} alt="You" />
           ) : null}
         </Link>
-        <span className="profile-username">
-          {profile?.full_name ?? "User"}
-        </span>
+        <span className="profile-username">{profile?.full_name ?? "User"}</span>
         {collegeLogo && (
           <img
             className="profile-college-badge"

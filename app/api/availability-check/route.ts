@@ -108,7 +108,10 @@ async function sendAvailabilityEmail(
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.BREVO_SENDER_EMAIL;
   if (!apiKey || !senderEmail) {
-    console.warn("BREVO_API_KEY / BREVO_SENDER_EMAIL not set — skipping email for", to);
+    console.warn(
+      "BREVO_API_KEY / BREVO_SENDER_EMAIL not set — skipping email for",
+      to,
+    );
     return false;
   }
 
@@ -146,7 +149,7 @@ This is an automated email; replies aren't monitored.
     }),
   });
 
-      if (!res.ok) {
+  if (!res.ok) {
     console.error("Brevo error:", res.status, await res.text());
     return false;
   }

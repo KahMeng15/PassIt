@@ -40,7 +40,8 @@ export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
     setError(null);
 
     if (!fullName.trim()) return setError("Please enter your full name.");
-    if (!studentYear) return setError("Please select your current student year.");
+    if (!studentYear)
+      return setError("Please select your current student year.");
     if (!faculty) return setError("Please select your faculty.");
 
     // Hand step-1 data to the college/block page. sessionStorage survives
@@ -62,7 +63,11 @@ export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
       carried = false;
     }
 
-    router.push(carried ? "/signup/complete/college" : "/signup/complete/college?missing=1");
+    router.push(
+      carried
+        ? "/signup/complete/college"
+        : "/signup/complete/college?missing=1",
+    );
   }
 
   return (
@@ -84,7 +89,11 @@ export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
       <form onSubmit={handleSubmit}>
         <label className="field">
           <span>Full name</span>
-          <input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+          <input
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            required
+          />
         </label>
 
         <label className="field">

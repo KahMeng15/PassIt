@@ -36,7 +36,8 @@ const SAMPLE = {
 
 export default function DetailPreviewPage() {
   const contactLabel =
-    CONTACT_METHODS.find((m) => m.value === SAMPLE.contact_method)?.label ?? "Message";
+    CONTACT_METHODS.find((m) => m.value === SAMPLE.contact_method)?.label ??
+    "Message";
   // contactLink() expects a Listing shape; only title is used for the message
   const href = contactLink(SAMPLE.contact_method, SAMPLE.contact_value, {
     id: "preview",
@@ -72,7 +73,9 @@ export default function DetailPreviewPage() {
 
       <ImageGallery images={SAMPLE.images} alt={SAMPLE.title} />
 
-      <h1 style={{ fontSize: "1.2rem", margin: "0 0 0.75rem" }}>{SAMPLE.title}</h1>
+      <h1 style={{ fontSize: "1.2rem", margin: "0 0 0.75rem" }}>
+        {SAMPLE.title}
+      </h1>
 
       <div className="spec-row">
         <span className="spec-label">Category:</span>
@@ -83,7 +86,9 @@ export default function DetailPreviewPage() {
         <span>{SAMPLE.price_note}</span>
       </div>
 
-      <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>{SAMPLE.description}</p>
+      <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>
+        {SAMPLE.description}
+      </p>
 
       <a
         className="button block contact-button"
@@ -92,7 +97,13 @@ export default function DetailPreviewPage() {
         rel="noopener noreferrer"
         style={{ marginTop: "1.25rem" }}
       >
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.5rem",
+          }}
+        >
           <ContactIcon method={SAMPLE.contact_method} />
           Text Me
         </span>

@@ -39,7 +39,12 @@ export function ImageGallery({
       <img
         src={images[active].url}
         alt={alt}
-        style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", borderRadius: "0.75rem" }}
+        style={{
+          width: "100%",
+          aspectRatio: "4 / 3",
+          objectFit: "cover",
+          borderRadius: "0.75rem",
+        }}
       />
       {images.length > 1 && (
         <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
@@ -51,7 +56,10 @@ export function ImageGallery({
               aria-label={`Show image ${i + 1}`}
               style={{
                 padding: 0,
-                border: i === active ? "2px solid var(--brand)" : "2px solid transparent",
+                border:
+                  i === active
+                    ? "2px solid var(--brand)"
+                    : "2px solid transparent",
                 borderRadius: "0.5rem",
                 background: "none",
                 cursor: "pointer",

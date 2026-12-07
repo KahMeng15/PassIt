@@ -54,7 +54,10 @@ export default async function ListingDetailPage({
   };
   const images = (l.listing_images ?? [])
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((img) => ({ id: img.id, url: storagePublicUrl(supabaseUrl, img.storage_path) }));
+    .map((img) => ({
+      id: img.id,
+      url: storagePublicUrl(supabaseUrl, img.storage_path),
+    }));
 
   const ownerName = l.profiles?.full_name ?? "User";
 
@@ -75,7 +78,8 @@ export default async function ListingDetailPage({
       .maybeSingle();
     viewerLiked = !!existingLike;
   }
-  const isOwnListing = viewer?.id === (listing as { owner_id?: string }).owner_id;
+  const isOwnListing =
+    viewer?.id === (listing as { owner_id?: string }).owner_id;
   const updatedAt = new Date(l.updated_at).toLocaleDateString("en-MY", {
     day: "numeric",
     month: "short",
@@ -97,11 +101,17 @@ export default async function ListingDetailPage({
         {/* Back goes to where the user came from: My Listings when opened
             from there (via ?from=my-listings), the browse feed otherwise. */}
         <BackButton
-          ariaLabel={from === "my-listings" ? "Back to My Listings" : "Back to main page"}
+          ariaLabel={
+            from === "my-listings" ? "Back to My Listings" : "Back to main page"
+          }
           to={from === "my-listings" ? "/my-listings" : "/"}
         />
         {l.profiles?.avatar_url ? (
-          <img className="avatar-circle" src={l.profiles.avatar_url} alt={ownerName} />
+          <img
+            className="avatar-circle"
+            src={l.profiles.avatar_url}
+            alt={ownerName}
+          />
         ) : (
           <span className="avatar-circle" />
         )}
@@ -158,7 +168,9 @@ export default async function ListingDetailPage({
       </div>
 
       {l.description && (
-        <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>{l.description}</p>
+        <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>
+          {l.description}
+        </p>
       )}
 
       <a

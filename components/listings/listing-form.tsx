@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { CATEGORY_OPTIONS, CONTACT_METHODS, isPhoneNumber, normalizePhone } from "@/lib/constants";
+import {
+  CATEGORY_OPTIONS,
+  CONTACT_METHODS,
+  isPhoneNumber,
+  normalizePhone,
+} from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import Combobox from "@/components/combobox";
 import BackButton from "@/components/back-button";
@@ -91,7 +96,9 @@ export default function ListingForm({
   const [contactMethod, setContactMethod] = useState<ContactMethod>(
     initial?.contact_method ?? "whatsapp",
   );
-  const [contactValue, setContactValue] = useState(initial?.contact_value ?? "");
+  const [contactValue, setContactValue] = useState(
+    initial?.contact_value ?? "",
+  );
   const [useMyNumber, setUseMyNumber] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [keptImageIds, setKeptImageIds] = useState<string[]>(
@@ -180,7 +187,9 @@ export default function ListingForm({
     }
 
     if (useMyNumber && !PHONE_METHODS.includes(contactMethod)) {
-      setError("Your mobile number can only be used for WhatsApp or SMS contact.");
+      setError(
+        "Your mobile number can only be used for WhatsApp or SMS contact.",
+      );
       setSaving(false);
       return;
     }
@@ -207,7 +216,10 @@ export default function ListingForm({
     // mutates; new uploads are appended). Used to rewrite sort_order on edit.
     const keptPaths = keptImageIds
       .map((id) => existingImages.find((img) => img.id === id))
-      .filter((img): img is ExistingImage => Boolean(img) && !brokenImageIds.includes(img!.id))
+      .filter(
+        (img): img is ExistingImage =>
+          Boolean(img) && !brokenImageIds.includes(img!.id),
+      )
       .map((img) => img.storage_path);
 
     let listingId: string;
@@ -255,7 +267,9 @@ export default function ListingForm({
       listingId = (await res.json()).id;
     } else {
       if (!contactValue.trim()) {
-        setError("Please enter your contact handle, or tick \"use my mobile number\".");
+        setError(
+          'Please enter your contact handle, or tick "use my mobile number".',
+        );
         setSaving(false);
         return;
       }
@@ -405,34 +419,69 @@ export default function ListingForm({
             }}
           />
         </label>
-        <p style={{ color: "var(--muted)", fontSize: "0.8rem", margin: "0.4rem 0 0" }}>
-          Up to {MAX_IMAGES} images{totalImages > 0 ? ` · ${totalImages} selected` : ""}
+        <p
+          style={{
+            color: "var(--muted)",
+            fontSize: "0.8rem",
+            margin: "0.4rem 0 0",
+          }}
+        >
+          Up to {MAX_IMAGES} images
+          {totalImages > 0 ? ` · ${totalImages} selected` : ""}
         </p>
       </div>
 
       {/* Unified thumbnail strip: existing + new photos, drag to reorder.
           Position 0 is the cover. "+ Add photo" sits inline at the end. */}
       <div className="preview-grid" style={{ marginBottom: "1rem" }}>
-          {keptImages.map((img, i) => (
+        {keptImages.map((img, i) => (
+          <div
+            key={img.id}
+            className={`preview-item preview-badge${dragIndex === i ? " dragging" : ""}`}
+            draggable
+            onDragStart={() => onThumbDragStart(i)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => onThumbDrop(i)}
+            onDragEnd={() => setDragIndex(null)}
+          >
+            <img
+              src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${img.storage_path}`}
+              alt=""
+              onError={() => markImageBroken(img.id)}
+            />
+            {i === 0 && <span className="cover-badge">Cover</span>}
+            <div className="preview-actions">
+              <button
+                type="button"
+                onClick={() => toggleImage(img.id)}
+                aria-label="Remove image"
+                title="Remove"
+                style={{ color: "#dc2626" }}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        ))}
+
+        {files.map((file, i) => {
+          const unifiedIndex = keptImages.length + i;
+          return (
             <div
-              key={img.id}
-              className={`preview-item preview-badge${dragIndex === i ? " dragging" : ""}`}
+              key={`${file.name}-${file.lastModified}`}
+              className={`preview-item preview-badge${dragIndex === unifiedIndex ? " dragging" : ""}`}
               draggable
-              onDragStart={() => onThumbDragStart(i)}
+              onDragStart={() => onThumbDragStart(unifiedIndex)}
               onDragOver={(e) => e.preventDefault()}
-              onDrop={() => onThumbDrop(i)}
+              onDrop={() => onThumbDrop(unifiedIndex)}
               onDragEnd={() => setDragIndex(null)}
             >
-              <img
-                src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${img.storage_path}`}
-                alt=""
-                onError={() => markImageBroken(img.id)}
-              />
-              {i === 0 && <span className="cover-badge">Cover</span>}
+              <img src={URL.createObjectURL(file)} alt="" />
+              {unifiedIndex === 0 && <span className="cover-badge">Cover</span>}
               <div className="preview-actions">
                 <button
                   type="button"
-                  onClick={() => toggleImage(img.id)}
+                  onClick={() => removeFile(i)}
                   aria-label="Remove image"
                   title="Remove"
                   style={{ color: "#dc2626" }}
@@ -441,51 +490,26 @@ export default function ListingForm({
                 </button>
               </div>
             </div>
-          ))}
+          );
+        })}
 
-          {files.map((file, i) => {
-            const unifiedIndex = keptImages.length + i;
-            return (
-              <div
-                key={`${file.name}-${file.lastModified}`}
-                className={`preview-item preview-badge${dragIndex === unifiedIndex ? " dragging" : ""}`}
-                draggable
-                onDragStart={() => onThumbDragStart(unifiedIndex)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => onThumbDrop(unifiedIndex)}
-                onDragEnd={() => setDragIndex(null)}
-              >
-                <img src={URL.createObjectURL(file)} alt="" />
-                {unifiedIndex === 0 && <span className="cover-badge">Cover</span>}
-                <div className="preview-actions">
-                  <button
-                    type="button"
-                    onClick={() => removeFile(i)}
-                    aria-label="Remove image"
-                    title="Remove"
-                    style={{ color: "#dc2626" }}
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-
-          {totalImages < MAX_IMAGES && (
-            <label className="preview-item add-image-tile" aria-label="Add another image">
-              + Add photo
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => {
-                  if (e.target.files) addFiles(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          )}
+        {totalImages < MAX_IMAGES && (
+          <label
+            className="preview-item add-image-tile"
+            aria-label="Add another image"
+          >
+            + Add photo
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => {
+                if (e.target.files) addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
       </div>
 
       <label className="field">
@@ -554,7 +578,9 @@ export default function ListingForm({
           </button>
         </div>
         {priceVisible && (
-          <div className={`price-input-wrap${priceCollapsing ? " collapsing" : ""}`}>
+          <div
+            className={`price-input-wrap${priceCollapsing ? " collapsing" : ""}`}
+          >
             <div className="price-input-row">
               <span className="price-rm">RM</span>
               <input
@@ -568,7 +594,8 @@ export default function ListingForm({
               />
             </div>
           </div>
-        )}      </div>
+        )}{" "}
+      </div>
 
       <div className="field">
         <span>Contact method *</span>
@@ -582,7 +609,12 @@ export default function ListingForm({
       {!isEdit && PHONE_METHODS.includes(contactMethod) && (
         <label
           className="field checkbox-field"
-          style={{ display: "flex", alignItems: "center", gap: "0.6rem", margin: "0 0 1rem" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.6rem",
+            margin: "0 0 1rem",
+          }}
         >
           <input
             type="checkbox"
@@ -590,17 +622,23 @@ export default function ListingForm({
             onChange={(e) => setUseMyNumber(e.target.checked)}
             className="round-checkbox"
           />
-          <span style={{ marginBottom: 0, fontSize: "0.9rem" }}>Use my mobile number</span>
+          <span style={{ marginBottom: 0, fontSize: "0.9rem" }}>
+            Use my mobile number
+          </span>
         </label>
       )}
 
       {useMyNumber ? (
         <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-          Borrowers will see a WhatsApp/SMS button — your number is never shown publicly.
+          Borrowers will see a WhatsApp/SMS button — your number is never shown
+          publicly.
         </p>
       ) : (
         <label className="field">
-          <span>Contact value * (phone number, @handle, or email — hidden from the public)</span>
+          <span>
+            Contact value * (phone number, @handle, or email — hidden from the
+            public)
+          </span>
           <input
             value={contactValue}
             onChange={(e) => setContactValue(e.target.value)}

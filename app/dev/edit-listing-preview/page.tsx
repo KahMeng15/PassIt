@@ -25,17 +25,18 @@ export default function EditListingPreviewPage() {
   return (
     <Suspense fallback={null}>
       <ListingForm
-      initial={{
-        id: "preview-listing",
-        title: "book",
-        description: "Used for one semester, all pages intact. Good for CCS3200 reading.",
-        category: "Books",
-        price_note: "RM2/day",
-        contact_method: "whatsapp",
-        contact_value: "",
-      }}
-      existingImages={[]}
-    />
+        initial={{
+          id: "preview-listing",
+          title: "book",
+          description:
+            "Used for one semester, all pages intact. Good for CCS3200 reading.",
+          category: "Books",
+          price_note: "RM2/day",
+          contact_method: "whatsapp",
+          contact_value: "",
+        }}
+        existingImages={[]}
+      />
     </Suspense>
   );
 }

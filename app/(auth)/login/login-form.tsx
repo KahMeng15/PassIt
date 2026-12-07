@@ -116,9 +116,7 @@ export default function LoginForm() {
   return (
     <div style={{ maxWidth: 420, margin: "4rem auto", textAlign: "center" }}>
       <h1>Sign in to PassIt</h1>
-      <p style={{ color: "var(--muted)" }}>
-        Only UPM accounts (@upm.edu.my).
-      </p>
+      <p style={{ color: "var(--muted)" }}>Only UPM accounts (@upm.edu.my).</p>
 
       {step === "email" ? (
         <form onSubmit={handleRequestOtp}>
@@ -132,29 +130,46 @@ export default function LoginForm() {
               autoFocus
             />
           </label>
-          <button className="button" type="submit" disabled={loading} style={{ width: "100%" }}>
+          <button
+            className="button"
+            type="submit"
+            disabled={loading}
+            style={{ width: "100%" }}
+          >
             {loading ? "Sending code…" : "Email me a sign-in code"}
           </button>
         </form>
       ) : (
         <form onSubmit={handleVerifyOtp}>
           <p style={{ color: "var(--muted)" }}>
-            We emailed a 6-digit code to <strong>{email}</strong>. It expires in a few minutes.
+            We emailed a 6-digit code to <strong>{email}</strong>. It expires in
+            a few minutes.
           </p>
           <label className="field">
             <span>Sign-in code</span>
             <input
               value={otp}
-              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 8))}
+              onChange={(e) =>
+                setOtp(e.target.value.replace(/\D/g, "").slice(0, 8))
+              }
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="123456"
               required
               autoFocus
-              style={{ textAlign: "center", fontSize: "1.4rem", letterSpacing: "0.3em" }}
+              style={{
+                textAlign: "center",
+                fontSize: "1.4rem",
+                letterSpacing: "0.3em",
+              }}
             />
           </label>
-          <button className="button" type="submit" disabled={loading || otp.length < 6} style={{ width: "100%" }}>
+          <button
+            className="button"
+            type="submit"
+            disabled={loading || otp.length < 6}
+            style={{ width: "100%" }}
+          >
             {loading ? "Signing in…" : "Verify and sign in"}
           </button>
           <p style={{ marginTop: "1rem" }}>
@@ -172,16 +187,38 @@ export default function LoginForm() {
         </form>
       )}
 
-      {shownError && <p className="error-text" style={{ marginTop: "1rem" }}>{shownError}</p>}
+      {shownError && (
+        <p className="error-text" style={{ marginTop: "1rem" }}>
+          {shownError}
+        </p>
+      )}
 
       {step === "otp" && sentNotice && !shownError && (
-        <p style={{ color: "var(--muted)", marginTop: "1.25rem", fontSize: "0.9rem" }}>
+        <p
+          style={{
+            color: "var(--muted)",
+            marginTop: "1.25rem",
+            fontSize: "0.9rem",
+          }}
+        >
           {sentNotice}
         </p>
       )}
 
-      <div style={{ marginTop: "2.5rem", borderTop: "1px solid var(--border, #e5e5e5)", paddingTop: "1.5rem" }}>
-        <p style={{ color: "var(--muted)", fontSize: "0.875rem", marginBottom: "0.75rem" }}>
+      <div
+        style={{
+          marginTop: "2.5rem",
+          borderTop: "1px solid var(--border, #e5e5e5)",
+          paddingTop: "1.5rem",
+        }}
+      >
+        <p
+          style={{
+            color: "var(--muted)",
+            fontSize: "0.875rem",
+            marginBottom: "0.75rem",
+          }}
+        >
           Just looking around?
         </p>
         <button
