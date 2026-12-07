@@ -169,8 +169,8 @@ export default async function ListingDetailPage({
         style={{ marginTop: "1.25rem" }}
       >
         <span className="contact-button-inner">
-          Text Me
           <ContactIcon method={l.contact_method} />
+          Text Me
         </span>
       </a>
     </div>
