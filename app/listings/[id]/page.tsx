@@ -106,9 +106,12 @@ export default async function ListingDetailPage({
   // render the button as a "sign in first" link instead.
   let contactHref: string | null = null;
   if (isAuthenticated) {
-    const { data: contactHrefData } = await supabase.rpc("listing_contact_href", {
-      listing_id: id,
-    });
+    const { data: contactHrefData } = await supabase.rpc(
+      "listing_contact_href",
+      {
+        listing_id: id,
+      },
+    );
     contactHref = (contactHrefData as string | null) ?? null;
   }
 
@@ -145,7 +148,9 @@ export default async function ListingDetailPage({
           />
         ) : (
           <span className="avatar-circle">
-            <span className="avatar-initial">{ownerName.charAt(0).toUpperCase()}</span>
+            <span className="avatar-initial">
+              {ownerName.charAt(0).toUpperCase()}
+            </span>
           </span>
         )}
         <div>

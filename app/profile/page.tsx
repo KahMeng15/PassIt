@@ -146,7 +146,6 @@ export default async function ProfilePage() {
         )}
       </div>
 
-
       {/* My Likes card — everything lives on /profile/liked */}
       <Link href="/profile/liked" className="profile-nav-card">
         <span className="profile-nav-card-icon danger">
