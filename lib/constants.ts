@@ -67,6 +67,36 @@ export const UPM_COLLEGES = [
   OFF_CAMPUS,
 ] as const;
 
+
+/** Colleges picker IDs mapped to profile.college names (shared by the feed
+    filter and the /colleges page so both stay in sync). */
+export const COLLEGE_OPTIONS: { id: string; name: string }[] = [
+  { id: "kc", name: "Chancellor College (Kolej Canselor)" },
+  { id: "kosass", name: "Sultan Alaeddin Suleiman Shah College (KOSASS)" },
+  { id: "kpz", name: "Kolej Pendeta Za'ba (KPZ)" },
+  { id: "ktdi", name: "Kolej Tun Dr Ismail (KTDI)" },
+  { id: "k10", name: "Tenth College (K10)" },
+  { id: "k12", name: "Twelfth College (K12)" },
+  { id: "k14", name: "Fourteenth College (K14)" },
+  { id: "ktag", name: "Tan Sri Aishah Ghani College (KTAG)" },
+  { id: "kmb", name: "Tan Sri Mustaffa Babjee College (KMB)" },
+  { id: "upms", name: "Sri Rajang College (UPMS, Bintulu Campus)" },
+];
+
+/** Short-form labels for filter chips (K14, KTDI, …). */
+export const COLLEGE_SHORT: Record<string, string> = {
+  kc: "KC",
+  kosass: "KOSASS",
+  kpz: "KPZ",
+  ktdi: "KTDI",
+  k10: "K10",
+  k12: "K12",
+  k14: "K14",
+  ktag: "KTAG",
+  kmb: "KMB",
+  upms: "UPMS",
+};
+
 /** Blocks per residential college; off-campus students don't pick a block. */
 export const COLLEGE_BLOCKS: Record<string, readonly string[]> = {
   // KTDI (merged with former Kolej Kedua & Kelima)

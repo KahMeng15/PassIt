@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORY_OPTIONS, CONTACT_METHODS } from "@/lib/constants";
+import {
+  CATEGORY_OPTIONS,
+  CONTACT_METHODS,
+  COLLEGE_OPTIONS,
+  COLLEGE_SHORT,
+} from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 
 /**
@@ -30,8 +35,10 @@ export default function FilterPanel({
     contact: ContactMethod[];
     /** Subset of ["free","paid"]; empty = all methods included. */
     rent: string[];
-    /** "mine" = my-college scope active; "all" = all colleges. */
-    college: "mine" | "all";
+    /** "mine" = my-college scope; "all" = all colleges; "picked" = chips active. */
+    college: "mine" | "all" | "picked";
+    /** College IDs picked via the panel chips (college=kc,k14,…). */
+    pickedColleges?: string[];
   };
 }) {
   const router = useRouter();
@@ -45,6 +52,9 @@ export default function FilterPanel({
 
   const [myCollege, setMyCollege] = useState(
     current.college === "mine" && hasCollege,
+  );
+  const [colleges, setColleges] = useState<string[]>(
+    current.college === "picked" ? current.pickedColleges ?? [] : [],
   );
   const [categoryAll, setCategoryAll] = useState(safeCategory.length === 0);
   const [categories, setCategories] = useState<string[]>(safeCategory);
@@ -88,6 +98,7 @@ export default function FilterPanel({
 
   function reset() {
     setMyCollege(false);
+    setColleges([]);
     setCategoryAll(true);
     setCategories([]);
     setContactAll(true);
@@ -107,7 +118,8 @@ export default function FilterPanel({
     if (!contactAll && contacts.length)
       params.set("contact", contacts.join(","));
     if (!rentAll && rentPicks.length) params.set("rent", rentPicks.join(","));
-    if (!myCollege && hasCollege) params.set("college", "all");
+    if (colleges.length) params.set("college", colleges.join(","));
+    else if (!myCollege && hasCollege) params.set("college", "all");
     router.push(`/${params.toString() ? `?${params}` : ""}`);
     setOpen(false);
   }
@@ -134,7 +146,11 @@ export default function FilterPanel({
               <div className="filter-label">
                 <span className="filter-title">My College</span>
                 <span className="filter-sub">
-                  {myCollege ? "Only items near you" : "Showing every college"}
+                  {myCollege
+                    ? "Only items near you"
+                    : colleges.length
+                      ? `${colleges.length} picked`
+                      : "Showing every college"}
                 </span>
               </div>
               <button
@@ -142,10 +158,28 @@ export default function FilterPanel({
                 role="switch"
                 aria-checked={myCollege}
                 className={`toggle-switch${myCollege ? " on" : ""}`}
-                onClick={() => setMyCollege(!myCollege)}
+                onClick={() => {
+                  setMyCollege(!myCollege);
+                  if (!myCollege) setColleges([]); // back to "mine": clear picks
+                }}
               >
                 <span className="toggle-knob" />
               </button>
+            </div>
+          )}
+          {hasCollege && !myCollege && (
+            <div className="option-chips">
+              {COLLEGE_OPTIONS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`option-chip${colleges.includes(c.id) ? " active" : ""}`}
+                  onClick={() => toggleChip(colleges, c.id, setColleges)}
+                  title={c.name}
+                >
+                  {COLLEGE_SHORT[c.id] ?? c.name}
+                </button>
+              ))}
             </div>
           )}
 

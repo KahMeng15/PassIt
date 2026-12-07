@@ -93,14 +93,14 @@ export default async function HomePage({
     kmb: "Tan Sri Mustaffa Babjee College (KMB)",
     upms: "Sri Rajang College (UPMS, Bintulu Campus)",
   };
-  const collegeIds =
+  const collegeParamIds =
     college && college !== "all"
       ? college
           .split(",")
           .map((c) => c.trim())
           .filter((c) => c in COLLEGE_ID_TO_NAME)
-          .map((c) => COLLEGE_ID_TO_NAME[c])
       : [];
+  const collegeIds = collegeParamIds.map((c) => COLLEGE_ID_TO_NAME[c]);
   const showAllColleges = college === "all" || !myCollege;
   const showSpecific = collegeIds.length > 0;
   const activeCollege = showAllColleges ? null : myCollege;
@@ -172,13 +172,6 @@ export default async function HomePage({
     <div>
       <div className="page-head">
         <h1>Borrow Instead Of Buy</h1>
-        <Link
-          href="/colleges"
-          className="button secondary"
-          style={{ padding: "0.45rem 0.9rem", fontSize: "0.85rem" }}
-        >
-          Colleges
-        </Link>
       </div>
       <p
         style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}
@@ -204,7 +197,8 @@ export default async function HomePage({
               category: categoryFilter,
               contact: contactFilter,
               rent: rentFilter,
-              college: showAllColleges ? "all" : "mine",
+              college: showSpecific ? "picked" : showAllColleges ? "all" : "mine",
+              pickedColleges: collegeParamIds,
             }}
           />
           {contactFilter.length > 0 && (
@@ -286,8 +280,11 @@ export default async function HomePage({
             const ownerCollege = (
               listing.profiles as unknown as { college: string | null } | null
             )?.college;
-            const isOwn =
-              user?.id === (listing as { owner_id?: string }).owner_id;
+            const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
+            // Capitalize the free-text renting type ("free" → "Free")
+            const rentLabel = listing.price_note
+              ? listing.price_note.charAt(0).toUpperCase() + listing.price_note.slice(1)
+              : "Contact for price";
             return (
               <div key={listing.id} className="card">
                 <Link
@@ -316,12 +313,25 @@ export default async function HomePage({
                       />
                     )}
                   </div>
-                  <p className="card-meta">
-                    {listing.price_note ?? "Contact for price"} ·{" "}
-                    {listing.contact_method}
-                  </p>
+                  <p className="card-meta">{rentLabel}</p>
                   {ownerCollege && (
-                    <p className="card-meta">📍 {ownerCollege}</p>
+                    <p className="card-meta card-college">
+                      {/* Map-pin icon instead of an emoji */}
+                      <svg
+                        className="college-pin"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden
+                      >
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      {ownerCollege}
+                    </p>
                   )}
                 </div>
               </div>
