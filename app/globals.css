@@ -1397,26 +1397,28 @@ input[type="date"]:focus {
   margin: 0;
 }
 
-/* ---------- Delete confirmation dialog (dark, wireframe style) ---------- */
+/* ---------- Delete confirmation dialog (app theme) ---------- */
 
 .delete-confirm-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: rgb(0 0 0 / 0.55);
+  background: rgb(31 41 55 / 0.45);
   display: grid;
   place-items: center;
   padding: 1.5rem;
 }
 
 .delete-confirm {
-  background: #1f1f1f;
-  color: #fff;
-  border-radius: 1rem;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
   width: 100%;
   max-width: 22rem;
   overflow: hidden;
   text-align: center;
+  box-shadow: 0 12px 32px rgb(31 41 55 / 0.18);
   animation: toggle-reveal 0.2s ease;
 }
 
@@ -1424,38 +1426,51 @@ input[type="date"]:focus {
   margin: 1.4rem 1.25rem 0.35rem;
   font-size: 1.15rem;
   font-weight: 700;
+  color: var(--text);
 }
 
 .delete-confirm-sub {
   margin: 0 1.25rem 1.4rem;
-  color: #b9b9b9;
+  color: var(--muted);
   font-size: 0.95rem;
 }
 
 .delete-confirm-actions {
   display: flex;
-  border-top: 1px solid rgb(255 255 255 / 0.14);
+  gap: 0.6rem;
+  padding: 0 1.25rem 1.25rem;
 }
 
 .delete-confirm-option {
   flex: 1;
-  background: none;
-  border: none;
-  border-right: 1px solid rgb(255 255 255 / 0.14);
-  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
   font: inherit;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  padding: 0.95rem 0.5rem;
+  padding: 0.55rem 0.5rem;
   cursor: pointer;
+  transition: background 0.15s ease;
 }
 
 .delete-confirm-option:last-child {
-  border-right: none;
+  border-right: 1px solid var(--danger);
 }
 
 .delete-confirm-option:hover {
-  background: rgb(255 255 255 / 0.06);
+  background: var(--bg);
+}
+
+.delete-confirm-option.danger {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.delete-confirm-option.danger:hover {
+  background: #333;
 }
 
 .delete-confirm-option.danger {
