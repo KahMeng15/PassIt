@@ -4,12 +4,18 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { COLLEGE_BLOCKS, OFF_CAMPUS } from "@/lib/constants";
 import { COLLEGE_META, WIDE_LOGOS } from "@/lib/colleges";
-import { SIGNUP_STEP1_KEY } from "../complete-signup-form";
 import { SIGNUP_NEXT_KEY, safeNextPath } from "@/lib/auth-redirect";
 
 type Props = {
   /** Ids that have a logo file in public/colleges/. */
   availableLogos: string[];
+  /** Step-1 personal info saved by /api/profile/step1 (server-side). */
+  step1: {
+    full_name: string;
+    phone: string | null;
+    student_year: string;
+    faculty: string;
+  };
   /** Demo judges arrive preselected on their college + block. */
   prefill?: { college: string; block: string };
 };
@@ -44,10 +50,10 @@ function CollegeLogo({
 /**
  * Signup step 2: pick exactly one college (reusing the /colleges circle
  * UI), then its blocks appear below as a click-to-select list. Completing
- * registration saves everything from step 1 (carried in sessionStorage)
+ * registration saves everything from step 1 (read back from the profile)
  * plus the college and block.
  */
-export function CollegeBlockPicker({ availableLogos, prefill }: Props) {
+export function CollegeBlockPicker({ availableLogos, step1, prefill }: Props) {
   const router = useRouter();
   const [college, setCollege] = useState(prefill?.college ?? "");
   const [block, setBlock] = useState(prefill?.block ?? "");
@@ -73,25 +79,8 @@ export function CollegeBlockPicker({ availableLogos, prefill }: Props) {
     if (!college) return setError("Please select your college.");
     if (!offCampus && !block) return setError("Please select your block.");
 
-    let step1: {
-      full_name?: string;
-      phone?: string;
-      student_year?: string;
-      faculty?: string;
-    } = {};
-    try {
-      step1 = JSON.parse(sessionStorage.getItem(SIGNUP_STEP1_KEY) ?? "{}");
-    } catch {
-      step1 = {};
-    }
-
-    if (!step1.full_name || !step1.student_year || !step1.faculty) {
-      setError(
-        "We lost your step-1 details. Please go back and continue from the personal info page.",
-      );
-      return;
-    }
-
+    // Step-1 data came from the server (saved by /api/profile/step1) — no
+    // sessionStorage to lose. /api/profile/complete re-validates everything.
     setSaving(true);
     const res = await fetch("/api/profile/complete", {
       method: "POST",
@@ -111,12 +100,6 @@ export function CollegeBlockPicker({ availableLogos, prefill }: Props) {
       setError(body?.error ?? "Could not save your profile. Please try again.");
       setSaving(false);
       return;
-    }
-
-    try {
-      sessionStorage.removeItem(SIGNUP_STEP1_KEY);
-    } catch {
-      // ignore — cleanup only
     }
 
     // Send the user back where they came from (e.g. the listing they tried

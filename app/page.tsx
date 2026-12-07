@@ -121,11 +121,21 @@ export default async function HomePage({
 
   // block is granted to authenticated users only (schema 0002) — selecting it
   // signed-out would error the whole feed, hence the conditional select.
+  // When a college filter is active, join profiles with !inner so the filter
+  // excludes non-matching rows instead of returning them with profiles: null
+  // (a filter on a left-embedded resource nulls the embed on non-matching
+  // rows, which made every foreign-college card lose its location pin).
+  const collegeFilterActive = showSpecific || !!activeCollege;
+  const embedHint = collegeFilterActive ? "profiles!inner" : "profiles";
   const ownerFields = user ? "college, block" : "college";
-  let builder = supabase
+  // The embed hint is built at runtime, which supabase-js's select-string
+  // type parser can't track — the awaited rows are cast back into shape
+  // below instead of relying on the generated query types.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let builder: any = supabase
     .from("listings")
     .select(
-      `id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(${ownerFields})`,
+      `id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), ${embedHint}!listings_owner_id_fkey(${ownerFields})`,
       { count: "exact" },
     )
     .eq("status", "available")
@@ -147,7 +157,21 @@ export default async function HomePage({
     builder = builder.eq("profiles.college", activeCollege);
   }
 
-  const { data: listings, count } = await builder;
+  const { data: listings, count } = (await builder) as {
+    data: {
+      id: string;
+      owner_id?: string;
+      title: string;
+      description: string | null;
+      category: string | null;
+      price_note: string | null;
+      contact_method: ContactMethod;
+      created_at: string;
+      listing_images?: { storage_path: string }[];
+      profiles?: { college: string | null; block?: string | null } | null;
+    }[] | null;
+    count: number | null;
+  };
   const total = count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
