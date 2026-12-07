@@ -43,7 +43,9 @@ export default function FilterPanel({
   const safeContact = current.contact ?? [];
   const safeRent = current.rent ?? [];
 
-  const [myCollege, setMyCollege] = useState(current.college === "mine" && hasCollege);
+  const [myCollege, setMyCollege] = useState(
+    current.college === "mine" && hasCollege,
+  );
   const [categoryAll, setCategoryAll] = useState(safeCategory.length === 0);
   const [categories, setCategories] = useState<string[]>(safeCategory);
   const [contactAll, setContactAll] = useState(safeContact.length === 0);
@@ -54,7 +56,8 @@ export default function FilterPanel({
   function toggleCategoryAll() {
     const next = !categoryAll;
     setCategoryAll(next);
-    if (next) setCategories([]); // "all" ON clears specific picks
+    if (next)
+      setCategories([]); // "all" ON clears specific picks
     else setCategories([CATEGORY_OPTIONS[0]]); // off = reveal chips with a starter pick
   }
 
@@ -78,7 +81,9 @@ export default function FilterPanel({
   }
 
   function toggleChip<T>(list: T[], item: T, setter: (v: T[]) => void) {
-    setter(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+    setter(
+      list.includes(item) ? list.filter((x) => x !== item) : [...list, item],
+    );
   }
 
   function reset() {
@@ -97,8 +102,10 @@ export default function FilterPanel({
     e.preventDefault();
     const params = new URLSearchParams();
     if (current.q) params.set("q", current.q);
-    if (!categoryAll && categories.length) params.set("category", categories.join(","));
-    if (!contactAll && contacts.length) params.set("contact", contacts.join(","));
+    if (!categoryAll && categories.length)
+      params.set("category", categories.join(","));
+    if (!contactAll && contacts.length)
+      params.set("contact", contacts.join(","));
     if (!rentAll && rentPicks.length) params.set("rent", rentPicks.join(","));
     if (!myCollege && hasCollege) params.set("college", "all");
     router.push(`/${params.toString() ? `?${params}` : ""}`);

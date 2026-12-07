@@ -50,9 +50,14 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
   // Fields are view-only until the user taps "Edit profile" (or the avatar,
   // which lands here with ?edit=avatar and opens the file picker directly)
   const [editing, setEditing] = useState(searchParams.get("edit") === "avatar");
-  const [pickerOpen, setPickerOpen] = useState(searchParams.get("edit") === "avatar");
+  const [pickerOpen, setPickerOpen] = useState(
+    searchParams.get("edit") === "avatar",
+  );
 
-  const blocks = useMemo(() => (college ? COLLEGE_BLOCKS[college] ?? [] : []), [college]);
+  const blocks = useMemo(
+    () => (college ? (COLLEGE_BLOCKS[college] ?? []) : []),
+    [college],
+  );
 
   // React to the avatar being clicked while the form is already mounted
   // (?edit=avatar) — initial useState only reads the URL on first mount.
@@ -118,9 +123,9 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
       .upload(path, avatarFile, { upsert: true });
     if (uploadError) throw uploadError;
 
-    const { data: { publicUrl } } = supabase.storage
-      .from("avatars")
-      .getPublicUrl(path);
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from("avatars").getPublicUrl(path);
     return publicUrl;
   }
 
@@ -130,7 +135,8 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
     setSaved(false);
 
     if (!fullName.trim()) return setError("Please enter your full name.");
-    if (!studentYear) return setError("Please select your current student year.");
+    if (!studentYear)
+      return setError("Please select your current student year.");
     if (!faculty) return setError("Please select your faculty.");
     if (!college) return setError("Please select your college.");
 
@@ -141,7 +147,8 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
       try {
         avatarPath = await uploadAvatar();
       } catch (err) {
-        const message = err instanceof Error ? err.message : "avatar upload failed";
+        const message =
+          err instanceof Error ? err.message : "avatar upload failed";
         setError(`Could not upload your profile picture: ${message}`);
         setSaving(false);
         return;
@@ -307,7 +314,11 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
           required={!!college && college !== OFF_CAMPUS}
         >
           <option value="" disabled>
-            {college === OFF_CAMPUS ? NO_BLOCK : college ? "Select block" : "Select a college first"}
+            {college === OFF_CAMPUS
+              ? NO_BLOCK
+              : college
+                ? "Select block"
+                : "Select a college first"}
           </option>
           {blocks.map((b) => (
             <option key={b} value={b}>
@@ -335,7 +346,11 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
           </button>
         </div>
       ) : (
-        <button className="button secondary" type="button" onClick={startEditing}>
+        <button
+          className="button secondary"
+          type="button"
+          onClick={startEditing}
+        >
           Edit profile
         </button>
       )}

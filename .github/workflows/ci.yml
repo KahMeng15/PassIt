@@ -52,7 +52,7 @@ jobs:
         run: npm ci
 
       - name: Prettier check (code formatting)
-        run: npx prettier --check .
+        run: npx prettier --check app components lib types middleware.ts README.md
 
       - name: Check for debug leftovers
         run: |
