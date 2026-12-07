@@ -184,6 +184,21 @@ export default async function ListingDetailPage({
         <span className="spec-label">Category:</span>
         <span>{l.category ?? "—"}</span>
       </div>
+      <div className="spec-row">
+        <span className="spec-label">Renting Fees:</span>
+        <span>{l.price_note ?? "RM 0/day"}</span>
+      </div>
+
+      {/* Description sits right under the item info; a divider separates it
+          from the owner's details (college / block) below. */}
+      {l.description && (
+        <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>
+          {l.description}
+        </p>
+      )}
+
+      <hr className="detail-divider" style={{ margin: "1.25rem 0" }} />
+
       {ownerCollege && (
         <div className="spec-row">
           <span className="spec-label">College:</span>
@@ -195,16 +210,6 @@ export default async function ListingDetailPage({
           <span className="spec-label">Block:</span>
           <span>{ownerBlock}</span>
         </div>
-      )}
-      <div className="spec-row">
-        <span className="spec-label">Renting Fees:</span>
-        <span>{l.price_note ?? "RM 0/day"}</span>
-      </div>
-
-      {l.description && (
-        <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>
-          {l.description}
-        </p>
       )}
 
       {isAuthenticated ? (
