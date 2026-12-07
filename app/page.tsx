@@ -79,8 +79,6 @@ const ICON_PATHS = {
     "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z M15 12.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
   cap:
     "M22 10v6M2 10l10-5 10 5-10 5z M6 12v5c3 3 9 3 12 0v-5",
-  gamepad:
-    "M6 12h4 M8 10v4 M15 13h.01 M18 11h.01 M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z",
   search:
     "M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z m10 18-4.35-4.35",
   chat:
@@ -95,23 +93,27 @@ const ICON_PATHS = {
     "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
   calculator:
     "M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M8 6h8 M8 11h.01 M12 11h.01 M16 11h.01 M8 14h.01 M12 14h.01 M16 14h.01 M8 17h.01 M12 17h.01 M16 17h.01",
-  dumbbell:
-    "M6.5 6.5 17.5 17.5 M3 9l6 6 M21 9l-6 6 M12 21l3-3 M9 18l3 3 M21 15l-3 3 M15 21l3-3 M3 15l3 3 M15 3l-3 3 M18 6l-3 3",
-  scooter:
-    "M19 17c.6 0 1-.4 1-1V7a2 2 0 0 0-2-2h-4 M4 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0z M18 18a2 2 0 1 0 4 0 2 2 0 0 0-4 0z M6 18h10",
+  notebook:
+    "M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 3v18 M11 8h5 M11 12h5 M11 16h3",
+  hat:
+    "M2 13.5 12 8l10 5.5L12 19 2 13.5z M6 15.5V20c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-4.5 M22 13.5V19",
+  jersey:
+    "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z M9 7l3 3 3-3",
+  umbrella:
+    "M23 12a11 11 0 0 0-22 0z M12 12v7a2 2 0 0 0 4 0 M12 1v2",
 };
 
 /* ---------- floating item chips in hero ---------- */
 const HERO_ITEMS = [
-  { icon: "shirt", label: "Corporate shirt", x: "6%", delay: "0s" },
-  { icon: "microscope", label: "Microscope", x: "18%", delay: "1.2s" },
-  { icon: "calculator", label: "Calculator", x: "30%", delay: "2.1s" },
-  { icon: "book", label: "Textbooks", x: "42%", delay: "0.5s" },
-  { icon: "camera", label: "Tripod", x: "55%", delay: "0.6s" },
-  { icon: "cap", label: "Graduation gown", x: "67%", delay: "1.8s" },
-  { icon: "dumbbell", label: "Dumbbells", x: "78%", delay: "2.6s" },
-  { icon: "scooter", label: "E-scooter", x: "89%", delay: "1.4s" },
-  { icon: "gamepad", label: "Switch console", x: "97%", delay: "0.9s" },
+  { icon: "shirt", label: "Corporate shirt", x: "5%", delay: "0s" },
+  { icon: "microscope", label: "Microscope", x: "16%", delay: "1.2s" },
+  { icon: "calculator", label: "Calculator", x: "27%", delay: "2.1s" },
+  { icon: "book", label: "Textbooks", x: "38%", delay: "0.5s" },
+  { icon: "camera", label: "Tripod", x: "49%", delay: "0.6s" },
+  { icon: "notebook", label: "Notebook", x: "60%", delay: "1.8s" },
+  { icon: "hat", label: "Hat", x: "71%", delay: "2.6s" },
+  { icon: "jersey", label: "Sports jersey", x: "82%", delay: "1.4s" },
+  { icon: "umbrella", label: "Umbrella", x: "93%", delay: "0.9s" },
 ];
 
 /* ---------- how it works steps ---------- */
