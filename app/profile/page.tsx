@@ -88,7 +88,7 @@ export default async function ProfilePage() {
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
       {/* Wireframe top row: back arrow, avatar, username, college badge */}
       <div className="profile-top-row">
-        <Link href="/" className="profile-back" aria-label="Back to home">
+        <Link href="/feed" className="profile-back" aria-label="Back to home">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"

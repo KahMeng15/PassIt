@@ -1,295 +1,248 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { CATEGORY_OPTIONS, storagePublicUrl } from "@/lib/constants";
-import FilterPanel from "@/components/feed-filter-panel";
-import LikeButton from "@/components/like-button";
-import type { ContactMethod } from "@/types/database.types";
 
 /**
- * Home feed — browse available items with search & filters.
- * Milestone 4 (Sarah: UI / Qaiyyum: queries & filters).
- * Search matches title/description; filters by category and contact method.
- * Items are grouped by the OWNER's college (their profile is the source of
- * truth — no college column on listings). Signed-in users default to their
- * own college; `college=all` widens to every college.
- * Layout follows the wireframe "Main Page" screen.
+ * Landing page explains PassIt to first-time visitors.
+ * Interactive: animated hero, live "swap" demo, scroll-reveal sections,
+ * tilt-on-hover cards, animated counters, and an interactive college map.
  */
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    q?: string;
-    category?: string;
-    contact?: string;
-    college?: string;
-    rent?: string;
-  }>;
-}) {
-  const { q, category, contact, college, rent } = await searchParams;
-  const query = q?.trim() ?? "";
 
-  // Multi-select params are comma-separated (category=Clothing,Books).
-  // Values are validated against the known lists to keep the query safe.
-  const VALID_CATEGORIES: string[] = [...CATEGORY_OPTIONS];
-  const VALID_CONTACTS: ContactMethod[] = ["whatsapp", "sms", "telegram", "email"];
-  const categoryFilter = category
-    ? category
-        .split(",")
-        .map((c) => c.trim())
-        .filter((c) => VALID_CATEGORIES.includes(c))
-    : [];
-  const contactFilter = contact
-    ? contact
-        .split(",")
-        .map((c) => c.trim())
-        .filter((c): c is ContactMethod => VALID_CONTACTS.includes(c as ContactMethod))
-    : [];
-  // Renting method: "free" = no cost (free-text price note says free/0/FOC),
-  // "paid" = anything else. Validated to those two values.
-  const VALID_RENT = ["free", "paid"];
-  const rentFilter = rent
-    ? rent
-        .split(",")
-        .map((r) => r.trim())
-        .filter((r) => VALID_RENT.includes(r))
-    : [];
+/* ---------- scroll reveal hook ---------- */
+function useReveal<T extends HTMLElement>() {
+  const ref = useRef<T | null>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setShown(true),
+      { threshold: 0.2 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+  return { ref, shown };
+}
 
-  const supabase = await createClient();
+/* ---------- animated counter ---------- */
+function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
+  const { ref, shown } = useReveal<HTMLSpanElement>();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!shown) return;
+    const start = performance.now();
+    const dur = 1200;
+    let raf = 0;
+    const tick = (t: number) => {
+      const p = Math.min((t - start) / dur, 1);
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [shown, to]);
+  return (
+    <span ref={ref}>
+      {n}
+      {suffix}
+    </span>
+  );
+}
 
-  // The signed-in user's college powers the "My college" default filter.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  let myCollege: string | null = null;
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("college")
-      .eq("id", user.id)
-      .single();
-    myCollege = (profile?.college as string | null) ?? null;
-  }
+/* ---------- floating item chips in hero ---------- */
+const HERO_ITEMS = [
+  { emoji: "👔", label: "Corporate shirt", x: "8%", delay: "0s" },
+  { emoji: "🔬", label: "Microscope", x: "26%", delay: "1.2s" },
+  { emoji: "📸", label: "Tripod", x: "58%", delay: "0.6s" },
+  { emoji: "🎓", label: "Graduation gown", x: "76%", delay: "1.8s" },
+  { emoji: "🎮", label: "Switch console", x: "88%", delay: "0.9s" },
+];
 
-  // Filter states:
-  // - ?college=all → every college
-  // - ?college=kc,k14,… → the specific colleges picked on /colleges
-  // - no param → "mine" (the signed-in user's college), when they have one
-  const COLLEGE_ID_TO_NAME: Record<string, string> = {
-    kc: "Chancellor College (Kolej Canselor)",
-    kosass: "Sultan Alaeddin Suleiman Shah College (KOSASS)",
-    kpz: "Kolej Pendeta Za'ba (KPZ)",
-    ktdi: "Kolej Tun Dr Ismail (KTDI)",
-    k10: "Tenth College (K10)",
-    k12: "Twelfth College (K12)",
-    k14: "Fourteenth College (K14)",
-    ktag: "Tan Sri Aishah Ghani College (KTAG)",
-    kmb: "Tan Sri Mustaffa Babjee College (KMB)",
-    upms: "Sri Rajang College (UPMS, Bintulu Campus)",
-  };
-  const collegeIds = college && college !== "all"
-    ? college
-        .split(",")
-        .map((c) => c.trim())
-        .filter((c) => c in COLLEGE_ID_TO_NAME)
-        .map((c) => COLLEGE_ID_TO_NAME[c])
-    : [];
-  const showAllColleges = college === "all" || !myCollege;
-  const showSpecific = collegeIds.length > 0;
-  const activeCollege = showAllColleges ? null : myCollege;
-  // Display label: the picked colleges (or the user's own) — never shown for all
-  const scopeLabel = showSpecific ? collegeIds.join(", ") : activeCollege;
+/* ---------- how it works steps ---------- */
+const STEPS = [
+  {
+    emoji: "🔍",
+    title: "Find it",
+    body: "Search the feed for what you need, then filter by your college, category, or price. Someone on campus almost certainly has it.",
+  },
+  {
+    emoji: "💬",
+    title: "Text them",
+    body: "One tap opens WhatsApp, Telegram, SMS or email with a ready-made message. No in-app chat to babysit.",
+  },
+  {
+    emoji: "🤝",
+    title: "Borrow & return",
+    body: "Meet up, borrow it, return it. The lender earns a little, you spend almost nothing. Everyone wins.",
+  },
+];
 
-  let builder = supabase
-    .from("listings")
-    .select(
-      "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(college)",
-    )
-    .eq("status", "available")
-    .order("created_at", { ascending: false })
-    .limit(50);
+/* ---------- college logos strip (interactive) ---------- */
+const COLLEGE_LOGOS = [
+  { id: "kc", name: "Kolej Canselor" },
+  { id: "k14", name: "Kolej Empat Belas" },
+  { id: "kpz", name: "Kolej Pendeta Za'ba" },
+  { id: "ktdi", name: "Kolej Tun Dr Ismail" },
+  { id: "upms", name: "Kolej Sri Rajang" },
+  { id: "kosass", name: "Kolej KOSASS" },
+  { id: "k12", name: "Kolej Dua Belas" },
+  { id: "ktag", name: "Kolej KTAG" },
+  { id: "k10", name: "Kolej Sepuluh" },
+  { id: "kmb", name: "Kolej KMB" },
+];
 
-  if (query) {
-    builder = builder.or(`title.ilike.%${query}%,description.ilike.%${query}%`);
-  }
-  if (categoryFilter.length) {
-    builder = builder.in("category", categoryFilter);
-  }
-  if (contactFilter.length) {
-    builder = builder.in("contact_method", contactFilter);
-  }
-  if (showSpecific) {
-    builder = builder.in("profiles.college", collegeIds);
-  } else if (activeCollege) {
-    builder = builder.eq("profiles.college", activeCollege);
-  }
+function CollegeStrip() {
+  const [active, setActive] = useState<string | null>(null);
+  return (
+    <div className="landing-college-strip">
+      {COLLEGE_LOGOS.map((c) => (
+        <button
+          key={c.id}
+          type="button"
+          className={`landing-college${active === c.id ? " active" : ""}`}
+          onMouseEnter={() => setActive(c.id)}
+          onMouseLeave={() => setActive(null)}
+          onClick={() => setActive(active === c.id ? null : c.id)}
+        >
+          <img src={`/colleges/${c.id}.png`} alt={c.name} />
+          {active === c.id && <span className="landing-college-tip">{c.name}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-  const { data: listings } = await builder;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-
-  // Renting-method filter: price_note is free text ("free", "RM5/day", …),
-  // so Free vs Paid is classified from the text — "free" matches notes that
-  // contain free/FOC/或 RM0-style mentions; everything else counts as paid.
-  const isFreePrice = (note: string | null) => {
-    if (!note) return false;
-    const s = note.toLowerCase();
-    if (/rm\s*0+(\.0+)?\b/.test(s)) return true; // "RM 0", "RM0.00", "RM 000"
-    return /\b(free|foc|no charge|no cost)\b/.test(s);
-  };
-  const filteredListings = rentFilter.length
-    ? (listings ?? []).filter((l) =>
-        rentFilter.includes(isFreePrice(l.price_note) ? "free" : "paid"),
-      )
-    : (listings ?? []);
-
-  // Like counts per listing for the feed cards. One grouped query; the
-  // viewer's own likes are marked so their hearts start filled.
-  const feedIds = filteredListings.map((l) => l.id);
-  const likeCounts = new Map<string, number>();
-  const likedByMe = new Set<string>();
-  if (feedIds.length) {
-    const { data: likeRows } = await supabase
-      .from("listing_likes")
-      .select("listing_id, user_id")
-      .in("listing_id", feedIds);
-    for (const row of (likeRows ?? []) as { listing_id: string; user_id: string }[]) {
-      likeCounts.set(row.listing_id, (likeCounts.get(row.listing_id) ?? 0) + 1);
-      if (user && row.user_id === user.id) likedByMe.add(row.listing_id);
-    }
-  }
+export default function LandingPage() {
+  const [swapStep, setSwapStep] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setSwapStep((s) => (s + 1) % 4), 2200);
+    return () => clearInterval(id);
+  }, []);
 
   return (
-    <div>
-      <div className="page-head">
-        <h1>Borrow Instead Of Buy</h1>
-        <Link
-          href="/colleges"
-          className="button secondary"
-          style={{ padding: "0.45rem 0.9rem", fontSize: "0.85rem" }}
-        >
-          Colleges
-        </Link>
-      </div>
-      <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}>
-        Items UPM students are lending out right now. Need something only once? Borrow it.
-      </p>
+    <div className="landing">
+      {/* ---------- HERO ---------- */}
+      <section className="landing-hero">
+        <div className="landing-hero-items" aria-hidden>
+          {HERO_ITEMS.map((it) => (
+            <span key={it.label} className="landing-chip" style={{ left: it.x, animationDelay: it.delay }}>
+              <span className="landing-chip-emoji">{it.emoji}</span>
+              <span className="landing-chip-label">{it.label}</span>
+            </span>
+          ))}
+        </div>
 
-      <form method="GET">
-        <div className="search-bar">
-          <input
-            type="search"
-            name="q"
-            defaultValue={query}
-            placeholder="Search items…"
-            aria-label="Search items"
-          />
-          {/* Burger filter button sits between input and search circle */}
-          <FilterPanel
-            hasCollege={Boolean(myCollege)}
-            current={{
-              q: query,
-              category: categoryFilter,
-              contact: contactFilter,
-              rent: rentFilter,
-              college: showAllColleges ? "all" : "mine",
-            }}
-          />
-          {contactFilter.length > 0 && (
-            <input type="hidden" name="contact" value={contactFilter.join(",")} />
-          )}
-          {categoryFilter.length > 0 && (
-            <input type="hidden" name="category" value={categoryFilter.join(",")} />
-          )}
-          {rentFilter.length > 0 && (
-            <input type="hidden" name="rent" value={rentFilter.join(",")} />
-          )}
-          {showAllColleges && <input type="hidden" name="college" value="all" />}
-          <button className="search-icon-button" type="submit" aria-label="Search">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.35-4.35" />
+        <p className="landing-badge">For UPM students, by UPM students</p>
+        <h1 className="landing-title">
+          Why buy it for one day
+          <br />
+          when you can <span className="landing-highlight">PassIt</span>?
+        </h1>
+        <p className="landing-sub">
+          The campus borrowing marketplace. Lend the things you rarely use,
+          borrow the things you only need once, straight from students around you.
+        </p>
+        <div className="landing-cta-row">
+          <Link href="/feed" className="button landing-cta">
+            Start borrowing →
+          </Link>
+          <Link href="/listings/new" className="button secondary landing-cta">
+            List an item
+          </Link>
+        </div>
+        <p className="landing-note">✓ UPM student emails only &nbsp;·&nbsp; ✓ No payments, you text the lender directly</p>
+      </section>
+
+      {/* ---------- LIVE SWAP DEMO ---------- */}
+      <section className="landing-demo">
+        <h2 className="landing-h2">See it happen</h2>
+        <div className="landing-swap" aria-live="polite">
+          <div className={`landing-swap-card${swapStep >= 1 ? " out" : ""}`}>
+            <span className="landing-swap-emoji">🧳</span>
+            <p>Sara has a suitcase she uses twice a year</p>
+            <span className="landing-tag">lender</span>
+          </div>
+          <div className={`landing-swap-arrow${swapStep >= 2 ? " zoom" : ""}`}>
+            <span>PassIt</span>
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
             </svg>
-          </button>
+          </div>
+          <div className={`landing-swap-card${swapStep >= 3 ? " in" : ""}`}>
+            <span className="landing-swap-emoji">✈️</span>
+            <p>Aiman needs it for one flight home</p>
+            <span className="landing-tag borrower">borrower</span>
+          </div>
         </div>
-      </form>
+      </section>
 
-      <p
-        className={`college-scope-note${scopeLabel ? " visible" : ""}`}
-        aria-hidden={!scopeLabel}
-      >
-        {scopeLabel ? (
-          <>
-            Showing items from <strong>{scopeLabel}</strong>
-          </>
-        ) : null}
-      </p>
-
-      <Link href="/listings/new" className="button block" style={{ marginBottom: "1.5rem" }}>
-        + List an item
-      </Link>
-
-      {!filteredListings.length ? (
-        <div className="empty-state">
-          <p>
-            {query || category || contactFilter || activeCollege
-              ? activeCollege
-                ? `No items in ${activeCollege} right now — try "All colleges".`
-                : "No items match your search. Try different keywords or filters."
-              : "No items listed yet. Be the first to list one!"}
-          </p>
+      {/* ---------- HOW IT WORKS ---------- */}
+      <section className="landing-steps">
+        <h2 className="landing-h2">How it works</h2>
+        <div className="landing-step-grid">
+          {STEPS.map((s, i) => (
+            <LandingStep key={s.title} step={s} n={i + 1} />
+          ))}
         </div>
-      ) : (
-        <div className="card-grid">
-          {filteredListings.map((listing) => {
-            const cover = listing.listing_images?.[0]?.storage_path;
-            const ownerCollege = (
-              listing.profiles as unknown as { college: string | null } | null
-            )?.college;
-            const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
-            return (
-              <div key={listing.id} className="card">
-                <Link href={`/listings/${listing.id}`} className="card-photo-link">
-                  {cover ? (
-                    <img src={storagePublicUrl(supabaseUrl, cover)} alt={listing.title} />
-                  ) : (
-                    <div className="photo-placeholder">No photo</div>
-                  )}
-                </Link>
-                <div className="card-body">
-                  <div className="listing-title-row">
-                    <p className="card-title">{listing.title}</p>
-                    {/* Heart hidden on your own listing (no self-liking) */}
-                    {!isOwn && user && (
-                      <LikeButton
-                        listingId={listing.id}
-                        initialLiked={likedByMe.has(listing.id)}
-                        initialCount={likeCounts.get(listing.id) ?? 0}
-                        size="sm"
-                      />
-                    )}
-                  </div>
-                  <p className="card-meta">
-                    {listing.price_note ?? "Contact for price"} ·{" "}
-                    {listing.contact_method}
-                  </p>
-                  {ownerCollege && (
-                    <p className="card-meta">📍 {ownerCollege}</p>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+      </section>
+
+      {/* ---------- NUMBERS ---------- */}
+      <section className="landing-numbers">
+        <div>
+          <strong>
+            <Counter to={10} />
+          </strong>
+          <span>colleges covered</span>
         </div>
-      )}
+        <div>
+          <strong>
+            <Counter to={100} suffix="%" />
+          </strong>
+          <span>UPM students only</span>
+        </div>
+        <div>
+          <strong>RM0</strong>
+          <span>platform fees, ever</span>
+        </div>
+      </section>
+
+      {/* ---------- COLLEGES ---------- */}
+      <section className="landing-colleges">
+        <h2 className="landing-h2">All 10 colleges, one campus</h2>
+        <p className="landing-sub-sm">Hover or tap a crest, borrowing works across every residential college.</p>
+        <CollegeStrip />
+      </section>
+
+      {/* ---------- FINAL CTA ---------- */}
+      <section className="landing-final">
+        <h2>
+          Got something gathering dust?
+        </h2>
+        <p>Turn it into side income while it waits for its next adventure.</p>
+        <div className="landing-cta-row">
+          <Link href="/feed" className="button landing-cta">
+            Browse the feed
+          </Link>
+          <Link href="/listings/new" className="button secondary landing-cta">
+            List your first item
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function LandingStep({ step, n }: { step: (typeof STEPS)[number]; n: number }) {
+  const { ref, shown } = useReveal<HTMLDivElement>();
+  return (
+    <div ref={ref} className={`landing-step${shown ? " shown" : ""}`}>
+      <span className="landing-step-n">{n}</span>
+      <span className="landing-step-emoji">{step.emoji}</span>
+      <h3>{step.title}</h3>
+      <p>{step.body}</p>
     </div>
   );
 }

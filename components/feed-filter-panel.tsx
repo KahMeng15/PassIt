@@ -89,7 +89,7 @@ export default function FilterPanel({
     setContacts([]);
     setRentAll(true);
     setRentPicks([]);
-    router.push("/");
+    router.push("/feed");
     setOpen(false);
   }
 

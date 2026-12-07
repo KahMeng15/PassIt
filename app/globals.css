@@ -1948,3 +1948,431 @@ label.checkbox-field .round-checkbox,
     font-size: 0.8rem;
   }
 }
+
+/* ---------- Landing page ---------- */
+.landing {
+  --land-max: 72rem;
+  max-width: var(--land-max);
+  margin: 0 auto;
+}
+
+/* Hero */
+.landing-hero {
+  text-align: center;
+  padding: 4.5rem 1rem 3.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 1rem;
+  margin-bottom: 1.25rem;
+  animation: landFadeDown 0.6s ease both;
+}
+
+.landing-title {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.12;
+  margin: 0 0 1rem;
+  animation: landFadeDown 0.7s 0.1s ease both;
+}
+
+.landing-highlight {
+  background: var(--brand);
+  color: #fff;
+  padding: 0 0.35em;
+  border-radius: 0.35em;
+  display: inline-block;
+  animation: landPop 0.6s 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.landing-sub {
+  max-width: 34rem;
+  margin: 0 auto 1.75rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+  animation: landFadeDown 0.7s 0.2s ease both;
+}
+
+.landing-cta-row {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: landFadeDown 0.7s 0.3s ease both;
+}
+
+.landing-cta {
+  font-size: 1rem;
+  padding: 0.75rem 1.75rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.landing-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.landing-note {
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  animation: landFadeDown 0.7s 0.4s ease both;
+}
+
+/* Floating item chips */
+.landing-hero-items {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.landing-chip {
+  position: absolute;
+  top: 12%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  animation: landFloat 5s ease-in-out infinite;
+  opacity: 0.85;
+}
+
+.landing-chip-emoji {
+  font-size: 1.7rem;
+}
+
+.landing-chip-label {
+  font-size: 0.65rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@keyframes landFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes landFadeDown {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes landPop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 640px) {
+  .landing-chip:nth-child(4),
+  .landing-chip:nth-child(5) { display: none; }
+}
+
+/* Section headings */
+.landing-h2 {
+  text-align: center;
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  margin: 0 0 0.5rem;
+}
+
+.landing-sub-sm {
+  text-align: center;
+  color: var(--muted);
+  margin: 0 0 1.75rem;
+}
+
+/* Demo swap */
+.landing-demo {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.landing-swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  max-width: 40rem;
+  margin: 1.5rem auto;
+}
+
+.landing-swap-card {
+  flex: 1;
+  min-width: 9rem;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.25rem 1rem;
+  position: relative;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s, border-color 0.5s;
+}
+
+.landing-swap-card.out {
+  transform: translateY(-6px) scale(1.03);
+  border-color: var(--brand);
+}
+
+.landing-swap-card.in {
+  transform: scale(1.05);
+  border-color: var(--brand);
+}
+
+.landing-swap-emoji {
+  font-size: 2.2rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.landing-swap-card p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.landing-tag {
+  position: absolute;
+  top: -0.7rem;
+  right: 0.6rem;
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+}
+
+.landing-tag.borrower {
+  background: #0e9f6e;
+}
+
+.landing-swap-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 0.8rem;
+  transition: transform 0.4s ease;
+}
+
+.landing-swap-arrow.zoom {
+  transform: scale(1.25);
+}
+
+/* Steps */
+.landing-steps {
+  padding: 3.5rem 1rem;
+  max-width: var(--land-max);
+  margin: 0 auto;
+}
+
+.landing-step-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  max-width: 56rem;
+  margin: 2rem auto 0;
+}
+
+.landing-step {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease, box-shadow 0.2s ease;
+  position: relative;
+}
+
+.landing-step.shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.landing-step:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-4px);
+}
+
+.landing-step-n {
+  position: absolute;
+  top: -0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.8rem;
+  height: 1.8rem;
+  background: var(--brand);
+  color: #fff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.landing-step-emoji {
+  font-size: 2.2rem;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.landing-step h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+.landing-step p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .landing-step-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+/* Numbers */
+.landing-numbers {
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  padding: 2.5rem 1rem;
+  background: var(--brand);
+  color: #fff;
+  text-align: center;
+  max-width: 72rem;
+  margin: 0 auto;
+  border-radius: 1.25rem;
+}
+
+.landing-numbers > div {
+  flex: 1;
+  min-width: 8rem;
+}
+
+.landing-numbers strong {
+  display: block;
+  font-size: 2rem;
+}
+
+/* Label text under each stat; counters render as spans inside <strong>,
+   so scope this to the direct label spans only */
+.landing-numbers > div > span {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+/* Colleges strip */
+.landing-colleges {
+  padding: 3.5rem 1rem;
+  text-align: center;
+}
+
+.landing-college-strip {
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 1.5rem;
+  max-width: 100%;
+  /* breathing room so hover-scale + tooltips never leave the frame */
+  padding: 1.25rem 1.75rem 2.25rem;
+  margin: 0 auto;
+}
+
+.landing-college {
+  width: 4.25rem;
+  height: 4.25rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  padding: 0.3rem;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+  position: relative;
+  /* no overflow:hidden here — the hover tooltip lives outside the circle;
+     the img's own border-radius clips square logos instead */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.landing-college img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+.landing-college:hover,
+.landing-college.active {
+  transform: scale(1.18);
+  border-color: var(--brand);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+}
+
+.landing-college-tip {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 50%;
+  transform: translateX(-50%) scale(0.85);
+  background: var(--brand);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.landing-college:hover .landing-college-tip,
+.landing-college.active .landing-college-tip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+.landing-final {
+
+  text-align: center;
+  padding: 4.5rem 1rem 5rem;
+}
+
+.landing-final h2 {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  margin: 0 0 0.5rem;
+}
+
+.landing-final p {
+  color: var(--muted);
+  margin: 0 0 1.75rem;
+}

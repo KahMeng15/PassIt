@@ -70,7 +70,7 @@ export function CompleteSignupForm({ email, avatarUrl }: Props) {
       return;
     }
 
-    router.push("/");
+    router.push("/feed");
     router.refresh();
   }
 
