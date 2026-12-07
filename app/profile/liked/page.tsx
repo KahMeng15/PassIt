@@ -46,7 +46,7 @@ export default async function LikedItemsPage() {
       {!visibleFavs.length ? (
         <div className="empty-state">
           <p>Nothing liked yet. Tap the heart on any item to save it here.</p>
-          <Link href="/" className="button">
+          <Link href="/browse" className="button">
             Browse items
           </Link>
         </div>

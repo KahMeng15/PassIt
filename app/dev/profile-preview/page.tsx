@@ -49,7 +49,7 @@ export default function ProfilePreviewPage() {
       <div className="profile-top-row">
         <span className="avatar-circle" />
         <span className="profile-username">Jana</span>
-        <Link href="/" className="profile-back" aria-label="Back to home">
+        <Link href="/browse" className="profile-back" aria-label="Back to home">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"

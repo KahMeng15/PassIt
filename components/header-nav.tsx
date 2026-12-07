@@ -23,7 +23,7 @@ export default function HeaderNav({
 
   return (
     <nav>
-      <Link href="/">Browse</Link>
+      <Link href="/browse">Browse</Link>
       {signedIn ? (
         <>
           <Link href="/my-listings">My Listings</Link>

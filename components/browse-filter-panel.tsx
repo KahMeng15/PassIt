@@ -96,6 +96,20 @@ export default function FilterPanel({
     );
   }
 
+  // Reset only applies when something has actually been changed from the
+  // initial state; otherwise the button is grayed out.
+  const sameList = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((x) => b.includes(x));
+  const isDefault =
+    myCollege === (current.college === "mine" && hasCollege) &&
+    sameList(colleges, current.college === "picked" ? (current.pickedColleges ?? []) : []) &&
+    categoryAll === (safeCategory.length === 0) &&
+    sameList(categories, safeCategory) &&
+    contactAll === (safeContact.length === 0) &&
+    sameList(contacts, safeContact) &&
+    rentAll === (safeRent.length === 0) &&
+    sameList(rentPicks, safeRent);
+
   function reset() {
     setMyCollege(false);
     setColleges([]);
@@ -105,7 +119,7 @@ export default function FilterPanel({
     setContacts([]);
     setRentAll(true);
     setRentPicks([]);
-    router.push("/");
+    router.push("/browse");
     setOpen(false);
   }
 
@@ -120,7 +134,7 @@ export default function FilterPanel({
     if (!rentAll && rentPicks.length) params.set("rent", rentPicks.join(","));
     if (colleges.length) params.set("college", colleges.join(","));
     else if (!myCollege && hasCollege) params.set("college", "all");
-    router.push(`/${params.toString() ? `?${params}` : ""}`);
+    router.push(`/browse${params.toString() ? `?${params}` : ""}`);
     setOpen(false);
   }
 
@@ -169,6 +183,14 @@ export default function FilterPanel({
           )}
           {hasCollege && !myCollege && (
             <div className="option-chips">
+              <button
+                type="button"
+                className={`option-chip${colleges.length === 0 ? " active" : ""}`}
+                onClick={() => setColleges([])}
+                title="Show items from every college"
+              >
+                All
+              </button>
               {COLLEGE_OPTIONS.map((c) => (
                 <button
                   key={c.id}
@@ -297,7 +319,12 @@ export default function FilterPanel({
           )}
 
           <div className="filter-actions">
-            <button type="button" className="button" onClick={reset}>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={reset}
+              disabled={isDefault}
+            >
               Reset
             </button>
             <button type="button" className="button" onClick={search}>
