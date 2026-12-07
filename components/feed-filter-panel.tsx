@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CATEGORY_OPTIONS, CONTACT_METHODS, COLLEGE_OPTIONS } from "@/lib/constants";
+import {
+  CATEGORY_OPTIONS,
+  CONTACT_METHODS,
+  COLLEGE_OPTIONS,
+  COLLEGE_SHORT,
+} from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 
 /**
@@ -165,7 +170,7 @@ export default function FilterPanel({
                   onClick={() => toggleChip(colleges, c.id, setColleges)}
                   title={c.name}
                 >
-                  {c.name}
+                  {COLLEGE_SHORT[c.id] ?? c.name}
                 </button>
               ))}
             </div>

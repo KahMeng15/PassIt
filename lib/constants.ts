@@ -83,6 +83,20 @@ export const COLLEGE_OPTIONS: { id: string; name: string }[] = [
   { id: "upms", name: "Sri Rajang College (UPMS, Bintulu Campus)" },
 ];
 
+/** Short-form labels for filter chips (K14, KTDI, …). */
+export const COLLEGE_SHORT: Record<string, string> = {
+  kc: "KC",
+  kosass: "KOSASS",
+  kpz: "KPZ",
+  ktdi: "KTDI",
+  k10: "K10",
+  k12: "K12",
+  k14: "K14",
+  ktag: "KTAG",
+  kmb: "KMB",
+  upms: "UPMS",
+};
+
 /** Blocks per residential college; off-campus students don't pick a block. */
 export const COLLEGE_BLOCKS: Record<string, readonly string[]> = {
   // KTDI (merged with former Kolej Kedua & Kelima)
