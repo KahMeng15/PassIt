@@ -119,10 +119,13 @@ export default async function HomePage({
   // Display label: the picked colleges (or the user's own) — never shown for all
   const scopeLabel = showSpecific ? collegeIds.join(", ") : activeCollege;
 
+  // block is granted to authenticated users only (schema 0002) — selecting it
+  // signed-out would error the whole feed, hence the conditional select.
+  const ownerFields = user ? "college, block" : "college";
   let builder = supabase
     .from("listings")
     .select(
-      "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(college)",
+      `id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(${ownerFields})`,
       { count: "exact" },
     )
     .eq("status", "available")
@@ -321,9 +324,12 @@ export default async function HomePage({
         <div className="card-grid">
           {filteredListings.map((listing) => {
             const cover = listing.listing_images?.[0]?.storage_path;
-            const ownerCollege = (
-              listing.profiles as unknown as { college: string | null } | null
-            )?.college;
+            const ownerProfile = listing.profiles as unknown as {
+              college: string | null;
+              block: string | null;
+            } | null;
+            const ownerCollege = ownerProfile?.college;
+            const ownerBlock = ownerProfile?.block;
             const isOwn =
               user?.id === (listing as { owner_id?: string }).owner_id;
             // Capitalize the free-text renting type ("free" → "Free")
@@ -360,7 +366,7 @@ export default async function HomePage({
                     )}
                   </div>
                   <p className="card-meta">{rentLabel}</p>
-                  {ownerCollege && (
+                  {(ownerCollege || ownerBlock) && (
                     <p className="card-meta card-college">
                       {/* Map-pin icon instead of an emoji */}
                       <svg
@@ -376,7 +382,7 @@ export default async function HomePage({
                         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                         <circle cx="12" cy="10" r="3" />
                       </svg>
-                      {ownerCollege}
+                      {[ownerBlock, ownerCollege].filter(Boolean).join(", ")}
                     </p>
                   )}
                 </div>

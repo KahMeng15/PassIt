@@ -11,6 +11,6 @@ export const DEMO_PREFILL = {
   phone: "0123456789",
   student_year: "Year 2",
   faculty: "Faculty of Computer Science & Information Technology",
-  college: "Kolej Tun Dr Ismail (KTDI)",
+  college: "Tun Dr Ismail College (KTDI)",
   block: "Mawar",
 } as const;

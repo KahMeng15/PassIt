@@ -16,7 +16,7 @@ export const COLLEGE_META: {
     id: "kc",
     name: "Kolej Canselor",
     abbr: "KC",
-    fullName: "Chancellor College (Kolej Canselor)",
+    fullName: "Chancellor College (KC)",
   },
   {
     id: "k14",
@@ -34,7 +34,7 @@ export const COLLEGE_META: {
     id: "ktdi",
     name: "Kolej Tun Dr Ismail",
     abbr: "KTDI",
-    fullName: "Kolej Tun Dr Ismail (KTDI)",
+    fullName: "Tun Dr Ismail College (KTDI)",
   },
   {
     id: "upms",
