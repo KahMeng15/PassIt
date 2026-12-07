@@ -32,7 +32,7 @@ export default async function ListingDetailPage({
     .from("listings")
     .select(
       // No select("*") — contact_value is column-revoked (0003), so * fails.
-      "id, owner_id, title, description, category, price_note, contact_method, status, updated_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(full_name, avatar_url)",
+      "id, owner_id, title, description, category, price_note, contact_method, status, updated_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(full_name, avatar_url, college)",
     )
     .eq("id", id)
     .single();
@@ -49,7 +49,11 @@ export default async function ListingDetailPage({
     category: string | null;
     contact_method: ContactMethod;
     updated_at: string;
-    profiles?: { full_name: string | null; avatar_url: string | null } | null;
+    profiles?: {
+      full_name: string | null;
+      avatar_url: string | null;
+      college: string | null;
+    } | null;
     listing_images?: { id: string; storage_path: string; sort_order: number }[];
   };
   const images = (l.listing_images ?? [])
@@ -60,6 +64,7 @@ export default async function ListingDetailPage({
     }));
 
   const ownerName = l.profiles?.full_name ?? "User";
+  const ownerCollege = l.profiles?.college;
 
   // Likes: total count + whether the signed-in user already liked it.
   const { count: likeCount } = await supabase
@@ -162,6 +167,12 @@ export default async function ListingDetailPage({
         <span className="spec-label">Category:</span>
         <span>{l.category ?? "—"}</span>
       </div>
+      {ownerCollege && (
+        <div className="spec-row">
+          <span className="spec-label">College:</span>
+          <span>{ownerCollege}</span>
+        </div>
+      )}
       <div className="spec-row">
         <span className="spec-label">Renting Fees:</span>
         <span>{l.price_note ?? "RM 0/day"}</span>
