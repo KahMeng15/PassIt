@@ -53,15 +53,15 @@ export const OFF_CAMPUS = "Off-campus accommodation";
 
 /** UPM residential colleges. "Off-campus accommodation" has no blocks. */
 export const UPM_COLLEGES = [
-  "Chancellor College (Kolej Canselor)",
+  "Chancellor College (KC)",
   "Sultan Alaeddin Suleiman Shah College (KOSASS)",
-  "Kolej Pendeta Za'ba (KPZ)",
-  "Kolej Tun Dr Ismail (KTDI)",
+  "Pendeta Za'ba College (KPZ)",
+  "Tun Dr Ismail College (KTDI)",
   "Tenth College (K10)",
   "Twelfth College (K12)",
   "Fourteenth College (K14)",
-  "Tan Sri Aishah Ghani College (KTAG)",
-  "Tan Sri Mustaffa Babjee College (KMB)",
+  "Aishah Ghani College (KTAG)",
+  "Mustaffa Babjee College (KMB)",
   "Sri Rajang College (UPMS, Bintulu Campus)",
   "KMR OnePUTRA Residence",
   OFF_CAMPUS,
@@ -71,15 +71,15 @@ export const UPM_COLLEGES = [
 /** Colleges picker IDs mapped to profile.college names (shared by the feed
     filter and the /colleges page so both stay in sync). */
 export const COLLEGE_OPTIONS: { id: string; name: string }[] = [
-  { id: "kc", name: "Chancellor College (Kolej Canselor)" },
+  { id: "kc", name: "Chancellor College (KC)" },
   { id: "kosass", name: "Sultan Alaeddin Suleiman Shah College (KOSASS)" },
-  { id: "kpz", name: "Kolej Pendeta Za'ba (KPZ)" },
-  { id: "ktdi", name: "Kolej Tun Dr Ismail (KTDI)" },
+  { id: "kpz", name: "Pendeta Za'ba College (KPZ)" },
+  { id: "ktdi", name: "Tun Dr Ismail College (KTDI)" },
   { id: "k10", name: "Tenth College (K10)" },
   { id: "k12", name: "Twelfth College (K12)" },
   { id: "k14", name: "Fourteenth College (K14)" },
-  { id: "ktag", name: "Tan Sri Aishah Ghani College (KTAG)" },
-  { id: "kmb", name: "Tan Sri Mustaffa Babjee College (KMB)" },
+  { id: "ktag", name: "Aishah Ghani College (KTAG)" },
+  { id: "kmb", name: "Mustaffa Babjee College (KMB)" },
   { id: "upms", name: "Sri Rajang College (UPMS, Bintulu Campus)" },
 ];
 
@@ -100,7 +100,7 @@ export const COLLEGE_SHORT: Record<string, string> = {
 /** Blocks per residential college; off-campus students don't pick a block. */
 export const COLLEGE_BLOCKS: Record<string, readonly string[]> = {
   // KTDI (merged with former Kolej Kedua & Kelima)
-  "Kolej Tun Dr Ismail (KTDI)": [
+  "Tun Dr Ismail College (KTDI)": [
     // Original KTDI — flowers, Lembah zone
     "Mawar", "Melati",
     // Former Kolej Kedua — birds
@@ -109,7 +109,7 @@ export const COLLEGE_BLOCKS: Record<string, readonly string[]> = {
     "Jelawat", "Kalui", "Kelah",
   ],
   // KC (merged with former Kolej Keenam)
-  "Chancellor College (Kolej Canselor)": [
+  "Chancellor College (KC)": [
     // Original KC — rice varieties
     "Murni", "Masria", "Malinja", "Mahsuri",
     // Former Kolej Keenam — fruits
@@ -120,7 +120,7 @@ export const COLLEGE_BLOCKS: Record<string, readonly string[]> = {
     "Rusa", "Kijang", "Seladang", "Napuh", "Pelanduk",
     "Blok A", "Blok B", "Blok C", "Blok D",
   ],
-  "Kolej Pendeta Za'ba (KPZ)": ["Arif", "Bestari", "Bijaksana", "Cendekiawan", "Pintar"],
+  "Pendeta Za'ba College (KPZ)": ["Arif", "Bestari", "Bijaksana", "Cendekiawan", "Pintar"],
   "Tan Sri Mustaffa Babjee College (KMB)": ["Blok A", "Blok B", "Blok C", "Blok D"],
   "Tenth College (K10)": ["Blok A", "Blok B", "Blok C", "Blok D"],
   // Serumpun zone — alphanumeric, L = Lelaki (male), P = Perempuan (female)

@@ -114,6 +114,48 @@ body {
   gap: 0.5rem;
 }
 
+/* Heading + college-name subheading stacked on the left of the title row */
+.page-head-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.page-subhead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "+ List an item" icon beside the heading — desktop only; the block
+   button below the header covers mobile */
+.list-item-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .list-item-icon {
+    display: grid;
+  }
+  .list-item-block {
+    display: none;
+  }
+}
+.list-item-icon {
+  display: none;
+}
+
 .avatar-circle {
   width: 2.25rem;
   height: 2.25rem;
@@ -667,6 +709,14 @@ button.colleges-select-all {
   opacity: 1;
   transform: none;
   margin: 0 0 1rem;
+}
+
+/* Small note under the contact button */
+.last-updated-note {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 0.5rem 0 0;
 }
 
 /* ---------- Like button (heart) ---------- */

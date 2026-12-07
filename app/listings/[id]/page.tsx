@@ -107,7 +107,6 @@ export default async function ListingDetailPage({
         )}
         <div>
           <p className="owner-name">{ownerName}</p>
-          <p className="owner-sub">Update last: {updatedAt}</p>
         </div>
       </div>
 
@@ -173,6 +172,7 @@ export default async function ListingDetailPage({
           Text Me
         </span>
       </a>
+      <p className="last-updated-note">Last updated: {updatedAt}</p>
     </div>
   );
 }

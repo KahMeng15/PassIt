@@ -10,16 +10,16 @@ import { useRouter } from "next/navigation";
  * selected colleges (?college=kc,ktdi,... — feed filtering comes later).
  */
 const COLLEGES = [
-  { id: "kc", name: "Kolej Canselor", abbr: "KC" },
-  { id: "k14", name: "Kolej Empat Belas", abbr: "K14" },
-  { id: "kpz", name: "Kolej Pendeta Za'ba", abbr: "KPZ" },
-  { id: "ktdi", name: "Kolej Tun Dr Ismail", abbr: "KTDI" },
-  { id: "upms", name: "Kolej Sri Rajang (Bintulu)", abbr: "UPMS" },
-  { id: "kosass", name: "Kolej Sultan Alaeddin Suleiman Shah", abbr: "KOSASS" },
-  { id: "k12", name: "Kolej Dua Belas", abbr: "K12" },
-  { id: "ktag", name: "Kolej Tan Sri Aishah Ghani", abbr: "KTAG" },
-  { id: "k10", name: "Kolej Sepuluh", abbr: "K10" },
-  { id: "kmb", name: "Kolej Tan Sri Mustaffa Babjee", abbr: "KMB" },
+  { id: "kc", name: "Chancellor College", abbr: "KC" },
+  { id: "k14", name: "Fourteenth College", abbr: "K14" },
+  { id: "kpz", name: "Pendeta Za'ba College", abbr: "KPZ" },
+  { id: "ktdi", name: "Tun Dr Ismail College", abbr: "KTDI" },
+  { id: "upms", name: "Sri Rajang College (Bintulu)", abbr: "UPMS" },
+  { id: "kosass", name: "Sultan Alaeddin Suleiman Shah College", abbr: "KOSASS" },
+  { id: "k12", name: "Twelfth College", abbr: "K12" },
+  { id: "ktag", name: "Aishah Ghani College", abbr: "KTAG" },
+  { id: "k10", name: "Tenth College", abbr: "K10" },
+  { id: "kmb", name: "Mustaffa Babjee College", abbr: "KMB" },
 ];
 
 /**
