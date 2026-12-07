@@ -76,11 +76,17 @@ export default async function ProfilePage() {
             <path d="m12 19-7-7 7-7" />
           </svg>
         </Link>
-        {profile?.avatar_url ? (
-          <img className="avatar-circle" src={profile.avatar_url} alt="You" />
-        ) : (
-          <span className="avatar-circle" />
-        )}
+        {/* Clicking the avatar jumps into edit mode with the file picker open */}
+        <Link
+          href="/profile?edit=avatar"
+          className="avatar-circle profile-avatar-link"
+          aria-label="Change profile picture"
+          title="Change profile picture"
+        >
+          {profile?.avatar_url ? (
+            <img src={profile.avatar_url} alt="You" />
+          ) : null}
+        </Link>
         <span className="profile-username">
           {profile?.full_name ?? "User"}
         </span>
@@ -145,48 +151,26 @@ export default async function ProfilePage() {
         )}
       </section>
 
+      {/* Likes row (wireframe: circular heart icon + label) */}
       <section style={{ marginBottom: "2rem" }}>
-        <h2 className="profile-section-title">History:</h2>
-        {!rows.length ? (
-          <div className="empty-state">
-            <p>No listings yet — your borrowed-and-lended history will appear here.</p>
-            <Link href="/listings/new" className="button">
-              + List your first item
-            </Link>
-          </div>
-        ) : (
-          <ul className="history-list">
-            {rows.map((listing) => (
-              <li key={listing.id}>
-                <Link href={`/listings/${listing.id}`} className="history-item">
-                  <span className="history-thumb" />
-                  <span className="history-lines">
-                    <span className="history-line primary">{listing.title}</span>
-                    <span className="history-line">
-                      {LISTING_STATUS_LABELS[listing.status]}
-                    </span>
-                  </span>
-                  <span className="history-check">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="m9 12 2 2 4-4" />
-                    </svg>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <Link href="/" className="profile-likes-row">
+          <span className="profile-likes-icon">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </span>
+          Likes
+        </Link>
       </section>
 
       {/* Editable signup fields (email is read-only) */}

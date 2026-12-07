@@ -120,6 +120,19 @@ body {
   display: block;
 }
 
+/* Clickable profile avatar on the profile page */
+.profile-avatar-link {
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.profile-avatar-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 /* Avatar picker shown at the top of profile edit mode */
 .avatar-edit-block {
   display: flex;
@@ -158,6 +171,28 @@ body {
   cursor: pointer;
   text-decoration: underline;
   padding: 0;
+}
+
+/* "Likes" row with heart icon (wireframe) */
+.profile-likes-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.profile-likes-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Profile page — enhancements: id block, verified chip, college badge,

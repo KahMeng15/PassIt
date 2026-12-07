@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
   STUDENT_YEARS,
@@ -35,6 +35,7 @@ const NO_BLOCK = "—"; // placeholder shown when off-campus is selected
  */
 export function EditProfileForm({ avatarUrl, profile }: Props) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [fullName, setFullName] = useState(profile.full_name ?? "");
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [studentYear, setStudentYear] = useState(profile.student_year ?? "");
@@ -46,10 +47,21 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  // Fields are view-only until the user taps "Edit profile"
-  const [editing, setEditing] = useState(false);
+  // Fields are view-only until the user taps "Edit profile" (or the avatar,
+  // which lands here with ?edit=avatar and opens the file picker directly)
+  const [editing, setEditing] = useState(searchParams.get("edit") === "avatar");
+  const [pickerOpen, setPickerOpen] = useState(searchParams.get("edit") === "avatar");
 
   const blocks = useMemo(() => (college ? COLLEGE_BLOCKS[college] ?? [] : []), [college]);
+
+  // React to the avatar being clicked while the form is already mounted
+  // (?edit=avatar) — initial useState only reads the URL on first mount.
+  useEffect(() => {
+    if (searchParams.get("edit") === "avatar") {
+      setEditing(true);
+      setPickerOpen(true);
+    }
+  }, [searchParams]);
 
   function handleCollegeChange(value: string) {
     setCollege(value);
@@ -182,6 +194,8 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
             <input
               type="file"
               accept="image/*"
+              ref={pickerOpen ? (el) => el?.click() : undefined}
+              onClick={() => setPickerOpen(false)}
               onChange={handleAvatarChange}
               hidden
             />
