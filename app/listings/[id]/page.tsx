@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import { ImageGallery } from "@/components/image-gallery";
+import { FavouriteButton } from "@/components/favourite-button";
 
 /**
  * Item detail page — Milestone 4 (Sarah).
@@ -17,11 +18,15 @@ export default async function ListingDetailPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   const { data: listing } = await supabase
     .from("listings")
     .select(
-      "*, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(full_name, avatar_url)",
+      // No select("*") — contact_value is column-revoked (0003), so * fails.
+      "id, owner_id, title, description, category, price_note, contact_method, status, updated_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(full_name, avatar_url)",
     )
     .eq("id", id)
     .single();
@@ -63,6 +68,24 @@ export default async function ListingDetailPage({
   const contactHref: string =
     (contactHrefData as string | null) ?? `/?contact=${listing.id}`;
 
+  // Like state + count. Favourites rows are private (RLS); the public count
+  // comes from the listing_like_counts RPC added in 0004_favourites.sql.
+  const [{ data: favRow }, { data: countRows }] = await Promise.all([
+    user
+      ? supabase
+          .from("favourites")
+          .select("listing_id")
+          .eq("user_id", user.id)
+          .eq("listing_id", id)
+          .maybeSingle()
+      : Promise.resolve({ data: null } as { data: null }),
+    supabase.rpc("listing_like_counts", { listing_ids: [id] }),
+  ]);
+  const liked = Boolean(favRow);
+  const likeCount =
+    (countRows as Array<{ listing_id: string; like_count: number }> | null)?.[0]
+      ?.like_count ?? 0;
+
   return (
     <div className="detail-card">
       <div className="owner-row">
@@ -102,15 +125,23 @@ export default async function ListingDetailPage({
         <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>{l.description}</p>
       )}
 
-      <a
-        className="button block"
-        href={contactHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ marginTop: "1.25rem" }}
-      >
-        TEXT ME{contactLabel !== "Message" ? ` (${contactLabel})` : ""}
-      </a>
+      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginTop: "1.25rem" }}>
+        <FavouriteButton
+          listingId={listing.id}
+          liked={liked}
+          count={likeCount}
+          signedIn={Boolean(user)}
+        />
+        <a
+          className="button block"
+          href={contactHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ flex: 1, margin: 0 }}
+        >
+          TEXT ME{contactLabel !== "Message" ? ` (${contactLabel})` : ""}
+        </a>
+      </div>
     </div>
   );
 }

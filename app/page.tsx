@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
+import { FavouriteButton } from "@/components/favourite-button";
 
 /**
  * Home feed — browse available items with search & filters.
@@ -22,9 +23,12 @@ export default async function HomePage({
 
   const supabase = await createClient();
 
+  // NOTE: no select("*") — contact_value is column-revoked (0003), so * fails.
   let builder = supabase
     .from("listings")
-    .select("*, listing_images(storage_path, sort_order)")
+    .select(
+      "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order)",
+    )
     .eq("status", "available")
     .order("created_at", { ascending: false })
     .limit(50);
@@ -41,6 +45,28 @@ export default async function HomePage({
 
   const { data: listings } = await builder;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
+  // Favourites: the viewer's liked listing ids + public like counts for the
+  // feed. Rows are private (RLS); counts come via the 0004 RPC.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  let likedIds: string[] = [];
+  if (user && listings?.length) {
+    const { data: favs } = await supabase
+      .from("favourites")
+      .select("listing_id")
+      .eq("user_id", user.id);
+    likedIds = (favs ?? []).map((f) => f.listing_id);
+  }
+  const { data: countRows } = await supabase.rpc("listing_like_counts", {
+    listing_ids: (listings ?? []).map((l) => l.id),
+  });
+  const likeCounts = new Map(
+    ((countRows ?? []) as Array<{ listing_id: string; like_count: number }>).map(
+      (r) => [r.listing_id, r.like_count],
+    ),
+  );
 
   return (
     <div>
@@ -136,21 +162,29 @@ export default async function HomePage({
           {listings.map((listing) => {
             const cover = listing.listing_images?.[0]?.storage_path;
             return (
-              <Link key={listing.id} href={`/listings/${listing.id}`} className="card">
-                {cover ? (
-                  <img src={storagePublicUrl(supabaseUrl, cover)} alt={listing.title} />
-                ) : (
-                  <div className="photo-placeholder">No photo</div>
-                )}
-                <div className="card-body">
-                  <p className="card-title">{listing.title}</p>
-                  <p className="card-meta">
-                    {listing.price_note ?? "Contact for price"} ·{" "}
-                    {listing.contact_method}
-                  </p>
-                  <div className="card-meta-line" />
-                </div>
-              </Link>
+              <div key={listing.id} className="card">
+                <FavouriteButton
+                  listingId={listing.id}
+                  liked={likedIds.includes(listing.id)}
+                  count={likeCounts.get(listing.id) ?? 0}
+                  signedIn={Boolean(user)}
+                />
+                <Link href={`/listings/${listing.id}`} className="card-link">
+                  {cover ? (
+                    <img src={storagePublicUrl(supabaseUrl, cover)} alt={listing.title} />
+                  ) : (
+                    <div className="photo-placeholder">No photo</div>
+                  )}
+                  <div className="card-body">
+                    <p className="card-title">{listing.title}</p>
+                    <p className="card-meta">
+                      {listing.price_note ?? "Contact for price"} ·{" "}
+                      {listing.contact_method}
+                    </p>
+                    <div className="card-meta-line" />
+                  </div>
+                </Link>
+              </div>
             );
           })}
         </div>

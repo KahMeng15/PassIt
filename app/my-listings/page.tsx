@@ -19,11 +19,13 @@ export default async function MyListingsPage() {
   const supabase = await createClient();
   const { data: listings } = await supabase
     .from("listings")
-    .select("*, listing_images(storage_path, sort_order)")
+    .select(
+      "id, owner_id, title, description, category, price_note, contact_method, status, unavailable_until, created_at, listing_images(storage_path, sort_order)",
+    )
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false });
 
-  const rows = (listings ?? []) as Array<{
+  const rows = (listings ?? []) as unknown as Array<{
     id: string;
     title: string;
     status: keyof typeof LISTING_STATUS_LABELS;
