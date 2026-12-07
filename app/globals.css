@@ -408,6 +408,52 @@ button.colleges-select-all {
   box-shadow: 0 0 0 2px #fff inset;
 }
 
+/* ---------- Signup step-2 block list (click to select) ---------- */
+
+/* Step-2 college picking: 5 per row; once something is picked, dim the
+   others to highlight the selection (still clickable). */
+.colleges-grid-picking {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.colleges-grid-picking.has-selection .college-item:not(.selected) {
+  opacity: 0.35;
+}
+
+.colleges-grid-picking.has-selection .college-item:not(.selected) .college-name {
+  color: var(--muted);
+}
+
+.colleges-grid-picking .college-item {
+  transition: opacity 0.2s;
+}
+
+.block-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.block-option {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  color: var(--text);
+  padding: 0.45rem 1.1rem;
+  cursor: pointer;
+}
+
+.block-option:hover {
+  background: var(--bg);
+}
+
+.block-option.selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
 .college-item.selected .college-name {
   color: var(--text);
   font-weight: 600;

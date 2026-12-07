@@ -121,7 +121,7 @@ export default async function ProfilePage() {
         {collegeLogo && (
           <img
             className="profile-college-badge"
-            src={`/colleges/${collegeLogo}.png`}
+            src={`/colleges/${collegeLogo}.webp`}
             alt={profile?.college ?? ""}
             title={profile?.college ?? ""}
           />
