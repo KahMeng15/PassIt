@@ -19,15 +19,22 @@ export default function ContactMethodDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
+  // Close when tapping/clicking outside. Use pointerdown so touch taps are
+  // detected too (mousedown is not reliably synthesized on mobile).
   useEffect(() => {
-    function onDocClick(e: MouseEvent) {
+    function onDocPointerDown(e: PointerEvent | MouseEvent) {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     }
-    document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
+    document.addEventListener("pointerdown", onDocPointerDown);
+    document.addEventListener("mousedown", onDocPointerDown);
+    return () => {
+      document.removeEventListener("pointerdown", onDocPointerDown);
+      document.removeEventListener("mousedown", onDocPointerDown);
+    };
   }, []);
 
   const currentLabel =
@@ -79,6 +86,29 @@ export default function ContactMethodDropdown({
               onClick={() => {
                 onChange(m.value);
                 setOpen(false);
+              }}
+              // iOS sometimes swallows the click on a scrollable list (treats
+              // it as a scroll) — handle the touch directly as a fallback.
+              onTouchStart={(e) => {
+                const t = e.touches[0];
+                touchStartRef.current = { x: t.clientX, y: t.clientY };
+              }}
+              onTouchEnd={(e) => {
+                // Ignore swipes: only treat as a pick when the finger
+                // barely moved (a tap, not a scroll gesture).
+                const start = touchStartRef.current;
+                const t = e.changedTouches[0];
+                touchStartRef.current = null;
+                if (
+                  start &&
+                  t &&
+                  Math.abs(t.clientX - start.x) < 10 &&
+                  Math.abs(t.clientY - start.y) < 10
+                ) {
+                  e.preventDefault();
+                  onChange(m.value);
+                  setOpen(false);
+                }
               }}
             >
               {m.label}
