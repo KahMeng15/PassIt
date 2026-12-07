@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
+import { getSession } from "@/lib/auth";
+import { storagePublicUrl } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import { ImageGallery } from "@/components/image-gallery";
-import { FavouriteButton } from "@/components/favourite-button";
+import { ContactIcon } from "@/components/contact-icon";
+import BackButton from "@/components/back-button";
+import LikeButton from "@/components/like-button";
 
 /**
  * Item detail page — Milestone 4 (Sarah).
@@ -13,10 +16,13 @@ import { FavouriteButton } from "@/components/favourite-button";
  */
 export default async function ListingDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   const { id } = await params;
+  const { from } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -50,9 +56,26 @@ export default async function ListingDetailPage({
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((img) => ({ id: img.id, url: storagePublicUrl(supabaseUrl, img.storage_path) }));
 
-  const contactLabel =
-    CONTACT_METHODS.find((m) => m.value === l.contact_method)?.label ?? "Message";
   const ownerName = l.profiles?.full_name ?? "User";
+
+  // Likes: total count + whether the signed-in user already liked it.
+  const { count: likeCount } = await supabase
+    .from("listing_likes")
+    .select("*", { count: "exact", head: true })
+    .eq("listing_id", id);
+
+  const { user: viewer } = await getSession();
+  let viewerLiked = false;
+  if (viewer) {
+    const { data: existingLike } = await supabase
+      .from("listing_likes")
+      .select("id")
+      .eq("listing_id", id)
+      .eq("user_id", viewer.id)
+      .maybeSingle();
+    viewerLiked = !!existingLike;
+  }
+  const isOwnListing = viewer?.id === (listing as { owner_id?: string }).owner_id;
   const updatedAt = new Date(l.updated_at).toLocaleDateString("en-MY", {
     day: "numeric",
     month: "short",
@@ -68,27 +91,15 @@ export default async function ListingDetailPage({
   const contactHref: string =
     (contactHrefData as string | null) ?? `/?contact=${listing.id}`;
 
-  // Like state + count. Favourites rows are private (RLS); the public count
-  // comes from the listing_like_counts RPC added in 0004_favourites.sql.
-  const [{ data: favRow }, { data: countRows }] = await Promise.all([
-    user
-      ? supabase
-          .from("favourites")
-          .select("listing_id")
-          .eq("user_id", user.id)
-          .eq("listing_id", id)
-          .maybeSingle()
-      : Promise.resolve({ data: null } as { data: null }),
-    supabase.rpc("listing_like_counts", { listing_ids: [id] }),
-  ]);
-  const liked = Boolean(favRow);
-  const likeCount =
-    (countRows as Array<{ listing_id: string; like_count: number }> | null)?.[0]
-      ?.like_count ?? 0;
-
   return (
     <div className="detail-card">
       <div className="owner-row">
+        {/* Back goes to where the user came from: My Listings when opened
+            from there (via ?from=my-listings), the browse feed otherwise. */}
+        <BackButton
+          ariaLabel={from === "my-listings" ? "Back to My Listings" : "Back to main page"}
+          to={from === "my-listings" ? "/my-listings" : "/"}
+        />
         {l.profiles?.avatar_url ? (
           <img className="avatar-circle" src={l.profiles.avatar_url} alt={ownerName} />
         ) : (
@@ -102,46 +113,66 @@ export default async function ListingDetailPage({
 
       <ImageGallery images={images} alt={l.title} />
 
-      <h1 style={{ fontSize: "1.2rem", margin: "0 0 0.75rem" }}>{l.title}</h1>
+      {/* Item name + like heart share one line: name left, heart right.
+          On your own listing the heart is read-only — you see the count
+          but can't like your own item. */}
+      <div className="detail-title-row">
+        <h1 style={{ fontSize: "1.2rem", margin: 0 }}>{l.title}</h1>
+        {isOwnListing || !viewer ? (
+          <span
+            className="like-count-display"
+            title={`${likeCount ?? 0} like(s) for this item`}
+          >
+            <svg
+              className="like-heart"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+            {likeCount ?? 0}
+          </span>
+        ) : (
+          <LikeButton
+            listingId={id}
+            initialLiked={viewerLiked}
+            initialCount={likeCount ?? 0}
+          />
+        )}
+      </div>
+      <div style={{ height: "0.75rem" }} />
 
       <div className="spec-row">
         <span className="spec-label">Category:</span>
         <span>{l.category ?? "—"}</span>
       </div>
       <div className="spec-row">
-        <span className="spec-label">Block:</span>
-        <span>—</span>
-      </div>
-      <div className="spec-row">
         <span className="spec-label">Renting Fees:</span>
         <span>{l.price_note ?? "RM 0/day"}</span>
-      </div>
-      <div className="spec-row">
-        <span className="spec-label">Date availability:</span>
-        <span>—</span>
       </div>
 
       {l.description && (
         <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>{l.description}</p>
       )}
 
-      <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginTop: "1.25rem" }}>
-        <FavouriteButton
-          listingId={listing.id}
-          liked={liked}
-          count={likeCount}
-          signedIn={Boolean(user)}
-        />
-        <a
-          className="button block"
-          href={contactHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ flex: 1, margin: 0 }}
-        >
-          TEXT ME{contactLabel !== "Message" ? ` (${contactLabel})` : ""}
-        </a>
-      </div>
+      <a
+        className="button block contact-button"
+        href={contactHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ marginTop: "1.25rem" }}
+      >
+        <span className="contact-button-inner">
+          Text Me
+          <ContactIcon method={l.contact_method} />
+        </span>
+      </a>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
+import { SignOutButton } from "@/components/sign-out-button";
 import { EditProfileForm } from "./edit-profile-form";
 
 /**
@@ -33,12 +34,13 @@ export default async function ProfilePage() {
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
-  // Liked items: the user's favourite rows joined to listings. RLS in
-  // 0004_favourites.sql exposes only own rows. Unliked-state RPC for counts.
+  // Liked items: the user's likes joined to listings. RLS in
+  // 0004_listing_likes.sql lets a user read all likes (counts are public);
+  // filtering to user_id shows only their own.
   const { data: favListings } = await supabase
-    .from("favourites")
+    .from("listing_likes")
     .select(
-      "listing_id, created_at, listings!favourites_listing_id_fkey (id, title, status, listing_images(storage_path, sort_order))",
+      "listing_id, created_at, listings!listing_likes_listing_id_fkey (id, title, status, listing_images(storage_path, sort_order))",
     )
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
@@ -55,7 +57,7 @@ export default async function ProfilePage() {
   }>;
 
   // RLS hides listings the viewer can no longer see (e.g. owner made one
-  // unavailable). A favourites row can then join to null — filter those out.
+  // unavailable). A like row can then join to null — filter those out.
   const visibleFavs = favRows.filter((f) => f.listings);
 
   return (
@@ -209,6 +211,11 @@ export default async function ProfilePage() {
         ) : (
           <p className="error-text">Not signed in.</p>
         )}
+      </section>
+
+      {/* Sign out lives here instead of the global header */}
+      <section style={{ marginBottom: "2rem" }}>
+        <SignOutButton />
       </section>
     </div>
   );

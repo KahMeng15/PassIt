@@ -1,33 +1,108 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
+import { CATEGORY_OPTIONS, storagePublicUrl } from "@/lib/constants";
+import FilterPanel from "@/components/feed-filter-panel";
+import LikeButton from "@/components/like-button";
 import type { ContactMethod } from "@/types/database.types";
-import { FavouriteButton } from "@/components/favourite-button";
 
 /**
  * Home feed — browse available items with search & filters.
  * Milestone 4 (Sarah: UI / Qaiyyum: queries & filters).
  * Search matches title/description; filters by category and contact method.
+ * Items are grouped by the OWNER's college (their profile is the source of
+ * truth — no college column on listings). Signed-in users default to their
+ * own college; `college=all` widens to every college.
  * Layout follows the wireframe "Main Page" screen.
  */
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; contact?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    category?: string;
+    contact?: string;
+    college?: string;
+    rent?: string;
+  }>;
 }) {
-  const { q, category, contact } = await searchParams;
+  const { q, category, contact, college, rent } = await searchParams;
   const query = q?.trim() ?? "";
-  const contactFilter = CONTACT_METHODS.some((m) => m.value === contact)
-    ? (contact as ContactMethod)
-    : null;
+
+  // Multi-select params are comma-separated (category=Clothing,Books).
+  // Values are validated against the known lists to keep the query safe.
+  const VALID_CATEGORIES: string[] = [...CATEGORY_OPTIONS];
+  const VALID_CONTACTS: ContactMethod[] = ["whatsapp", "sms", "telegram", "email"];
+  const categoryFilter = category
+    ? category
+        .split(",")
+        .map((c) => c.trim())
+        .filter((c) => VALID_CATEGORIES.includes(c))
+    : [];
+  const contactFilter = contact
+    ? contact
+        .split(",")
+        .map((c) => c.trim())
+        .filter((c): c is ContactMethod => VALID_CONTACTS.includes(c as ContactMethod))
+    : [];
+  // Renting method: "free" = no cost (free-text price note says free/0/FOC),
+  // "paid" = anything else. Validated to those two values.
+  const VALID_RENT = ["free", "paid"];
+  const rentFilter = rent
+    ? rent
+        .split(",")
+        .map((r) => r.trim())
+        .filter((r) => VALID_RENT.includes(r))
+    : [];
 
   const supabase = await createClient();
 
-  // NOTE: no select("*") — contact_value is column-revoked (0003), so * fails.
+  // The signed-in user's college powers the "My college" default filter.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  let myCollege: string | null = null;
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("college")
+      .eq("id", user.id)
+      .single();
+    myCollege = (profile?.college as string | null) ?? null;
+  }
+
+  // Filter states:
+  // - ?college=all → every college
+  // - ?college=kc,k14,… → the specific colleges picked on /colleges
+  // - no param → "mine" (the signed-in user's college), when they have one
+  const COLLEGE_ID_TO_NAME: Record<string, string> = {
+    kc: "Chancellor College (Kolej Canselor)",
+    kosass: "Sultan Alaeddin Suleiman Shah College (KOSASS)",
+    kpz: "Kolej Pendeta Za'ba (KPZ)",
+    ktdi: "Kolej Tun Dr Ismail (KTDI)",
+    k10: "Tenth College (K10)",
+    k12: "Twelfth College (K12)",
+    k14: "Fourteenth College (K14)",
+    ktag: "Tan Sri Aishah Ghani College (KTAG)",
+    kmb: "Tan Sri Mustaffa Babjee College (KMB)",
+    upms: "Sri Rajang College (UPMS, Bintulu Campus)",
+  };
+  const collegeIds = college && college !== "all"
+    ? college
+        .split(",")
+        .map((c) => c.trim())
+        .filter((c) => c in COLLEGE_ID_TO_NAME)
+        .map((c) => COLLEGE_ID_TO_NAME[c])
+    : [];
+  const showAllColleges = college === "all" || !myCollege;
+  const showSpecific = collegeIds.length > 0;
+  const activeCollege = showAllColleges ? null : myCollege;
+  // Display label: the picked colleges (or the user's own) — never shown for all
+  const scopeLabel = showSpecific ? collegeIds.join(", ") : activeCollege;
+
   let builder = supabase
     .from("listings")
     .select(
-      "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order)",
+      "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(college)",
     )
     .eq("status", "available")
     .order("created_at", { ascending: false })
@@ -36,54 +111,63 @@ export default async function HomePage({
   if (query) {
     builder = builder.or(`title.ilike.%${query}%,description.ilike.%${query}%`);
   }
-  if (category) {
-    builder = builder.eq("category", category);
+  if (categoryFilter.length) {
+    builder = builder.in("category", categoryFilter);
   }
-  if (contactFilter) {
-    builder = builder.eq("contact_method", contactFilter);
+  if (contactFilter.length) {
+    builder = builder.in("contact_method", contactFilter);
+  }
+  if (showSpecific) {
+    builder = builder.in("profiles.college", collegeIds);
+  } else if (activeCollege) {
+    builder = builder.eq("profiles.college", activeCollege);
   }
 
   const { data: listings } = await builder;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
-  // Favourites: the viewer's liked listing ids + public like counts for the
-  // feed. Rows are private (RLS); counts come via the 0004 RPC.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  let likedIds: string[] = [];
-  if (user && listings?.length) {
-    const { data: favs } = await supabase
-      .from("favourites")
-      .select("listing_id")
-      .eq("user_id", user.id);
-    likedIds = (favs ?? []).map((f) => f.listing_id);
+  // Renting-method filter: price_note is free text ("free", "RM5/day", …),
+  // so Free vs Paid is classified from the text — "free" matches notes that
+  // contain free/FOC/或 RM0-style mentions; everything else counts as paid.
+  const isFreePrice = (note: string | null) => {
+    if (!note) return false;
+    const s = note.toLowerCase();
+    if (/rm\s*0+(\.0+)?\b/.test(s)) return true; // "RM 0", "RM0.00", "RM 000"
+    return /\b(free|foc|no charge|no cost)\b/.test(s);
+  };
+  const filteredListings = rentFilter.length
+    ? (listings ?? []).filter((l) =>
+        rentFilter.includes(isFreePrice(l.price_note) ? "free" : "paid"),
+      )
+    : (listings ?? []);
+
+  // Like counts per listing for the feed cards. One grouped query; the
+  // viewer's own likes are marked so their hearts start filled.
+  const feedIds = filteredListings.map((l) => l.id);
+  const likeCounts = new Map<string, number>();
+  const likedByMe = new Set<string>();
+  if (feedIds.length) {
+    const { data: likeRows } = await supabase
+      .from("listing_likes")
+      .select("listing_id, user_id")
+      .in("listing_id", feedIds);
+    for (const row of (likeRows ?? []) as { listing_id: string; user_id: string }[]) {
+      likeCounts.set(row.listing_id, (likeCounts.get(row.listing_id) ?? 0) + 1);
+      if (user && row.user_id === user.id) likedByMe.add(row.listing_id);
+    }
   }
-  const { data: countRows } = await supabase.rpc("listing_like_counts", {
-    listing_ids: (listings ?? []).map((l) => l.id),
-  });
-  const likeCounts = new Map(
-    ((countRows ?? []) as Array<{ listing_id: string; like_count: number }>).map(
-      (r) => [r.listing_id, r.like_count],
-    ),
-  );
 
   return (
     <div>
       <div className="page-head">
-        <h1>Borrow instead of buy</h1>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <Link
-            href="/colleges"
-            className="button secondary"
-            style={{ padding: "0.45rem 0.9rem", fontSize: "0.85rem" }}
-          >
-            Colleges
-          </Link>
-          <Link href="/profile" aria-label="Your profile">
-            <span className="avatar-circle" />
-          </Link>
-        </div>
+        <h1>Borrow Instead Of Buy</h1>
+        <Link
+          href="/colleges"
+          className="button secondary"
+          style={{ padding: "0.45rem 0.9rem", fontSize: "0.85rem" }}
+        >
+          Colleges
+        </Link>
       </div>
       <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}>
         Items UPM students are lending out right now. Need something only once? Borrow it.
@@ -98,7 +182,27 @@ export default async function HomePage({
             placeholder="Search items…"
             aria-label="Search items"
           />
-          {contactFilter && <input type="hidden" name="contact" value={contactFilter} />}
+          {/* Burger filter button sits between input and search circle */}
+          <FilterPanel
+            hasCollege={Boolean(myCollege)}
+            current={{
+              q: query,
+              category: categoryFilter,
+              contact: contactFilter,
+              rent: rentFilter,
+              college: showAllColleges ? "all" : "mine",
+            }}
+          />
+          {contactFilter.length > 0 && (
+            <input type="hidden" name="contact" value={contactFilter.join(",")} />
+          )}
+          {categoryFilter.length > 0 && (
+            <input type="hidden" name="category" value={categoryFilter.join(",")} />
+          )}
+          {rentFilter.length > 0 && (
+            <input type="hidden" name="rent" value={rentFilter.join(",")} />
+          )}
+          {showAllColleges && <input type="hidden" name="college" value="all" />}
           <button className="search-icon-button" type="submit" aria-label="Search">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -116,74 +220,71 @@ export default async function HomePage({
             </svg>
           </button>
         </div>
-        <div className="filter-bar">
-          <select name="category" defaultValue={category ?? ""} aria-label="Category">
-            <option value="">All categories</option>
-            <option value="shirts">Shirts &amp; uniforms</option>
-            <option value="electronics">Electronics</option>
-            <option value="gear">Tripods &amp; mics</option>
-            <option value="books">Books</option>
-            <option value="sports">Sports gear</option>
-            <option value="other">Other</option>
-          </select>
-          <select name="contact" defaultValue={contactFilter ?? ""} aria-label="Contact method">
-            <option value="">All contact methods</option>
-            {CONTACT_METHODS.map((m) => (
-              <option key={m.value} value={m.value}>
-                {m.label}
-              </option>
-            ))}
-          </select>
-          <button className="button outline" type="submit">
-            Filter
-          </button>
-          {(query || category || contactFilter) && (
-            <Link href="/" className="button outline">
-              Clear
-            </Link>
-          )}
-        </div>
       </form>
+
+      <p
+        className={`college-scope-note${scopeLabel ? " visible" : ""}`}
+        aria-hidden={!scopeLabel}
+      >
+        {scopeLabel ? (
+          <>
+            Showing items from <strong>{scopeLabel}</strong>
+          </>
+        ) : null}
+      </p>
 
       <Link href="/listings/new" className="button block" style={{ marginBottom: "1.5rem" }}>
         + List an item
       </Link>
 
-      {!listings?.length ? (
+      {!filteredListings.length ? (
         <div className="empty-state">
           <p>
-            {query || category || contactFilter
-              ? "No items match your search. Try different keywords or filters."
+            {query || category || contactFilter || activeCollege
+              ? activeCollege
+                ? `No items in ${activeCollege} right now — try "All colleges".`
+                : "No items match your search. Try different keywords or filters."
               : "No items listed yet. Be the first to list one!"}
           </p>
         </div>
       ) : (
         <div className="card-grid">
-          {listings.map((listing) => {
+          {filteredListings.map((listing) => {
             const cover = listing.listing_images?.[0]?.storage_path;
+            const ownerCollege = (
+              listing.profiles as unknown as { college: string | null } | null
+            )?.college;
+            const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
             return (
               <div key={listing.id} className="card">
-                <FavouriteButton
-                  listingId={listing.id}
-                  liked={likedIds.includes(listing.id)}
-                  count={likeCounts.get(listing.id) ?? 0}
-                  signedIn={Boolean(user)}
-                />
-                <Link href={`/listings/${listing.id}`} className="card-link">
+                <Link href={`/listings/${listing.id}`} className="card-photo-link">
                   {cover ? (
                     <img src={storagePublicUrl(supabaseUrl, cover)} alt={listing.title} />
                   ) : (
                     <div className="photo-placeholder">No photo</div>
                   )}
-                  <div className="card-body">
-                    <p className="card-title">{listing.title}</p>
-                    <p className="card-meta">
-                      {listing.price_note ?? "Contact for price"} ·{" "}
-                      {listing.contact_method}
-                    </p>
-                    <div className="card-meta-line" />
-                  </div>
                 </Link>
+                <div className="card-body">
+                  <div className="listing-title-row">
+                    <p className="card-title">{listing.title}</p>
+                    {/* Heart hidden on your own listing (no self-liking) */}
+                    {!isOwn && user && (
+                      <LikeButton
+                        listingId={listing.id}
+                        initialLiked={likedByMe.has(listing.id)}
+                        initialCount={likeCounts.get(listing.id) ?? 0}
+                        size="sm"
+                      />
+                    )}
+                  </div>
+                  <p className="card-meta">
+                    {listing.price_note ?? "Contact for price"} ·{" "}
+                    {listing.contact_method}
+                  </p>
+                  {ownerCollege && (
+                    <p className="card-meta">📍 {ownerCollege}</p>
+                  )}
+                </div>
               </div>
             );
           })}
