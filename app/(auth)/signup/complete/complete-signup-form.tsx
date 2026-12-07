@@ -13,6 +13,15 @@ import {
 type Props = {
   email: string;
   avatarUrl: string | null;
+  /** Prefill values for the demo account; undefined for real signups. */
+  prefill?: {
+    full_name: string;
+    phone: string;
+    student_year: string;
+    faculty: string;
+    college: string;
+    block: string;
+  };
 };
 
 const NO_BLOCK = "—"; // placeholder shown when off-campus is selected
@@ -20,16 +29,17 @@ const NO_BLOCK = "—"; // placeholder shown when off-campus is selected
 /**
  * Signup completion form (Jana). Email is verified via OTP and read-only;
  * the user types their full name. Phone is optional; the college block
- * depends on the chosen college.
+ * depends on the chosen college. Demo judges arrive with the fields
+ * prefilled (still editable).
  */
-export function CompleteSignupForm({ email, avatarUrl }: Props) {
+export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
   const router = useRouter();
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [studentYear, setStudentYear] = useState("");
-  const [faculty, setFaculty] = useState("");
-  const [college, setCollege] = useState("");
-  const [block, setBlock] = useState("");
+  const [fullName, setFullName] = useState(prefill?.full_name ?? "");
+  const [phone, setPhone] = useState(prefill?.phone ?? "");
+  const [studentYear, setStudentYear] = useState(prefill?.student_year ?? "");
+  const [faculty, setFaculty] = useState(prefill?.faculty ?? "");
+  const [college, setCollege] = useState(prefill?.college ?? "");
+  const [block, setBlock] = useState(prefill?.block ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
