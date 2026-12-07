@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { isUpmEmail } from "@/lib/constants";
+import { SIGNUP_NEXT_KEY, safeNextPath } from "@/lib/auth-redirect";
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_domain: "Only @upm.edu.my emails can sign in to PassIt.",
@@ -24,6 +25,9 @@ type Step = "email" | "otp";
 export default function LoginForm() {
   const searchParams = useSearchParams();
   const urlError = searchParams.get("error");
+  // Where to send the user after the full auth flow (login/signup +
+  // college selection). Open-redirect guard: only same-app paths survive.
+  const nextPath = safeNextPath(searchParams.get("next"));
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -47,6 +51,13 @@ export default function LoginForm() {
         setDemoLoading(false);
         return;
       }
+      // Remember the destination before the demo flow too — the judge goes
+      // through the same signup completion steps as a real user.
+      try {
+        if (nextPath) sessionStorage.setItem(SIGNUP_NEXT_KEY, nextPath);
+      } catch {
+        // ignore
+      }
       window.location.assign("/signup/complete");
     } catch {
       setError("Demo sign-in failed. Please try again.");
@@ -69,8 +80,9 @@ export default function LoginForm() {
       email: email.trim().toLowerCase(),
       options: {
         // Should match /auth/callback (used if the user clicks the magic link
-        // in the email instead of typing the code).
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        // in the email instead of typing the code). The next path rides
+        // along so the post-college redirect still lands back on it.
+        emailRedirectTo: `${window.location.origin}/auth/callback${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`,
       },
     });
 
@@ -108,9 +120,17 @@ export default function LoginForm() {
       return;
     }
 
-    // Success — always go through college selection first; the browse feed
-    // (or any deep-link) comes after the user confirms their colleges.
-    window.location.assign("/colleges");
+    // Success — go through college selection first when the profile isn't
+    // done (middleware enforces this anyway); a completed user with an
+    // explicit ?next= deep link goes straight back where they came from.
+    try {
+      if (nextPath) sessionStorage.setItem(SIGNUP_NEXT_KEY, nextPath);
+    } catch {
+      // storage unavailable — fall back to the default flow below
+    }
+    window.location.assign(
+      nextPath && nextPath !== "/" ? "/colleges?next=1" : "/colleges",
+    );
   }
 
   return (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { CATEGORY_OPTIONS, storagePublicUrl } from "@/lib/constants";
 import FilterPanel from "@/components/feed-filter-panel";
+import PerPageSelect from "@/components/per-page-select";
 import LikeButton from "@/components/like-button";
 import type { ContactMethod } from "@/types/database.types";
 
@@ -23,9 +24,11 @@ export default async function HomePage({
     contact?: string;
     college?: string;
     rent?: string;
+    page?: string;
+    per?: string;
   }>;
 }) {
-  const { q, category, contact, college, rent } = await searchParams;
+  const { q, category, contact, college, rent, page, per } = await searchParams;
   const query = q?.trim() ?? "";
 
   // Multi-select params are comma-separated (category=Clothing,Books).
@@ -62,6 +65,15 @@ export default async function HomePage({
     : [];
 
   const supabase = await createClient();
+
+  // Pagination: ?per=10|25|50|100 picks the page size (default 25),
+  // ?page=1,2,3… picks the page (default 1). Invalid values fall back.
+  const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+  const perPage = PER_PAGE_OPTIONS.includes(Number(per))
+    ? Number(per)
+    : 25;
+  const pageNum = Number(page) >= 1 ? Number(page) : 1;
+  const from = (pageNum - 1) * perPage;
 
   // The signed-in user's college powers the "My college" default filter.
   const {
@@ -111,10 +123,11 @@ export default async function HomePage({
     .from("listings")
     .select(
       "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(college)",
+      { count: "exact" },
     )
     .eq("status", "available")
     .order("created_at", { ascending: false })
-    .limit(50);
+    .range(from, from + perPage - 1);
 
   if (query) {
     builder = builder.or(`title.ilike.%${query}%,description.ilike.%${query}%`);
@@ -131,8 +144,24 @@ export default async function HomePage({
     builder = builder.eq("profiles.college", activeCollege);
   }
 
-  const { data: listings } = await builder;
+  const { data: listings, count } = await builder;
+  const total = count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
+  // Build a /?… URL that keeps every active filter but swaps page/per.
+  const pageHref = (n: number) => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (categoryFilter.length) params.set("category", categoryFilter.join(","));
+    if (contactFilter.length) params.set("contact", contactFilter.join(","));
+    if (rentFilter.length) params.set("rent", rentFilter.join(","));
+    if (showSpecific) params.set("college", collegeParamIds.join(","));
+    else if (showAllColleges) params.set("college", "all");
+    if (perPage !== 25) params.set("per", String(perPage));
+    params.set("page", String(n));
+    return `/?${params.toString()}`;
+  };
 
   // Renting-method filter: price_note is free text ("free", "RM5/day", …),
   // so Free vs Paid is classified from the text — "free" matches notes that
@@ -224,6 +253,9 @@ export default async function HomePage({
           )}
           {showAllColleges && (
             <input type="hidden" name="college" value="all" />
+          )}
+          {perPage !== 25 && (
+            <input type="hidden" name="per" value={String(perPage)} />
           )}
           <button
             className="search-icon-button"
@@ -345,6 +377,54 @@ export default async function HomePage({
           })}
         </div>
       )}
+
+      {/* Pagination bar: prev/next + page numbers + per-page selector */}
+      {totalPages > 1 && (
+        <nav className="pagination" aria-label="Pagination">
+          {pageNum > 1 && (
+            <Link href={pageHref(pageNum - 1)} rel="prev">
+              ← Previous
+            </Link>
+          )}
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <Link
+              key={n}
+              href={pageHref(n)}
+              aria-current={n === pageNum ? "page" : undefined}
+              className={n === pageNum ? "page-active" : undefined}
+            >
+              {n}
+            </Link>
+          ))}
+          {pageNum < totalPages && (
+            <Link href={pageHref(pageNum + 1)} rel="next">
+              Next →
+            </Link>
+          )}
+          <span style={{ marginLeft: "auto", color: "var(--muted)" }}>
+            {total} item{total === 1 ? "" : "s"}
+          </span>
+        </nav>
+      )}
+
+      <form method="GET" className="per-page-form">
+        {query && <input type="hidden" name="q" value={query} />}
+        {categoryFilter.length > 0 && (
+          <input type="hidden" name="category" value={categoryFilter.join(",")} />
+        )}
+        {contactFilter.length > 0 && (
+          <input type="hidden" name="contact" value={contactFilter.join(",")} />
+        )}
+        {rentFilter.length > 0 && (
+          <input type="hidden" name="rent" value={rentFilter.join(",")} />
+        )}
+        {showSpecific && (
+          <input type="hidden" name="college" value={collegeParamIds.join(",")} />
+        )}
+        {showAllColleges && <input type="hidden" name="college" value="all" />}
+        <label htmlFor="per">Items per page</label>
+        <PerPageSelect options={PER_PAGE_OPTIONS} current={perPage} />
+      </form>
     </div>
   );
 }
