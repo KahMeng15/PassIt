@@ -2,6 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowRight,
+  BookOpen,
+  Calculator,
+  Camera,
+  GraduationCap,
+  Handshake,
+  MessageCircle,
+  Microscope,
+  Search,
+  Shirt,
+  Briefcase,
+  Plane,
+} from "lucide-react";
 
 /**
  * Landing page explains PassIt to first-time visitors.
@@ -51,69 +65,35 @@ function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   );
 }
 
-/* ---------- inline SVG icons (stroke style, like the rest of the app) ---------- */
-function Icon({ d, size = 26 }: { d: string; size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
-const ICON_PATHS = {
-  shirt:
-    "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z",
-  microscope:
-    "M6 18h8 M3 22h18 M14 22a7 7 0 1 0 0-14h-1 M9 14h2 M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3",
-  camera:
-    "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z M15 12.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
-  cap:
-    "M22 10v6M2 10l10-5 10 5-10 5z M6 12v5c3 3 9 3 12 0v-5",
-  search:
-    "M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z m10 18-4.35-4.35",
-  chat:
-    "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
-  handshake:
-    "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z",
-  suitcase:
-    "M6 8h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3 M6 12v6 M18 12v6",
-  plane:
-    "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
-  book:
-    "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
-  calculator:
-    "M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M8 6h8 M8 11h.01 M12 11h.01 M16 11h.01 M8 14h.01 M12 14h.01 M16 14h.01 M8 17h.01 M12 17h.01 M16 17h.01",
-  notebook:
-    "M5 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M8 3v18 M11 8h5 M11 12h5 M11 16h3",
-  hat:
-    "M2 13.5 12 8l10 5.5L12 19 2 13.5z M6 15.5V20c0 1 2.7 2.5 6 2.5s6-1.5 6-2.5v-4.5 M22 13.5V19",
-  jersey:
-    "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z M9 7l3 3 3-3",
-  umbrella:
-    "M23 12a11 11 0 0 0-22 0z M12 12v7a2 2 0 0 0 4 0 M12 1v2",
+/* ---------- icon map (all from lucide-react, no hand-drawn SVG) ---------- */
+const ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  shirt: Shirt,
+  microscope: Microscope,
+  camera: Camera,
+  cap: GraduationCap,
+  search: Search,
+  chat: MessageCircle,
+  handshake: Handshake,
+  suitcase: Briefcase,
+  plane: Plane,
+  book: BookOpen,
+  calculator: Calculator,
+  hat: GraduationCap,
+  jersey: Shirt,
 };
 
-/* ---------- floating item chips in hero ---------- */
-const HERO_ITEMS = [
-  { icon: "shirt", label: "Corporate shirt", x: "5%", delay: "0s" },
-  { icon: "microscope", label: "Microscope", x: "16%", delay: "1.2s" },
-  { icon: "calculator", label: "Calculator", x: "27%", delay: "2.1s" },
-  { icon: "book", label: "Textbooks", x: "38%", delay: "0.5s" },
-  { icon: "camera", label: "Tripod", x: "49%", delay: "0.6s" },
-  { icon: "notebook", label: "Notebook", x: "60%", delay: "1.8s" },
-  { icon: "hat", label: "Hat", x: "71%", delay: "2.6s" },
-  { icon: "jersey", label: "Sports jersey", x: "82%", delay: "1.4s" },
-  { icon: "umbrella", label: "Umbrella", x: "93%", delay: "0.9s" },
+/* ---------- floating item chips in hero (split left/right to surround the heading) ---------- */
+const HERO_ITEMS_LEFT = [
+  { icon: "shirt", label: "Corporate shirt", delay: "0s" },
+  { icon: "microscope", label: "Microscope", delay: "1.2s" },
+  { icon: "calculator", label: "Calculator", delay: "2.1s" },
+];
+
+const HERO_ITEMS_RIGHT = [
+  { icon: "book", label: "Textbooks", delay: "0.5s" },
+  { icon: "camera", label: "Tripod", delay: "0.6s" },
+  { icon: "hat", label: "Hat", delay: "2.6s" },
+  { icon: "jersey", label: "Sports jersey", delay: "1.4s" },
 ];
 
 /* ---------- how it works steps ---------- */
@@ -182,14 +162,32 @@ export default function LandingPage() {
       {/* ---------- HERO ---------- */}
       <section className="landing-hero">
         <div className="landing-hero-items" aria-hidden>
-          {HERO_ITEMS.map((it) => (
-            <span key={it.label} className="landing-chip" style={{ left: it.x, animationDelay: it.delay }}>
-              <span className="landing-chip-emoji">
-                <Icon d={ICON_PATHS[it.icon as keyof typeof ICON_PATHS]} />
+          <div className="landing-hero-side left">
+            {HERO_ITEMS_LEFT.map((it) => (
+              <span key={it.label} className="landing-chip" style={{ animationDelay: it.delay }}>
+                <span className="landing-chip-emoji">
+                  {(() => {
+                    const Cmp = ICONS[it.icon];
+                    return Cmp ? <Cmp size={26} strokeWidth={1.8} /> : null;
+                  })()}
+                </span>
+                <span className="landing-chip-label">{it.label}</span>
               </span>
-              <span className="landing-chip-label">{it.label}</span>
-            </span>
-          ))}
+            ))}
+          </div>
+          <div className="landing-hero-side right">
+            {HERO_ITEMS_RIGHT.map((it) => (
+              <span key={it.label} className="landing-chip" style={{ animationDelay: it.delay }}>
+                <span className="landing-chip-emoji">
+                  {(() => {
+                    const Cmp = ICONS[it.icon];
+                    return Cmp ? <Cmp size={26} strokeWidth={1.8} /> : null;
+                  })()}
+                </span>
+                <span className="landing-chip-label">{it.label}</span>
+              </span>
+            ))}
+          </div>
         </div>
 
         <h1 className="landing-title">
@@ -218,21 +216,18 @@ export default function LandingPage() {
         <div className="landing-swap" aria-live="polite">
           <div className={`landing-swap-card${swapStep >= 1 ? " out" : ""}`}>
             <span className="landing-swap-emoji">
-              <Icon d={ICON_PATHS.shirt} size={40} />
+              <Shirt size={40} strokeWidth={1.8} />
             </span>
             <p>Danial has a blazer he only wears for presentations</p>
             <span className="landing-tag">lender</span>
           </div>
           <div className={`landing-swap-arrow${swapStep >= 2 ? " zoom" : ""}`}>
             <span>PassIt</span>
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
+            <ArrowRight size={42} strokeWidth={2} aria-hidden />
           </div>
           <div className={`landing-swap-card${swapStep >= 3 ? " in" : ""}`}>
             <span className="landing-swap-emoji">
-              <Icon d={ICON_PATHS.handshake} size={40} />
+              <Handshake size={40} strokeWidth={1.8} />
             </span>
             <p>Aiman needs a blazer for his internship interview tomorrow</p>
             <span className="landing-tag borrower">borrower</span>
@@ -302,7 +297,10 @@ function LandingStep({ step, n }: { step: (typeof STEPS)[number]; n: number }) {
     <div ref={ref} className={`landing-step${shown ? " shown" : ""}`}>
       <span className="landing-step-n">{n}</span>
       <span className="landing-step-emoji">
-        <Icon d={ICON_PATHS[step.icon as keyof typeof ICON_PATHS]} size={34} />
+        {(() => {
+          const Cmp = ICONS[step.icon];
+          return Cmp ? <Cmp size={34} strokeWidth={1.8} /> : null;
+        })()}
       </span>
       <h3>{step.title}</h3>
       <p>{step.body}</p>

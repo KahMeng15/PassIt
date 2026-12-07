@@ -1959,7 +1959,7 @@ label.checkbox-field .round-checkbox,
 /* Hero */
 .landing-hero {
   text-align: center;
-  padding: 4.5rem 1rem 3.5rem;
+  padding: 7.5rem 1rem 3.5rem;
   position: relative;
   overflow: hidden;
 }
@@ -2032,10 +2032,29 @@ label.checkbox-field .round-checkbox,
   position: absolute;
   inset: 0;
   pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1rem;
+}
+
+.landing-hero-side {
+  display: flex;
+  gap: 1.75rem;
+  align-items: flex-start;
+}
+
+.landing-hero-side.left {
+  justify-content: flex-end;
+  flex: 1;
+}
+
+.landing-hero-side.right {
+  justify-content: flex-start;
+  flex: 1;
 }
 
 .landing-chip {
-  position: absolute;
+  position: relative;
   top: 1.25rem;
   display: flex;
   flex-direction: column;
