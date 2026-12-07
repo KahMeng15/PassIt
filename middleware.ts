@@ -117,6 +117,19 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Signed-in users with a completed profile skip the landing page — the
+  // marketing copy is for first-time visitors only. Incomplete profiles must
+  // NOT be bounced (they'd bypass the /signup/complete gate above).
+  if (
+    request.nextUrl.pathname === "/" &&
+    user &&
+    request.cookies.get("sb-profile-completed")?.value === user.id
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/browse";
+    return NextResponse.redirect(url);
+  }
+
   return response;
 }
 

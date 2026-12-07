@@ -185,7 +185,7 @@ export default async function HomePage({
     else if (showAllColleges) params.set("college", "all");
     if (perPage !== 25) params.set("per", String(perPage));
     params.set("page", String(n));
-    return `/?${params.toString()}`;
+    return `/browse?${params.toString()}`;
   };
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 
