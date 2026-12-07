@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { CATEGORY_OPTIONS, CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
+import { CATEGORY_OPTIONS, storagePublicUrl } from "@/lib/constants";
 import FilterPanel from "@/components/feed-filter-panel";
 import LikeButton from "@/components/like-button";
 import type { ContactMethod } from "@/types/database.types";
@@ -255,10 +255,6 @@ export default async function HomePage({
               listing.profiles as unknown as { college: string | null } | null
             )?.college;
             const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
-            // Proper-case contact method for display ("WhatsApp", "SMS", …)
-            const contactLabel =
-              CONTACT_METHODS.find((m) => m.value === listing.contact_method)
-                ?.label ?? listing.contact_method;
             // Capitalize the free-text renting type ("free" → "Free")
             const rentLabel = listing.price_note
               ? listing.price_note.charAt(0).toUpperCase() + listing.price_note.slice(1)
@@ -285,9 +281,7 @@ export default async function HomePage({
                       />
                     )}
                   </div>
-                  <p className="card-meta">
-                    {rentLabel} · {contactLabel}
-                  </p>
+                  <p className="card-meta">{rentLabel}</p>
                   {ownerCollege && (
                     <p className="card-meta card-college">
                       {/* Map-pin icon instead of an emoji */}
