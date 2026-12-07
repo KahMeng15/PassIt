@@ -420,7 +420,9 @@ button.colleges-select-all {
   opacity: 0.35;
 }
 
-.colleges-grid-picking.has-selection .college-item:not(.selected) .college-name {
+.colleges-grid-picking.has-selection
+  .college-item:not(.selected)
+  .college-name {
   color: var(--muted);
 }
 
@@ -926,7 +928,9 @@ button.colleges-select-all {
   height: 2px;
   border-radius: 2px;
   background: var(--text);
-  transition: transform 0.15s, opacity 0.15s;
+  transition:
+    transform 0.15s,
+    opacity 0.15s;
 }
 
 /* Turn into an X when open */
@@ -1172,7 +1176,9 @@ button.colleges-select-all {
   color: var(--text);
   background: var(--card);
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .date-picker-field.open,
@@ -1323,7 +1329,9 @@ input[type="date"] {
   color: var(--text);
   background: var(--card);
   color-scheme: light;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 input[type="date"]:focus {
@@ -1621,7 +1629,10 @@ input[type="date"]:focus {
   border-color: var(--brand);
   color: #fff;
   font-weight: 600;
-  transition: background 0.25s, border-color 0.25s, color 0.25s;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    color 0.25s;
 }
 
 /* Smooth appear/disappear for the RM price input */
@@ -1684,7 +1695,9 @@ label.checkbox-field .round-checkbox,
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: background 0.2s, border-color 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .round-checkbox:checked {

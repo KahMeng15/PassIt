@@ -15,7 +15,17 @@ import { COLLEGE_META, WIDE_LOGOS } from "@/lib/colleges";
  * Logo lives at public/colleges/<id>.webp. The server page passes the list
  * of ids that actually have a logo file; the rest show their abbreviation.
  */
-function CollegeLogo({ id, abbr, hasLogo, selected }: { id: string; abbr: string; hasLogo: boolean; selected: boolean }) {
+function CollegeLogo({
+  id,
+  abbr,
+  hasLogo,
+  selected,
+}: {
+  id: string;
+  abbr: string;
+  hasLogo: boolean;
+  selected: boolean;
+}) {
   return (
     <span className={`college-circle${selected ? " selected" : ""}`}>
       {hasLogo ? (
@@ -31,7 +41,11 @@ function CollegeLogo({ id, abbr, hasLogo, selected }: { id: string; abbr: string
   );
 }
 
-export default function CollegePicker({ availableLogos }: { availableLogos: string[] }) {
+export default function CollegePicker({
+  availableLogos,
+}: {
+  availableLogos: string[];
+}) {
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -63,7 +77,9 @@ export default function CollegePicker({ availableLogos }: { availableLogos: stri
         className="button secondary colleges-select-all"
         onClick={toggleAll}
       >
-        {selected.length === COLLEGE_META.length ? "Deselect all" : "Select all"}
+        {selected.length === COLLEGE_META.length
+          ? "Deselect all"
+          : "Select all"}
       </button>
 
       <div className="colleges-grid">

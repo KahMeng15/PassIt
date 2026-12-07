@@ -17,10 +17,30 @@ function placeholder(label: string) {
 }
 
 const SAMPLE = [
-  { id: "sample-1", title: "Corporate shirt (male, size L)", status: "available" as const, cover: placeholder("photo 1") },
-  { id: "sample-2", title: "Scientific calculator fx-570", status: "available" as const, cover: placeholder("photo 2") },
-  { id: "sample-3", title: "Tent (4 person)", status: "unavailable_temp" as const, cover: placeholder("photo 3") },
-  { id: "sample-4", title: "Wireless microphone", status: "available" as const, cover: placeholder("photo 4") },
+  {
+    id: "sample-1",
+    title: "Corporate shirt (male, size L)",
+    status: "available" as const,
+    cover: placeholder("photo 1"),
+  },
+  {
+    id: "sample-2",
+    title: "Scientific calculator fx-570",
+    status: "available" as const,
+    cover: placeholder("photo 2"),
+  },
+  {
+    id: "sample-3",
+    title: "Tent (4 person)",
+    status: "unavailable_temp" as const,
+    cover: placeholder("photo 3"),
+  },
+  {
+    id: "sample-4",
+    title: "Wireless microphone",
+    status: "available" as const,
+    cover: placeholder("photo 4"),
+  },
 ];
 
 export default function ProfilePreviewPage() {

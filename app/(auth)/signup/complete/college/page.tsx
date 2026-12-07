@@ -36,6 +36,14 @@ export default async function CollegeStepPage() {
 }
 
 const COLLEGE_IDS = [
-  "kc", "k14", "kpz", "ktdi", "upms",
-  "kosass", "k12", "ktag", "k10", "kmb",
+  "kc",
+  "k14",
+  "kpz",
+  "ktdi",
+  "upms",
+  "kosass",
+  "k12",
+  "ktag",
+  "k10",
+  "kmb",
 ];

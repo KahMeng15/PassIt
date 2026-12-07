@@ -3,7 +3,8 @@
 // For now this matches supabase/migrations/0001_init.sql.
 
 export type ContactMethod = "whatsapp" | "sms" | "telegram" | "email";
-export type ListingStatus = "available" | "unavailable_temp" | "unavailable_perm" | "stale";
+export type ListingStatus =
+  "available" | "unavailable_temp" | "unavailable_perm" | "stale";
 export type ConfirmationResult = "available" | "temp" | "perm";
 
 export type Profile = {
@@ -47,10 +48,17 @@ export type ListingImage = {
 export type Database = {
   public: {
     Tables: {
-      profiles: { Row: Profile; Insert: Omit<Profile, "created_at">; Update: Partial<Profile> };
+      profiles: {
+        Row: Profile;
+        Insert: Omit<Profile, "created_at">;
+        Update: Partial<Profile>;
+      };
       listings: {
         Row: Listing;
-        Insert: Omit<Listing, "id" | "created_at" | "updated_at" | "last_confirmed_at">;
+        Insert: Omit<
+          Listing,
+          "id" | "created_at" | "updated_at" | "last_confirmed_at"
+        >;
         Update: Partial<Listing>;
       };
       listing_images: {

@@ -22,7 +22,8 @@ export default function AvailabilityToggle({
 }: {
   listingId: string;
   initialAvailable: boolean;
-  initialStatus: "available" | "unavailable_temp" | "unavailable_perm" | "stale";
+  initialStatus:
+    "available" | "unavailable_temp" | "unavailable_perm" | "stale";
   unavailableUntil: string | null;
 }) {
   const router = useRouter();
@@ -36,7 +37,11 @@ export default function AvailabilityToggle({
 
   async function setAvailableResult(result: "available" | "temp" | "perm") {
     setBusy(true);
-    const { error } = await confirmAvailability(listingId, result, untilDate || undefined);
+    const { error } = await confirmAvailability(
+      listingId,
+      result,
+      untilDate || undefined,
+    );
     setBusy(false);
     if (error) {
       // Server failed: revert the optimistic flip so UI matches the DB.
@@ -115,11 +120,14 @@ export default function AvailabilityToggle({
 
       {/* After Set is saved: show the saved "Unavailable until" date on its
           own line, left-aligned under the item name. */}
-      {!available && !showDateBox && status === "unavailable_temp" && untilDate && (
-        <span className="availability-label off">
-          Unavailable until: {untilDate}
-        </span>
-      )}
+      {!available &&
+        !showDateBox &&
+        status === "unavailable_temp" &&
+        untilDate && (
+          <span className="availability-label off">
+            Unavailable until: {untilDate}
+          </span>
+        )}
     </>
   );
 }

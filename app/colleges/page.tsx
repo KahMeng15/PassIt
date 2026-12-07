@@ -11,8 +11,16 @@ import { join } from "node:path";
 export default function CollegesPage() {
   const logosDir = join(process.cwd(), "public", "colleges");
   const COLLEGE_IDS = [
-    "kc", "k14", "kpz", "ktdi", "upms",
-    "kosass", "k12", "ktag", "k10", "kmb",
+    "kc",
+    "k14",
+    "kpz",
+    "ktdi",
+    "upms",
+    "kosass",
+    "k12",
+    "ktag",
+    "k10",
+    "kmb",
   ];
   const logos = COLLEGE_IDS.filter((id) =>
     existsSync(join(logosDir, `${id}.webp`)),

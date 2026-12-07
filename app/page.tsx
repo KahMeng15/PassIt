@@ -31,7 +31,12 @@ export default async function HomePage({
   // Multi-select params are comma-separated (category=Clothing,Books).
   // Values are validated against the known lists to keep the query safe.
   const VALID_CATEGORIES: string[] = [...CATEGORY_OPTIONS];
-  const VALID_CONTACTS: ContactMethod[] = ["whatsapp", "sms", "telegram", "email"];
+  const VALID_CONTACTS: ContactMethod[] = [
+    "whatsapp",
+    "sms",
+    "telegram",
+    "email",
+  ];
   const categoryFilter = category
     ? category
         .split(",")
@@ -42,7 +47,9 @@ export default async function HomePage({
     ? contact
         .split(",")
         .map((c) => c.trim())
-        .filter((c): c is ContactMethod => VALID_CONTACTS.includes(c as ContactMethod))
+        .filter((c): c is ContactMethod =>
+          VALID_CONTACTS.includes(c as ContactMethod),
+        )
     : [];
   // Renting method: "free" = no cost (free-text price note says free/0/FOC),
   // "paid" = anything else. Validated to those two values.
@@ -152,7 +159,10 @@ export default async function HomePage({
       .from("listing_likes")
       .select("listing_id, user_id")
       .in("listing_id", feedIds);
-    for (const row of (likeRows ?? []) as { listing_id: string; user_id: string }[]) {
+    for (const row of (likeRows ?? []) as {
+      listing_id: string;
+      user_id: string;
+    }[]) {
       likeCounts.set(row.listing_id, (likeCounts.get(row.listing_id) ?? 0) + 1);
       if (user && row.user_id === user.id) likedByMe.add(row.listing_id);
     }
@@ -163,8 +173,11 @@ export default async function HomePage({
       <div className="page-head">
         <h1>Borrow Instead Of Buy</h1>
       </div>
-      <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}>
-        Items UPM students are lending out right now. Need something only once? Borrow it.
+      <p
+        style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}
+      >
+        Items UPM students are lending out right now. Need something only once?
+        Borrow it.
       </p>
 
       <form method="GET">
@@ -189,16 +202,30 @@ export default async function HomePage({
             }}
           />
           {contactFilter.length > 0 && (
-            <input type="hidden" name="contact" value={contactFilter.join(",")} />
+            <input
+              type="hidden"
+              name="contact"
+              value={contactFilter.join(",")}
+            />
           )}
           {categoryFilter.length > 0 && (
-            <input type="hidden" name="category" value={categoryFilter.join(",")} />
+            <input
+              type="hidden"
+              name="category"
+              value={categoryFilter.join(",")}
+            />
           )}
           {rentFilter.length > 0 && (
             <input type="hidden" name="rent" value={rentFilter.join(",")} />
           )}
-          {showAllColleges && <input type="hidden" name="college" value="all" />}
-          <button className="search-icon-button" type="submit" aria-label="Search">
+          {showAllColleges && (
+            <input type="hidden" name="college" value="all" />
+          )}
+          <button
+            className="search-icon-button"
+            type="submit"
+            aria-label="Search"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="18"
@@ -228,7 +255,11 @@ export default async function HomePage({
         ) : null}
       </p>
 
-      <Link href="/listings/new" className="button block" style={{ marginBottom: "1.5rem" }}>
+      <Link
+        href="/listings/new"
+        className="button block"
+        style={{ marginBottom: "1.5rem" }}
+      >
         + List an item
       </Link>
 
@@ -249,16 +280,23 @@ export default async function HomePage({
             const ownerCollege = (
               listing.profiles as unknown as { college: string | null } | null
             )?.college;
-            const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
+            const isOwn =
+              user?.id === (listing as { owner_id?: string }).owner_id;
             // Capitalize the free-text renting type ("free" → "Free")
             const rentLabel = listing.price_note
               ? listing.price_note.charAt(0).toUpperCase() + listing.price_note.slice(1)
               : "Contact for price";
             return (
               <div key={listing.id} className="card">
-                <Link href={`/listings/${listing.id}`} className="card-photo-link">
+                <Link
+                  href={`/listings/${listing.id}`}
+                  className="card-photo-link"
+                >
                   {cover ? (
-                    <img src={storagePublicUrl(supabaseUrl, cover)} alt={listing.title} />
+                    <img
+                      src={storagePublicUrl(supabaseUrl, cover)}
+                      alt={listing.title}
+                    />
                   ) : (
                     <div className="photo-placeholder">No photo</div>
                   )}

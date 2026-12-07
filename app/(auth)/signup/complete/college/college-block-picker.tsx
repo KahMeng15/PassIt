@@ -53,7 +53,10 @@ export function CollegeBlockPicker({ availableLogos, prefill }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const blocks = useMemo(() => (college ? COLLEGE_BLOCKS[college] ?? [] : []), [college]);
+  const blocks = useMemo(
+    () => (college ? (COLLEGE_BLOCKS[college] ?? []) : []),
+    [college],
+  );
   const offCampus = college === OFF_CAMPUS;
 
   function pickCollege(fullName: string) {
