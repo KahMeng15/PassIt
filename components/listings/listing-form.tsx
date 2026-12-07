@@ -62,19 +62,24 @@ export default function ListingForm({
   /** Present = edit mode; absent = create mode. */
   initial?: EditableListing;
   existingImages?: ExistingImage[];
-  /** Edit page passes ?from=my-listings through so the post-save redirect
-      lands on the detail page with the same marker (back → My Listings). */
-  fromMyListings?: boolean;
+  /** Edit page passes the ?from marker through so the post-save redirect
+      lands on the detail page with the same marker (back → that origin). */
+  fromMyListings?: string | boolean;
 }) {
   const isEdit = Boolean(initial?.id);
   const router = useRouter();
   // ?from=my-listings is carried through to the detail redirect so the
   // back arrow there returns to My Listings (see detail page's from marker).
   const searchParams = useSearchParams();
-  const fromMarker =
-    fromMyListings || searchParams.get("from") === "my-listings"
-      ? "?from=my-listings"
-      : "";
+  const fromMarker = (() => {
+    const marker =
+      typeof fromMyListings === "string"
+        ? fromMyListings
+        : fromMyListings
+          ? "my-listings"
+          : searchParams.get("from");
+    return marker ? `?from=${marker}` : "";
+  })();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

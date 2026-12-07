@@ -119,6 +119,10 @@ export default async function HomePage({
   // Display label: the picked colleges (or the user's own) — never shown for all
   const scopeLabel = showSpecific ? collegeIds.join(", ") : activeCollege;
 
+  // When a college scope is active we switch the owner embed to !inner, so
+  // listings whose owner has no resolvable college (missing profile, wiped
+  // data) are EXCLUDED instead of leaking through the filter.
+  const collegeScoped = showSpecific || Boolean(activeCollege);
   // block is granted to authenticated users only (schema 0002) — selecting it
   // signed-out would error the whole feed, hence the conditional select.
   // When a college filter is active, join profiles with !inner so the filter
@@ -128,16 +132,14 @@ export default async function HomePage({
   const collegeFilterActive = showSpecific || !!activeCollege;
   const embedHint = collegeFilterActive ? "profiles!inner" : "profiles";
   const ownerFields = user ? "college, block" : "college";
-  // The embed hint is built at runtime, which supabase-js's select-string
-  // type parser can't track — the awaited rows are cast back into shape
-  // below instead of relying on the generated query types.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let builder: any = supabase
+  const ownerEmbed = collegeScoped
+    ? `owner:profiles!listings_owner_id_fkey!inner(${ownerFields})`
+    : `profiles!listings_owner_id_fkey(${ownerFields})`;
+  let builder = supabase
     .from("listings")
     .select(
-      `id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), ${embedHint}!listings_owner_id_fkey(${ownerFields})`,
-      { count: "exact" },
-    )
+      `id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), ${ownerEmbed}`,
+      { count: "exact" },    )
     .eq("status", "available")
     .order("created_at", { ascending: false })
     .range(from, from + perPage - 1);
@@ -152,31 +154,28 @@ export default async function HomePage({
     builder = builder.in("contact_method", contactFilter);
   }
   if (showSpecific) {
-    builder = builder.in("profiles.college", collegeIds);
+    // The select used the "owner" alias, so the filter path uses it too
+    builder = builder.in("owner.college", collegeIds);
   } else if (activeCollege) {
-    builder = builder.eq("profiles.college", activeCollege);
+    builder = builder.eq("owner.college", activeCollege);
   }
 
-  const { data: listings, count } = (await builder) as {
-    data: {
+  const { data: listings, count } = await builder;
+  // The select has no generated types; cast so normalization can spread it.
+  const listingRows = (listings ?? []) as unknown as Array<
+    {
       id: string;
-      owner_id?: string;
       title: string;
-      description: string | null;
-      category: string | null;
       price_note: string | null;
-      contact_method: ContactMethod;
-      created_at: string;
-      listing_images?: { storage_path: string }[];
-      profiles?: { college: string | null; block?: string | null } | null;
-    }[] | null;
-    count: number | null;
-  };
+      contact_method: string;
+      listing_images?: { storage_path: string; sort_order: number }[];
+      profiles?: unknown;
+      owner?: unknown;
+      owner_id?: string;
+    } & Record<string, unknown>
+  >;
   const total = count ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / perPage));
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-
-  // Build a /?… URL that keeps every active filter but swaps page/per.
   const pageHref = (n: number) => {
     const params = new URLSearchParams();
     if (query) params.set("q", query);
@@ -189,6 +188,14 @@ export default async function HomePage({
     params.set("page", String(n));
     return `/?${params.toString()}`;
   };
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
+  // The owner embed is aliased "owner" when college-scoped (!inner) and
+  // "profiles" otherwise — normalize so the renderer has one shape.
+  const normalized = listingRows.map((l) => ({
+    ...l,
+    profiles: l.owner ?? l.profiles,
+  }));
 
   // Renting-method filter: price_note is free text ("free", "RM5/day", …),
   // so Free vs Paid is classified from the text — "free" matches notes that
@@ -200,10 +207,10 @@ export default async function HomePage({
     return /\b(free|foc|no charge|no cost)\b/.test(s);
   };
   const filteredListings = rentFilter.length
-    ? (listings ?? []).filter((l) =>
+    ? normalized.filter((l) =>
         rentFilter.includes(isFreePrice(l.price_note) ? "free" : "paid"),
       )
-    : (listings ?? []);
+    : normalized;
 
   // Like counts per listing for the feed cards. One grouped query; the
   // viewer's own likes are marked so their hearts start filled.
@@ -348,13 +355,12 @@ export default async function HomePage({
         <div className="card-grid">
           {filteredListings.map((listing) => {
             const cover = listing.listing_images?.[0]?.storage_path;
-            const ownerProfile = listing.profiles as unknown as {
+            const ownerProfile = (listing.profiles as unknown as {
               college: string | null;
               block: string | null;
-            } | null;
+            } | null);
             const ownerCollege = ownerProfile?.college;
-            const ownerBlock = ownerProfile?.block;
-            const isOwn =
+            const ownerBlock = ownerProfile?.block;            const isOwn =
               user?.id === (listing as { owner_id?: string }).owner_id;
             // Capitalize the free-text renting type ("free" → "Free")
             const rentLabel = listing.price_note
