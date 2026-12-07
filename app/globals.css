@@ -101,9 +101,20 @@ body {
 .page-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   margin-bottom: 1.25rem;
+}
+
+/* When the head holds a back arrow + name, name hugs the arrow */
+.page-head h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.page-head:has(+ .page-head) {
+  justify-content: space-between;
 }
 
 .page-head h1 {
@@ -121,7 +132,10 @@ body {
   background: var(--brand);
   flex-shrink: 0;
   object-fit: cover;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 /* Clickable profile avatar on the profile page */
@@ -269,7 +283,10 @@ body {
 .profile-username {
   font-weight: 600;
   font-size: 1.05rem;
-  flex: 1;
+}
+
+.profile-edit-inline {
+  margin-left: 0.25rem;
 }
 
 .profile-back {
@@ -2028,4 +2045,87 @@ label.checkbox-field .round-checkbox,
   .site-header nav a {
     font-size: 0.8rem;
   }
+}
+
+/* Inline Edit Profile beside the username on the profile page */
+.profile-edit-inline {
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+/* Clickable profile section titles ("Liked items:") */
+.profile-section-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-section-link:hover {
+  text-decoration: underline;
+}
+
+/* Liked items title with heart: the heart is the affordance to open the
+   Liked items page (no underlined-text link look) */
+.profile-liked-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.profile-liked-circle {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--danger);
+  border-color: var(--danger);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.profile-liked-title:hover .profile-liked-circle {
+  transform: scale(1.15);
+  background: rgb(220 38 38 / 0.08);
+}
+
+/* Profile nav cards: "My Likes" / "My Listings" — content lives on the
+   target page, the card is just the doorway */
+.profile-nav-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 1.05rem;
+  text-decoration: none;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.profile-nav-card:hover {
+  box-shadow: 0 4px 14px rgb(31 41 55 / 0.12);
+  transform: translateY(-1px);
+}
+
+.profile-nav-card-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--text);
+  border: 1.5px solid var(--text);
+}
+
+.profile-nav-card-icon.danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.profile-nav-card-chevron {
+  margin-left: auto;
+  color: var(--muted);
 }

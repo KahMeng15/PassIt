@@ -98,13 +98,27 @@ export default async function ListingDetailPage({
   return (
     <div className="detail-card">
       <div className="owner-row">
-        {/* Back goes to where the user came from: My Listings when opened
-            from there (via ?from=my-listings), the browse feed otherwise. */}
+        {/* Back goes to where the user came from: My Likes (liked page),
+            My Listings, or the browse feed — based on the ?from marker. */}
         <BackButton
           ariaLabel={
-            from === "my-listings" ? "Back to My Listings" : "Back to main page"
+            from === "my-listings"
+              ? "Back to My Listings"
+              : from === "profile"
+                ? "Back to profile"
+                : from === "liked"
+                  ? "Back to My Likes"
+                  : "Back to main page"
           }
-          to={from === "my-listings" ? "/my-listings" : "/"}
+          to={
+            from === "my-listings"
+              ? "/my-listings"
+              : from === "profile"
+                ? "/profile"
+                : from === "liked"
+                  ? "/profile/liked"
+                  : "/"
+          }
         />
         {l.profiles?.avatar_url ? (
           <img

@@ -81,7 +81,7 @@ export default async function EditListingPage({
     <ListingForm
       initial={initial}
       existingImages={existingImages}
-      fromMyListings={from === "my-listings"}
+      fromMyListings={from === "my-listings" || from === "profile" ? from : undefined}
     />
   );
 }

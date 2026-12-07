@@ -107,10 +107,16 @@ export default async function HomePage({
   // Display label: the picked colleges (or the user's own) — never shown for all
   const scopeLabel = showSpecific ? collegeIds.join(", ") : activeCollege;
 
+  // When a college scope is active we switch the owner embed to !inner, so
+  // listings whose owner has no resolvable college (missing profile, wiped
+  // data) are EXCLUDED instead of leaking through the filter.
+  const collegeScoped = showSpecific || Boolean(activeCollege);
   let builder = supabase
     .from("listings")
     .select(
-      "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(college)",
+      collegeScoped
+        ? "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), owner:profiles!listings_owner_id_fkey!inner(college)"
+        : "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), profiles!listings_owner_id_fkey(college)",
     )
     .eq("status", "available")
     .order("created_at", { ascending: false })
@@ -126,13 +132,21 @@ export default async function HomePage({
     builder = builder.in("contact_method", contactFilter);
   }
   if (showSpecific) {
-    builder = builder.in("profiles.college", collegeIds);
+    // The select used the "owner" alias, so the filter path uses it too
+    builder = builder.in("owner.college", collegeIds);
   } else if (activeCollege) {
-    builder = builder.eq("profiles.college", activeCollege);
+    builder = builder.eq("owner.college", activeCollege);
   }
 
   const { data: listings } = await builder;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
+  // The owner embed is aliased "owner" when college-scoped (!inner) and
+  // "profiles" otherwise — normalize so the renderer has one shape.
+  const normalized = (listings ?? []).map((l) => ({
+    ...l,
+    profiles: (l as { owner?: unknown }).owner ?? (l as { profiles?: unknown }).profiles,
+  }));
 
   // Renting-method filter: price_note is free text ("free", "RM5/day", …),
   // so Free vs Paid is classified from the text — "free" matches notes that
@@ -144,10 +158,10 @@ export default async function HomePage({
     return /\b(free|foc|no charge|no cost)\b/.test(s);
   };
   const filteredListings = rentFilter.length
-    ? (listings ?? []).filter((l) =>
+    ? normalized.filter((l) =>
         rentFilter.includes(isFreePrice(l.price_note) ? "free" : "paid"),
       )
-    : (listings ?? []);
+    : normalized;
 
   // Like counts per listing for the feed cards. One grouped query; the
   // viewer's own likes are marked so their hearts start filled.
