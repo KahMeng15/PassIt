@@ -38,9 +38,16 @@ export default async function RootLayout({
                   aria-label="My profile"
                   title={profile?.full_name ?? "My profile"}
                 >
-                  <span style={{ color: "#fff", fontSize: "0.9rem" }}>
-                    {profile?.full_name?.charAt(0).toUpperCase() ?? "U"}
-                  </span>
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt={profile.full_name ?? "Profile"}
+                    />
+                  ) : (
+                    <span style={{ color: "#fff", fontSize: "0.9rem" }}>
+                      {profile?.full_name?.charAt(0).toUpperCase() ?? "U"}
+                    </span>
+                  )}
                 </Link>
               </>
             ) : (

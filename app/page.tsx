@@ -31,7 +31,12 @@ export default async function HomePage({
   // Multi-select params are comma-separated (category=Clothing,Books).
   // Values are validated against the known lists to keep the query safe.
   const VALID_CATEGORIES: string[] = [...CATEGORY_OPTIONS];
-  const VALID_CONTACTS: ContactMethod[] = ["whatsapp", "sms", "telegram", "email"];
+  const VALID_CONTACTS: ContactMethod[] = [
+    "whatsapp",
+    "sms",
+    "telegram",
+    "email",
+  ];
   const categoryFilter = category
     ? category
         .split(",")
@@ -42,7 +47,9 @@ export default async function HomePage({
     ? contact
         .split(",")
         .map((c) => c.trim())
-        .filter((c): c is ContactMethod => VALID_CONTACTS.includes(c as ContactMethod))
+        .filter((c): c is ContactMethod =>
+          VALID_CONTACTS.includes(c as ContactMethod),
+        )
     : [];
   // Renting method: "free" = no cost (free-text price note says free/0/FOC),
   // "paid" = anything else. Validated to those two values.
@@ -86,13 +93,14 @@ export default async function HomePage({
     kmb: "Tan Sri Mustaffa Babjee College (KMB)",
     upms: "Sri Rajang College (UPMS, Bintulu Campus)",
   };
-  const collegeIds = college && college !== "all"
-    ? college
-        .split(",")
-        .map((c) => c.trim())
-        .filter((c) => c in COLLEGE_ID_TO_NAME)
-        .map((c) => COLLEGE_ID_TO_NAME[c])
-    : [];
+  const collegeParamIds =
+    college && college !== "all"
+      ? college
+          .split(",")
+          .map((c) => c.trim())
+          .filter((c) => c in COLLEGE_ID_TO_NAME)
+      : [];
+  const collegeIds = collegeParamIds.map((c) => COLLEGE_ID_TO_NAME[c]);
   const showAllColleges = college === "all" || !myCollege;
   const showSpecific = collegeIds.length > 0;
   const activeCollege = showAllColleges ? null : myCollege;
@@ -151,7 +159,10 @@ export default async function HomePage({
       .from("listing_likes")
       .select("listing_id, user_id")
       .in("listing_id", feedIds);
-    for (const row of (likeRows ?? []) as { listing_id: string; user_id: string }[]) {
+    for (const row of (likeRows ?? []) as {
+      listing_id: string;
+      user_id: string;
+    }[]) {
       likeCounts.set(row.listing_id, (likeCounts.get(row.listing_id) ?? 0) + 1);
       if (user && row.user_id === user.id) likedByMe.add(row.listing_id);
     }
@@ -161,16 +172,12 @@ export default async function HomePage({
     <div>
       <div className="page-head">
         <h1>Borrow Instead Of Buy</h1>
-        <Link
-          href="/colleges"
-          className="button secondary"
-          style={{ padding: "0.45rem 0.9rem", fontSize: "0.85rem" }}
-        >
-          Colleges
-        </Link>
       </div>
-      <p style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}>
-        Items UPM students are lending out right now. Need something only once? Borrow it.
+      <p
+        style={{ color: "var(--muted)", marginTop: 0, marginBottom: "1.25rem" }}
+      >
+        Items UPM students are lending out right now. Need something only once?
+        Borrow it.
       </p>
 
       <form method="GET">
@@ -190,20 +197,39 @@ export default async function HomePage({
               category: categoryFilter,
               contact: contactFilter,
               rent: rentFilter,
-              college: showAllColleges ? "all" : "mine",
+              college: showSpecific
+                ? "picked"
+                : showAllColleges
+                  ? "all"
+                  : "mine",
+              pickedColleges: collegeParamIds,
             }}
           />
           {contactFilter.length > 0 && (
-            <input type="hidden" name="contact" value={contactFilter.join(",")} />
+            <input
+              type="hidden"
+              name="contact"
+              value={contactFilter.join(",")}
+            />
           )}
           {categoryFilter.length > 0 && (
-            <input type="hidden" name="category" value={categoryFilter.join(",")} />
+            <input
+              type="hidden"
+              name="category"
+              value={categoryFilter.join(",")}
+            />
           )}
           {rentFilter.length > 0 && (
             <input type="hidden" name="rent" value={rentFilter.join(",")} />
           )}
-          {showAllColleges && <input type="hidden" name="college" value="all" />}
-          <button className="search-icon-button" type="submit" aria-label="Search">
+          {showAllColleges && (
+            <input type="hidden" name="college" value="all" />
+          )}
+          <button
+            className="search-icon-button"
+            type="submit"
+            aria-label="Search"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="18"
@@ -233,7 +259,11 @@ export default async function HomePage({
         ) : null}
       </p>
 
-      <Link href="/listings/new" className="button block" style={{ marginBottom: "1.5rem" }}>
+      <Link
+        href="/listings/new"
+        className="button block"
+        style={{ marginBottom: "1.5rem" }}
+      >
         + List an item
       </Link>
 
@@ -254,12 +284,24 @@ export default async function HomePage({
             const ownerCollege = (
               listing.profiles as unknown as { college: string | null } | null
             )?.college;
-            const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
+            const isOwn =
+              user?.id === (listing as { owner_id?: string }).owner_id;
+            // Capitalize the free-text renting type ("free" → "Free")
+            const rentLabel = listing.price_note
+              ? listing.price_note.charAt(0).toUpperCase() +
+                listing.price_note.slice(1)
+              : "Contact for price";
             return (
               <div key={listing.id} className="card">
-                <Link href={`/listings/${listing.id}`} className="card-photo-link">
+                <Link
+                  href={`/listings/${listing.id}`}
+                  className="card-photo-link"
+                >
                   {cover ? (
-                    <img src={storagePublicUrl(supabaseUrl, cover)} alt={listing.title} />
+                    <img
+                      src={storagePublicUrl(supabaseUrl, cover)}
+                      alt={listing.title}
+                    />
                   ) : (
                     <div className="photo-placeholder">No photo</div>
                   )}
@@ -277,12 +319,25 @@ export default async function HomePage({
                       />
                     )}
                   </div>
-                  <p className="card-meta">
-                    {listing.price_note ?? "Contact for price"} ·{" "}
-                    {listing.contact_method}
-                  </p>
+                  <p className="card-meta">{rentLabel}</p>
                   {ownerCollege && (
-                    <p className="card-meta">📍 {ownerCollege}</p>
+                    <p className="card-meta card-college">
+                      {/* Map-pin icon instead of an emoji */}
+                      <svg
+                        className="college-pin"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden
+                      >
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      {ownerCollege}
+                    </p>
                   )}
                 </div>
               </div>

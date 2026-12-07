@@ -17,14 +17,18 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const fullName = typeof body?.full_name === "string" ? body.full_name.trim() : "";
+  const fullName =
+    typeof body?.full_name === "string" ? body.full_name.trim() : "";
   const studentYear = body?.student_year;
   const faculty = body?.faculty;
   const college = body?.college;
   const block = body?.block;
 
   if (!fullName || fullName.length > 120) {
-    return NextResponse.json({ error: "A valid full name is required." }, { status: 400 });
+    return NextResponse.json(
+      { error: "A valid full name is required." },
+      { status: 400 },
+    );
   }
   if (!studentYear || !faculty || !college) {
     return NextResponse.json(
@@ -34,10 +38,16 @@ export async function POST(request: Request) {
   }
   // Block must be null for off-campus and a non-empty string otherwise.
   if (college === OFF_CAMPUS && block) {
-    return NextResponse.json({ error: "Off-campus has no block." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Off-campus has no block." },
+      { status: 400 },
+    );
   }
   if (college !== OFF_CAMPUS && (!block || typeof block !== "string")) {
-    return NextResponse.json({ error: "Please select your block." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Please select your block." },
+      { status: 400 },
+    );
   }
 
   const { error } = await supabase
@@ -49,6 +59,10 @@ export async function POST(request: Request) {
       faculty,
       college,
       block: college === OFF_CAMPUS ? null : block,
+      // Only overwrite the avatar when a new picture was uploaded
+      ...(typeof body?.avatar_url === "string" && body.avatar_url
+        ? { avatar_url: body.avatar_url }
+        : {}),
       profile_completed: true,
     })
     .eq("id", user.id);
