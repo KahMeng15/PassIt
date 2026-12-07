@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { COLLEGE_META, WIDE_LOGOS } from "@/lib/colleges";
 
 /**
  * College picker — "College Screen" wireframe.
@@ -9,32 +10,17 @@ import { useRouter } from "next/navigation";
  * one or more and confirms, which goes to the browse feed filtered by the
  * selected colleges (?college=kc,ktdi,... — feed filtering comes later).
  */
-const COLLEGES = [
-  { id: "kc", name: "Kolej Canselor", abbr: "KC" },
-  { id: "k14", name: "Kolej Empat Belas", abbr: "K14" },
-  { id: "kpz", name: "Kolej Pendeta Za'ba", abbr: "KPZ" },
-  { id: "ktdi", name: "Kolej Tun Dr Ismail", abbr: "KTDI" },
-  { id: "upms", name: "Kolej Sri Rajang (Bintulu)", abbr: "UPMS" },
-  { id: "kosass", name: "Kolej Sultan Alaeddin Suleiman Shah", abbr: "KOSASS" },
-  { id: "k12", name: "Kolej Dua Belas", abbr: "K12" },
-  { id: "ktag", name: "Kolej Tan Sri Aishah Ghani", abbr: "KTAG" },
-  { id: "k10", name: "Kolej Sepuluh", abbr: "K10" },
-  { id: "kmb", name: "Kolej Tan Sri Mustaffa Babjee", abbr: "KMB" },
-];
 
 /**
- * Logo lives at public/colleges/<id>.png. The server page passes the list
+ * Logo lives at public/colleges/<id>.webp. The server page passes the list
  * of ids that actually have a logo file; the rest show their abbreviation.
- * Wide wordmark logos (ktdi) use "contain" so they aren't cropped.
  */
-const WIDE_LOGOS = ["ktdi"];
-
 function CollegeLogo({ id, abbr, hasLogo, selected }: { id: string; abbr: string; hasLogo: boolean; selected: boolean }) {
   return (
     <span className={`college-circle${selected ? " selected" : ""}`}>
       {hasLogo ? (
         <img
-          src={`/colleges/${id}.png`}
+          src={`/colleges/${id}.webp`}
           alt=""
           className={WIDE_LOGOS.includes(id) ? "contain" : ""}
         />
@@ -56,8 +42,8 @@ export default function CollegePicker({ availableLogos }: { availableLogos: stri
   }
 
   function toggleAll() {
-    const allSelected = selected.length === COLLEGES.length;
-    setSelected(allSelected ? [] : COLLEGES.map((c) => c.id));
+    const allSelected = selected.length === COLLEGE_META.length;
+    setSelected(allSelected ? [] : COLLEGE_META.map((c) => c.id));
   }
 
   function confirmSelection() {
@@ -77,11 +63,11 @@ export default function CollegePicker({ availableLogos }: { availableLogos: stri
         className="button secondary colleges-select-all"
         onClick={toggleAll}
       >
-        {selected.length === COLLEGES.length ? "Deselect all" : "Select all"}
+        {selected.length === COLLEGE_META.length ? "Deselect all" : "Select all"}
       </button>
 
       <div className="colleges-grid">
-        {COLLEGES.map((college) => {
+        {COLLEGE_META.map((college) => {
           const isSelected = selected.includes(college.id);
           return (
             <button

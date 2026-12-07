@@ -15,7 +15,7 @@ export default function CollegesPage() {
     "kosass", "k12", "ktag", "k10", "kmb",
   ];
   const logos = COLLEGE_IDS.filter((id) =>
-    existsSync(join(logosDir, `${id}.png`)),
+    existsSync(join(logosDir, `${id}.webp`)),
   );
 
   return <CollegePicker availableLogos={logos} />;

@@ -30,8 +30,29 @@ export default function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [sentNotice, setSentNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
 
   const shownError = error ?? (urlError && ERROR_MESSAGES[urlError]) ?? null;
+
+  // Judge demo: one click, no OTP. The API route creates/resets the demo
+  // account, signs it in, and middleware routes to the prefilled signup form.
+  async function handleDemoLogin() {
+    setError(null);
+    setDemoLoading(true);
+    try {
+      const res = await fetch("/api/demo-login", { method: "POST" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setError(body?.error ?? "Demo sign-in failed. Please try again.");
+        setDemoLoading(false);
+        return;
+      }
+      window.location.assign("/signup/complete");
+    } catch {
+      setError("Demo sign-in failed. Please try again.");
+      setDemoLoading(false);
+    }
+  }
 
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -158,6 +179,21 @@ export default function LoginForm() {
           {sentNotice}
         </p>
       )}
+
+      <div style={{ marginTop: "2.5rem", borderTop: "1px solid var(--border, #e5e5e5)", paddingTop: "1.5rem" }}>
+        <p style={{ color: "var(--muted)", fontSize: "0.875rem", marginBottom: "0.75rem" }}>
+          Just looking around?
+        </p>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={handleDemoLogin}
+          disabled={demoLoading || loading}
+          style={{ width: "100%" }}
+        >
+          {demoLoading ? "Starting demo…" : "Try the demo account"}
+        </button>
+      </div>
     </div>
   );
 }
