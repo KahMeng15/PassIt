@@ -54,7 +54,7 @@ export default function FilterPanel({
     current.college === "mine" && hasCollege,
   );
   const [colleges, setColleges] = useState<string[]>(
-    current.college === "picked" ? current.pickedColleges ?? [] : [],
+    current.college === "picked" ? (current.pickedColleges ?? []) : [],
   );
   const [categoryAll, setCategoryAll] = useState(safeCategory.length === 0);
   const [categories, setCategories] = useState<string[]>(safeCategory);

@@ -13,9 +13,14 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") ?? "email";
-  // Every sign-in goes through college selection first; deep-links via
-  // ?next= are handled after the user confirms their colleges.
-  const next = "/colleges";
+  // Every sign-in goes through college selection first; a ?next= deep link
+  // (remembered by the login form in sessionStorage) is honored after the
+  // user confirms their colleges. Same-app paths only (open-redirect guard).
+  const rawNext = searchParams.get("next");
+  const next =
+    rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
+      ? `/colleges?next=${encodeURIComponent(rawNext)}`
+      : "/colleges";
 
   if (!tokenHash) {
     return NextResponse.redirect(`${origin}/login?error=missing_code`);

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { COLLEGE_META, WIDE_LOGOS } from "@/lib/colleges";
+import { SIGNUP_NEXT_KEY, safeNextPath } from "@/lib/auth-redirect";
 
 /**
  * College picker — "College Screen" wireframe.
@@ -10,7 +11,6 @@ import { COLLEGE_META, WIDE_LOGOS } from "@/lib/colleges";
  * one or more and confirms, which goes to the browse feed filtered by the
  * selected colleges (?college=kc,ktdi,... — feed filtering comes later).
  */
-
 /**
  * Logo lives at public/colleges/<id>.webp. The server page passes the list
  * of ids that actually have a logo file; the rest show their abbreviation.
@@ -62,7 +62,16 @@ export default function CollegePicker({
 
   function confirmSelection() {
     if (selected.length === 0) return;
-    router.push(`/?college=${selected.join(",")}`);
+    // If the user came from a gated deep link (e.g. a listing they tried to
+    // contact while signed out), send them back there; default is the feed.
+    let next: string | null = null;
+    try {
+      next = safeNextPath(sessionStorage.getItem(SIGNUP_NEXT_KEY));
+      sessionStorage.removeItem(SIGNUP_NEXT_KEY);
+    } catch {
+      // storage unavailable — default destination
+    }
+    router.push(next ?? `/?college=${selected.join(",")}`);
   }
 
   return (
