@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import ListingForm from "@/components/listings/listing-form";
 
 /**
@@ -22,7 +23,8 @@ function swatch(label: string, color: string) {
 // marked broken — to show real thumbnails, replace storage_path with real ones.
 export default function EditListingPreviewPage() {
   return (
-    <ListingForm
+    <Suspense fallback={null}>
+      <ListingForm
       initial={{
         id: "preview-listing",
         title: "book",
@@ -34,5 +36,6 @@ export default function EditListingPreviewPage() {
       }}
       existingImages={[]}
     />
+    </Suspense>
   );
 }
