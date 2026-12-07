@@ -1,6 +1,8 @@
 import { CONTACT_METHODS, contactLink } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import { ImageGallery } from "@/components/image-gallery";
+import { ContactIcon } from "@/components/contact-icon";
+import BackButton from "@/components/back-button";
 
 /**
  * Dev-only template preview of the borrower's detail card (Borrower's POV).
@@ -60,6 +62,7 @@ export default function DetailPreviewPage() {
   return (
     <div className="detail-card">
       <div className="owner-row">
+        <BackButton ariaLabel="Back to previous page" />
         <span className="avatar-circle" />
         <div>
           <p className="owner-name">{SAMPLE.owner_name}</p>
@@ -76,28 +79,23 @@ export default function DetailPreviewPage() {
         <span>{SAMPLE.category}</span>
       </div>
       <div className="spec-row">
-        <span className="spec-label">Block:</span>
-        <span>—</span>
-      </div>
-      <div className="spec-row">
         <span className="spec-label">Renting Fees:</span>
         <span>{SAMPLE.price_note}</span>
-      </div>
-      <div className="spec-row">
-        <span className="spec-label">Date availability:</span>
-        <span>—</span>
       </div>
 
       <p style={{ whiteSpace: "pre-wrap", marginTop: "1rem" }}>{SAMPLE.description}</p>
 
       <a
-        className="button block"
+        className="button block contact-button"
         href={href}
         target="_blank"
         rel="noopener noreferrer"
         style={{ marginTop: "1.25rem" }}
       >
-        TEXT ME ({contactLabel})
+        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+          <ContactIcon method={SAMPLE.contact_method} />
+          Text Me
+        </span>
       </a>
     </div>
   );

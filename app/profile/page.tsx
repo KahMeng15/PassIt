@@ -2,8 +2,8 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
-import { EditProfileForm } from "./edit-profile-form";
 import { SignOutButton } from "@/components/sign-out-button";
+import { EditProfileForm } from "./edit-profile-form";
 
 /**
  * Profile page — stretch goal (Jana) + Auth milestone (profile editing).
@@ -19,11 +19,13 @@ export default async function ProfilePage() {
   const supabase = await createClient();
   const { data: listings } = await supabase
     .from("listings")
-    .select("*, listing_images(storage_path, sort_order)")
+    .select(
+      "id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order)",
+    )
     .eq("owner_id", user.id)
     .order("created_at", { ascending: false });
 
-  const rows = (listings ?? []) as Array<{
+  const rows = (listings ?? []) as unknown as Array<{
     id: string;
     title: string;
     status: keyof typeof LISTING_STATUS_LABELS;
@@ -31,6 +33,32 @@ export default async function ProfilePage() {
   }>;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
+  // Liked items: the user's likes joined to listings. RLS in
+  // 0004_listing_likes.sql lets a user read all likes (counts are public);
+  // filtering to user_id shows only their own.
+  const { data: favListings } = await supabase
+    .from("listing_likes")
+    .select(
+      "listing_id, created_at, listings!listing_likes_listing_id_fkey (id, title, status, listing_images(storage_path, sort_order))",
+    )
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const favRows = (favListings ?? []) as unknown as Array<{
+    listing_id: string;
+    created_at: string;
+    listings?: {
+      id: string;
+      title: string;
+      status: keyof typeof LISTING_STATUS_LABELS | null;
+      listing_images?: { id: string; storage_path: string; sort_order: number }[];
+    } | null;
+  }>;
+
+  // RLS hides listings the viewer can no longer see (e.g. owner made one
+  // unavailable). A like row can then join to null — filter those out.
+  const visibleFavs = favRows.filter((f) => f.listings);
 
   return (
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
@@ -61,6 +89,37 @@ export default async function ProfilePage() {
           </svg>
         </Link>
       </div>
+
+      <section style={{ marginBottom: "1.25rem" }}>
+        <h2 className="profile-section-title">Liked items:</h2>
+        {!visibleFavs.length ? (
+          <div className="empty-state">
+            <p>Nothing liked yet. Tap the heart on any item to save it here.</p>
+          </div>
+        ) : (
+          <div className="collection-strip">
+            {visibleFavs.map((fav) => {
+              if (!fav.listings) return null; // listing deleted; cascade cleans up
+              const cover = fav.listings.listing_images?.[0]?.storage_path;
+              return (
+                <Link
+                  key={fav.listing_id}
+                  href={`/listings/${fav.listings.id}`}
+                  className="collection-thumb"
+                  title={fav.listings.title}
+                >
+                  {cover ? (
+                    <img
+                      src={storagePublicUrl(supabaseUrl, cover)}
+                      alt={fav.listings.title}
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section style={{ marginBottom: "1.25rem" }}>
         <h2 className="profile-section-title">Rental&apos;s collection:</h2>
