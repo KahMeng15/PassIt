@@ -2202,10 +2202,10 @@ label.checkbox-field .round-checkbox,
     width: 100%;
   }
 
-  /* College grid: 2 columns on narrow screens (3 fits down to ~360px,
-     2 is comfortable) */
+  /* College grid: keep 3 columns on narrow screens */
   .colleges-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem 0.5rem;
   }
 
   /* Profile: smaller collection thumbs so 3 fit per row */
@@ -2349,12 +2349,13 @@ label.checkbox-field .round-checkbox,
 }
 
 .landing-chip-emoji {
-  font-size: 1.7rem;
+  /* scales with screen width: ~1.1rem on small phones, 1.7rem on desktop */
+  font-size: clamp(1.1rem, 1.1rem + 1.5vw, 1.7rem);
   color: var(--muted);
 }
 
 .landing-chip-label {
-  font-size: 0.65rem;
+  font-size: clamp(0.5rem, 0.5rem + 0.35vw, 0.65rem);
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -2369,7 +2370,8 @@ label.checkbox-field .round-checkbox,
     transform: translateY(0);
   }
   50% {
-    transform: translateY(-14px);
+    /* full float on wide screens, gentler on phones */
+    transform: translateY(clamp(-14px, -14px + 1.5vw, -6px));
   }
 }
 

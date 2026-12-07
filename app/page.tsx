@@ -144,7 +144,7 @@ function CollegeStrip() {
           onMouseLeave={() => setActive(null)}
           onClick={() => setActive(active === c.id ? null : c.id)}
         >
-          <img src={`/colleges/${c.id}.png`} alt={c.name} />
+          <img src={`/colleges/${c.id}.webp`} alt={c.name} />
           {active === c.id && (
             <span className="landing-college-tip">{c.name}</span>
           )}
