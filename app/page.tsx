@@ -218,7 +218,7 @@ export default function LandingPage() {
             <span className="landing-swap-emoji">
               <Icon d={ICON_PATHS.shirt} size={40} />
             </span>
-            <p>Sara has a blazer she only wears for presentations</p>
+            <p>Danial has a blazer he only wears for presentations</p>
             <span className="landing-tag">lender</span>
           </div>
           <div className={`landing-swap-arrow${swapStep >= 2 ? " zoom" : ""}`}>
