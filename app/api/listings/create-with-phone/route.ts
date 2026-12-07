@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { normalizePhone } from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 
 const PHONE_METHODS: ContactMethod[] = ["whatsapp", "sms"];
@@ -57,9 +58,10 @@ export async function POST(request: Request) {
       owner_id: user.id,
       title,
       description: typeof body?.description === "string" ? body.description : "",
+      category: typeof body?.category === "string" && body.category ? body.category : null,
       price_note: body?.price_note ?? null,
       contact_method: contactMethod,
-      contact_value: profile.phone,
+      contact_value: normalizePhone(profile.phone),
     })
     .select("id")
     .single();

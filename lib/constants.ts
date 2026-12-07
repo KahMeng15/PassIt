@@ -113,12 +113,47 @@ export const CONTACT_METHODS: { value: ContactMethod; label: string }[] = [
   { value: "email", label: "Email" },
 ];
 
+/** Categories on listings. Shared by the create/edit form and the feed
+ * filters so filtering always matches what listings actually save. */
+export const CATEGORY_OPTIONS = [
+  "Clothing",
+  "Electronics",
+  "Books",
+  "Sports",
+  "Kitchen",
+  "Tools",
+  "Other",
+] as const;
+
 export const LISTING_STATUS_LABELS: Record<Listing["status"], string> = {
   available: "Available",
   unavailable_temp: "Temporarily unavailable",
   unavailable_perm: "Permanently unavailable",
   stale: "Stale (needs confirmation)",
 };
+
+/**
+ * Decide whether a contact value is a phone number or a username/handle.
+ * A value is treated as a phone number when, ignoring "+", "-", spaces and
+ * parentheses, it contains only digits (e.g. "012-345 6789", "+60123456789").
+ * Anything with letters (e.g. "@john.doe", "john_doe") is a username.
+ */
+export function isPhoneNumber(value: string): boolean {
+  return /^\+?[\d\s\-()]+$/.test(value.trim()) && /\d/.test(value);
+}
+
+/**
+ * Normalize a phone number to international digits for wa.me, which requires
+ * country code + number with no "+", spaces or leading trunk "0". The app is
+ * Malaysia-only, so a number entered as "0123456789" becomes "60123456789".
+ * Numbers already in international form ("+60123456789", "60123456789") pass
+ * through unchanged.
+ */
+export function normalizePhone(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (digits.startsWith("0")) return `60${digits.slice(1)}`;
+  return digits;
+}
 
 /** Build a deep link that opens the lender's preferred contact channel. */
 export function contactLink(method: ContactMethod, value: string, listing: Listing): string {
@@ -129,12 +164,13 @@ export function contactLink(method: ContactMethod, value: string, listing: Listi
   switch (method) {
     case "whatsapp":
       // wa.me expects digits only (country code + number, no + or spaces)
-      return `https://wa.me/${value.replace(/\D/g, "")}?text=${message}`;
+      return `https://wa.me/${normalizePhone(value)}?text=${message}`;
     case "sms":
-      return `sms:${value}?&body=${message}`;
-    case "telegram":
+      return `sms:${value.replace(/[\s\-()]/g, "")}?&body=${message}`;
+    case "telegram": {
       const handle = value.replace(/^@/, "");
       return `https://t.me/${handle}`;
+    }
     case "email":
       return `mailto:${value}?subject=${encodeURIComponent(`PassIt: ${listing.title}`)}&body=${message}`;
   }
