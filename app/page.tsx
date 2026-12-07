@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { CATEGORY_OPTIONS, storagePublicUrl } from "@/lib/constants";
+import { CATEGORY_OPTIONS, CONTACT_METHODS, storagePublicUrl } from "@/lib/constants";
 import FilterPanel from "@/components/feed-filter-panel";
 import LikeButton from "@/components/like-button";
 import type { ContactMethod } from "@/types/database.types";
@@ -255,6 +255,14 @@ export default async function HomePage({
               listing.profiles as unknown as { college: string | null } | null
             )?.college;
             const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
+            // Proper-case contact method for display ("WhatsApp", "SMS", …)
+            const contactLabel =
+              CONTACT_METHODS.find((m) => m.value === listing.contact_method)
+                ?.label ?? listing.contact_method;
+            // Capitalize the free-text renting type ("free" → "Free")
+            const rentLabel = listing.price_note
+              ? listing.price_note.charAt(0).toUpperCase() + listing.price_note.slice(1)
+              : "Contact for price";
             return (
               <div key={listing.id} className="card">
                 <Link href={`/listings/${listing.id}`} className="card-photo-link">
@@ -278,11 +286,26 @@ export default async function HomePage({
                     )}
                   </div>
                   <p className="card-meta">
-                    {listing.price_note ?? "Contact for price"} ·{" "}
-                    {listing.contact_method}
+                    {rentLabel} · {contactLabel}
                   </p>
                   {ownerCollege && (
-                    <p className="card-meta">📍 {ownerCollege}</p>
+                    <p className="card-meta card-college">
+                      {/* Map-pin icon instead of an emoji */}
+                      <svg
+                        className="college-pin"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden
+                      >
+                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      {ownerCollege}
+                    </p>
                   )}
                 </div>
               </div>

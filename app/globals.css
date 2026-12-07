@@ -441,6 +441,19 @@ body {
   width: 65%;
 }
 
+/* College line on feed cards: inline pin icon aligned with the text */
+.card-college {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.card-college .college-pin {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+}
+
 /* Feed-card title row: item name + like heart on one line */
 .card-body .listing-title-row .card-title {
   font-size: 1rem;
