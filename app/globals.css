@@ -336,10 +336,28 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .profile-back:hover {
-  color: var(--muted);
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  transform: translateX(-2px);
+}
+
+.profile-back:active {
+  transform: translateX(-2px) scale(0.92);
+}
+
+.profile-back:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 .profile-section-title {
