@@ -11,6 +11,12 @@ export type Profile = {
   email: string;
   full_name: string | null;
   avatar_url: string | null;
+  phone: string | null;
+  student_year: string | null;
+  faculty: string | null;
+  college: string | null;
+  block: string | null;
+  profile_completed: boolean;
   created_at: string;
 };
 
