@@ -15,7 +15,11 @@ export default async function ProfileEditPage() {
   return (
     <div style={{ maxWidth: 640, margin: "0 auto" }}>
       <div className="profile-top-row">
-        <Link href="/profile" className="profile-back" aria-label="Back to profile">
+        <Link
+          href="/profile"
+          className="profile-back"
+          aria-label="Back to profile"
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="16"

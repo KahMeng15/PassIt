@@ -69,9 +69,7 @@ export default async function HomePage({
   // Pagination: ?per=10|25|50|100 picks the page size (default 25),
   // ?page=1,2,3… picks the page (default 1). Invalid values fall back.
   const PER_PAGE_OPTIONS = [10, 25, 50, 100];
-  const perPage = PER_PAGE_OPTIONS.includes(Number(per))
-    ? Number(per)
-    : 25;
+  const perPage = PER_PAGE_OPTIONS.includes(Number(per)) ? Number(per) : 25;
   const pageNum = Number(page) >= 1 ? Number(page) : 1;
   const from = (pageNum - 1) * perPage;
 
@@ -139,7 +137,8 @@ export default async function HomePage({
     .from("listings")
     .select(
       `id, owner_id, title, description, category, price_note, contact_method, status, created_at, listing_images(storage_path, sort_order), ${ownerEmbed}`,
-      { count: "exact" },    )
+      { count: "exact" },
+    )
     .eq("status", "available")
     .order("created_at", { ascending: false })
     .range(from, from + perPage - 1);
@@ -355,12 +354,13 @@ export default async function HomePage({
         <div className="card-grid">
           {filteredListings.map((listing) => {
             const cover = listing.listing_images?.[0]?.storage_path;
-            const ownerProfile = (listing.profiles as unknown as {
+            const ownerProfile = listing.profiles as unknown as {
               college: string | null;
               block: string | null;
-            } | null);
+            } | null;
             const ownerCollege = ownerProfile?.college;
-            const ownerBlock = ownerProfile?.block;            const isOwn =
+            const ownerBlock = ownerProfile?.block;
+            const isOwn =
               user?.id === (listing as { owner_id?: string }).owner_id;
             // Capitalize the free-text renting type ("free" → "Free")
             const rentLabel = listing.price_note
@@ -454,7 +454,11 @@ export default async function HomePage({
       <form method="GET" className="per-page-form">
         {query && <input type="hidden" name="q" value={query} />}
         {categoryFilter.length > 0 && (
-          <input type="hidden" name="category" value={categoryFilter.join(",")} />
+          <input
+            type="hidden"
+            name="category"
+            value={categoryFilter.join(",")}
+          />
         )}
         {contactFilter.length > 0 && (
           <input type="hidden" name="contact" value={contactFilter.join(",")} />
@@ -463,7 +467,11 @@ export default async function HomePage({
           <input type="hidden" name="rent" value={rentFilter.join(",")} />
         )}
         {showSpecific && (
-          <input type="hidden" name="college" value={collegeParamIds.join(",")} />
+          <input
+            type="hidden"
+            name="college"
+            value={collegeParamIds.join(",")}
+          />
         )}
         {showAllColleges && <input type="hidden" name="college" value="all" />}
         <label htmlFor="per">Items per page</label>

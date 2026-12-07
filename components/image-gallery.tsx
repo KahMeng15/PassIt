@@ -27,9 +27,12 @@ export function ImageGallery({
     hideTimer.current = setTimeout(() => setArrowsVisible(false), 1600);
   };
 
-  useEffect(() => () => {
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+    },
+    [],
+  );
 
   // Auto-scroll the thumbnail strip so the active thumb is visible
   // (keyboard arrows / many images can push it off-screen).
@@ -37,7 +40,8 @@ export function ImageGallery({
     const strip = stripRef.current;
     const activeBtn = strip?.children[active] as HTMLElement | undefined;
     if (strip && activeBtn) {
-      const left = activeBtn.offsetLeft - (strip.clientWidth - activeBtn.clientWidth) / 2;
+      const left =
+        activeBtn.offsetLeft - (strip.clientWidth - activeBtn.clientWidth) / 2;
       strip.scrollTo({ left, behavior: "smooth" });
     }
   }, [active]);
@@ -132,7 +136,12 @@ export function ImageGallery({
                 flexShrink: 0,
               }}
             >
-              <img src={img.url} alt="" className="gallery-thumb" style={{ display: "block" }} />
+              <img
+                src={img.url}
+                alt=""
+                className="gallery-thumb"
+                style={{ display: "block" }}
+              />
             </button>
           ))}
         </div>

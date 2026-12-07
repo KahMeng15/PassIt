@@ -106,9 +106,9 @@ export default function ListingForm({
   const PRICE_PERIODS = ["day", "week", "month", "hour"] as const;
   const [pricePeriod, setPricePeriod] = useState<string>(() => {
     const note = initial?.price_note ?? "";
-    return PRICE_PERIODS.find((p) =>
-      note.toLowerCase().endsWith(`/ ${p}`),
-    ) ?? "day";
+    return (
+      PRICE_PERIODS.find((p) => note.toLowerCase().endsWith(`/ ${p}`)) ?? "day"
+    );
   });
   const [contactMethod, setContactMethod] = useState<ContactMethod>(
     initial?.contact_method ?? "whatsapp",
@@ -658,8 +658,8 @@ export default function ListingForm({
 
       {useMyNumber ? (
         <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-          Your contact information is not displayed publicly. Only
-          authenticated users can view and contact you regarding this listing.
+          Your contact information is not displayed publicly. Only authenticated
+          users can view and contact you regarding this listing.
         </p>
       ) : (
         <label className="field">
