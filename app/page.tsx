@@ -84,16 +84,15 @@ const ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: n
 
 /* ---------- floating item chips in hero (split left/right to surround the heading) ---------- */
 const HERO_ITEMS_LEFT = [
+  { icon: "hat", label: "Hat", delay: "2.6s" },
   { icon: "shirt", label: "Corporate shirt", delay: "0s" },
   { icon: "microscope", label: "Microscope", delay: "1.2s" },
-  { icon: "calculator", label: "Calculator", delay: "2.1s" },
 ];
 
 const HERO_ITEMS_RIGHT = [
   { icon: "book", label: "Textbooks", delay: "0.5s" },
-  { icon: "camera", label: "Tripod", delay: "0.6s" },
-  { icon: "hat", label: "Hat", delay: "2.6s" },
   { icon: "jersey", label: "Sports jersey", delay: "1.4s" },
+  { icon: "camera", label: "Tripod", delay: "0.6s" },
 ];
 
 /* ---------- how it works steps ---------- */
@@ -207,7 +206,11 @@ export default function LandingPage() {
             List an item
           </Link>
         </div>
-        <p className="landing-note">✓ UPM student emails only &nbsp;·&nbsp; ✓ No payments, you text the lender directly</p>
+        <p className="landing-note">
+          ✓ UPM student emails only
+          <br />
+          ✓ No payments, you text the lender directly
+        </p>
       </section>
 
       {/* ---------- LIVE SWAP DEMO ---------- */}

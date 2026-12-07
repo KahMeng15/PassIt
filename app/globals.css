@@ -2034,7 +2034,7 @@ label.checkbox-field .round-checkbox,
   pointer-events: none;
   display: flex;
   justify-content: space-between;
-  padding: 0 1rem;
+  padding: 0 3rem;
 }
 
 .landing-hero-side {
@@ -2095,8 +2095,35 @@ label.checkbox-field .round-checkbox,
 }
 
 @media (max-width: 640px) {
-  .landing-chip:nth-child(4),
-  .landing-chip:nth-child(5) { display: none; }
+  /* Phones: 5 icon-only chips spread evenly across the hero top (2 left + 3 right) */
+  .landing-hero-side.left .landing-chip:nth-child(n + 3),
+  .landing-hero-side.right .landing-chip:nth-child(n + 4) {
+    display: none;
+  }
+
+  /* Both sides flex equally so the chips space out symmetrically,
+     and the outer edges match the hero's own padding */
+  .landing-hero-side.left,
+  .landing-hero-side.right {
+    justify-content: space-around;
+    flex: 1;
+  }
+
+  .landing-hero-items {
+    padding: 0 1.25rem;
+  }
+
+  .landing-chip-label {
+    font-size: 0.55rem;
+    padding: 0.1rem 0.35rem;
+  }
+}
+
+@media (max-width: 380px) {
+  /* Very narrow phones: labels for 5 chips can't fit — icons only */
+  .landing-chip-label {
+    display: none;
+  }
 }
 
 /* Section headings */
@@ -2194,6 +2221,17 @@ label.checkbox-field .round-checkbox,
 
 .landing-swap-arrow.zoom {
   transform: scale(1.25);
+}
+
+/* On phones: stack lender → borrower vertically, arrow pointing down */
+@media (max-width: 640px) {
+  .landing-swap {
+    flex-direction: column;
+  }
+
+  .landing-swap-arrow svg {
+    transform: rotate(90deg);
+  }
 }
 
 /* Steps */
@@ -2356,6 +2394,23 @@ label.checkbox-field .round-checkbox,
   border-color: var(--brand);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
   z-index: 2;
+}
+
+/* On phones: fixed grid, 5 crests per row (5 × 2 rows for the 10 colleges) */
+@media (max-width: 640px) {
+  .landing-college-strip {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1.25rem 1rem 2.25rem;
+  }
+
+  .landing-college {
+    width: 3.75rem;
+    height: 3.75rem;
+    padding: 0.5rem;
+  }
 }
 
 .landing-college-tip {
