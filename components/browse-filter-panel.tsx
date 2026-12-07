@@ -120,7 +120,7 @@ export default function FilterPanel({
     if (!rentAll && rentPicks.length) params.set("rent", rentPicks.join(","));
     if (colleges.length) params.set("college", colleges.join(","));
     else if (!myCollege && hasCollege) params.set("college", "all");
-    router.push(`/${params.toString() ? `?${params}` : ""}`);
+    router.push(`/browse${params.toString() ? `?${params}` : ""}`);
     setOpen(false);
   }
 

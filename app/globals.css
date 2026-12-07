@@ -2820,10 +2820,3 @@ label.checkbox-field .round-checkbox,
   margin-left: auto;
   color: var(--muted);
 }
-
-/* ---------- Landing page ---------- */
-.landing {
-  --land-max: 72rem;
-  max-width: var(--land-max);
-  margin: 0 auto;
-}
