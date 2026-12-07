@@ -90,16 +90,29 @@ export default function ListingForm({
   const [priceCollapsing, setPriceCollapsing] = useState(false);
   const [priceNote, setPriceNote] = useState(
     initial?.price_note && initial.price_note.trim().toLowerCase() !== "free"
-      ? initial.price_note.replace(/^rm\s*/i, "").trim()
+      ? initial.price_note
+          .replace(/^rm\s*/i, "")
+          .replace(/\/\s*(day|week|month|hour)\s*$/i, "")
+          .trim()
       : "",
   );
+  // Calculation method ("per day" etc.) stored as part of price_note, after a
+  // slash: "RM 5 / day". Default is "day". Editing strips it back out.
+  const PRICE_PERIODS = ["day", "week", "month", "hour"] as const;
+  const [pricePeriod, setPricePeriod] = useState<string>(() => {
+    const note = initial?.price_note ?? "";
+    return PRICE_PERIODS.find((p) =>
+      note.toLowerCase().endsWith(`/ ${p}`),
+    ) ?? "day";
+  });
   const [contactMethod, setContactMethod] = useState<ContactMethod>(
     initial?.contact_method ?? "whatsapp",
   );
   const [contactValue, setContactValue] = useState(
     initial?.contact_value ?? "",
   );
-  const [useMyNumber, setUseMyNumber] = useState(false);
+  // Checked by default on create so the owner's number is used without retyping
+  const [useMyNumber, setUseMyNumber] = useState(!isEdit);
   const [files, setFiles] = useState<File[]>([]);
   const [keptImageIds, setKeptImageIds] = useState<string[]>(
     existingImages.map((img) => img.id),
@@ -203,12 +216,13 @@ export default function ListingForm({
       contactValue.replace(/\D/g, "").startsWith("0")
         ? normalizePhone(contactValue)
         : contactValue.trim();
-    // price_note from the Rental Type selector: free = "Free", paid = "RM <n>"
+    // price_note from the Rental Type selector: free = "Free", paid =
+    // "RM <n> / <period>" (period omitted when blank, e.g. a flat rate)
     const priceNoteValue =
       rentalType === "free"
         ? "Free"
         : priceNote.trim()
-          ? `RM ${priceNote.trim()}`
+          ? `RM ${priceNote.trim()}${pricePeriod ? ` / ${pricePeriod}` : ""}`
           : null;
 
     // The full ordered image list after this save, in the owner's visual
@@ -592,6 +606,15 @@ export default function ListingForm({
                 placeholder="Enter rental price"
                 aria-label="Rental price in RM"
               />
+              <span className="price-divider">/</span>
+              <input
+                type="text"
+                value={pricePeriod}
+                onChange={(e) => setPricePeriod(e.target.value)}
+                placeholder="day"
+                aria-label="Price calculation method (e.g. day, week, month)"
+                className="price-period-input"
+              />
             </div>
           </div>
         )}{" "}
@@ -630,14 +653,14 @@ export default function ListingForm({
 
       {useMyNumber ? (
         <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-          Borrowers will see a WhatsApp/SMS button — your number is never shown
-          publicly.
+          Your contact information is not displayed publicly. Only
+          authenticated users can view and contact you regarding this listing.
         </p>
       ) : (
         <label className="field">
           <span>
-            Contact value * (phone number, @handle, or email — hidden from the
-            public)
+            Contact value * (phone number, @handle, or email — not displayed
+            publicly)
           </span>
           <input
             value={contactValue}

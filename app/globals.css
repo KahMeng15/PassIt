@@ -1839,6 +1839,19 @@ input[type="date"]:focus {
   outline: none;
 }
 
+/* Period input ("day", "week", …) after the "/" — narrower, muted */
+.price-input-row .price-divider {
+  color: var(--muted);
+  flex-shrink: 0;
+  padding-left: 0.45rem;
+}
+
+.price-period-input {
+  flex: 0.6 !important;
+  min-width: 0;
+  padding-right: 1.1rem;
+}
+
 /* Round black-and-white checkbox (e.g. "Use my mobile number") */
 label.checkbox-field .round-checkbox,
 .round-checkbox {
