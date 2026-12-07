@@ -51,29 +51,71 @@ function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
   );
 }
 
+/* ---------- inline SVG icons (stroke style, like the rest of the app) ---------- */
+function Icon({ d, size = 26 }: { d: string; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+const ICON_PATHS = {
+  shirt:
+    "M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z",
+  microscope:
+    "M6 18h8 M3 22h18 M14 22a7 7 0 1 0 0-14h-1 M9 14h2 M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3",
+  camera:
+    "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z M15 12.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  cap:
+    "M22 10v6M2 10l10-5 10 5-10 5z M6 12v5c3 3 9 3 12 0v-5",
+  gamepad:
+    "M6 12h4 M8 10v4 M15 13h.01 M18 11h.01 M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z",
+  search:
+    "M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z m10 18-4.35-4.35",
+  chat:
+    "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  handshake:
+    "M11 17 7 13l2-2 3 3 4-4 2 2-5 5z M2 8l4-4 5 2 5-2 6 4v8l-4 4",
+  suitcase:
+    "M6 8h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3 M6 12v6 M18 12v6",
+  plane:
+    "M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
+};
+
 /* ---------- floating item chips in hero ---------- */
 const HERO_ITEMS = [
-  { emoji: "👔", label: "Corporate shirt", x: "8%", delay: "0s" },
-  { emoji: "🔬", label: "Microscope", x: "26%", delay: "1.2s" },
-  { emoji: "📸", label: "Tripod", x: "58%", delay: "0.6s" },
-  { emoji: "🎓", label: "Graduation gown", x: "76%", delay: "1.8s" },
-  { emoji: "🎮", label: "Switch console", x: "88%", delay: "0.9s" },
+  { icon: "shirt", label: "Corporate shirt", x: "8%", delay: "0s" },
+  { icon: "microscope", label: "Microscope", x: "26%", delay: "1.2s" },
+  { icon: "camera", label: "Tripod", x: "58%", delay: "0.6s" },
+  { icon: "cap", label: "Graduation gown", x: "76%", delay: "1.8s" },
+  { icon: "gamepad", label: "Switch console", x: "88%", delay: "0.9s" },
 ];
 
 /* ---------- how it works steps ---------- */
 const STEPS = [
   {
-    emoji: "🔍",
+    icon: "search",
     title: "Find it",
     body: "Search the feed for what you need, then filter by your college, category, or price. Someone on campus almost certainly has it.",
   },
   {
-    emoji: "💬",
+    icon: "chat",
     title: "Text them",
     body: "One tap opens WhatsApp, Telegram, SMS or email with a ready-made message. No in-app chat to babysit.",
   },
   {
-    emoji: "🤝",
+    icon: "handshake",
     title: "Borrow & return",
     body: "Meet up, borrow it, return it. The lender earns a little, you spend almost nothing. Everyone wins.",
   },
@@ -128,7 +170,9 @@ export default function LandingPage() {
         <div className="landing-hero-items" aria-hidden>
           {HERO_ITEMS.map((it) => (
             <span key={it.label} className="landing-chip" style={{ left: it.x, animationDelay: it.delay }}>
-              <span className="landing-chip-emoji">{it.emoji}</span>
+              <span className="landing-chip-emoji">
+                <Icon d={ICON_PATHS[it.icon as keyof typeof ICON_PATHS]} />
+              </span>
               <span className="landing-chip-label">{it.label}</span>
             </span>
           ))}
@@ -160,8 +204,10 @@ export default function LandingPage() {
         <h2 className="landing-h2">See it happen</h2>
         <div className="landing-swap" aria-live="polite">
           <div className={`landing-swap-card${swapStep >= 1 ? " out" : ""}`}>
-            <span className="landing-swap-emoji">🧳</span>
-            <p>Sara has a suitcase she uses twice a year</p>
+            <span className="landing-swap-emoji">
+              <Icon d={ICON_PATHS.shirt} size={40} />
+            </span>
+            <p>Sara has a blazer she only wears for presentations</p>
             <span className="landing-tag">lender</span>
           </div>
           <div className={`landing-swap-arrow${swapStep >= 2 ? " zoom" : ""}`}>
@@ -172,8 +218,10 @@ export default function LandingPage() {
             </svg>
           </div>
           <div className={`landing-swap-card${swapStep >= 3 ? " in" : ""}`}>
-            <span className="landing-swap-emoji">✈️</span>
-            <p>Aiman needs it for one flight home</p>
+            <span className="landing-swap-emoji">
+              <Icon d={ICON_PATHS.handshake} size={40} />
+            </span>
+            <p>Aiman needs one for his internship interview tomorrow</p>
             <span className="landing-tag borrower">borrower</span>
           </div>
         </div>
@@ -240,7 +288,9 @@ function LandingStep({ step, n }: { step: (typeof STEPS)[number]; n: number }) {
   return (
     <div ref={ref} className={`landing-step${shown ? " shown" : ""}`}>
       <span className="landing-step-n">{n}</span>
-      <span className="landing-step-emoji">{step.emoji}</span>
+      <span className="landing-step-emoji">
+        <Icon d={ICON_PATHS[step.icon as keyof typeof ICON_PATHS]} size={34} />
+      </span>
       <h3>{step.title}</h3>
       <p>{step.body}</p>
     </div>
