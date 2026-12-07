@@ -102,7 +102,10 @@ export default function FilterPanel({
     a.length === b.length && a.every((x) => b.includes(x));
   const isDefault =
     myCollege === (current.college === "mine" && hasCollege) &&
-    sameList(colleges, current.college === "picked" ? (current.pickedColleges ?? []) : []) &&
+    sameList(
+      colleges,
+      current.college === "picked" ? (current.pickedColleges ?? []) : [],
+    ) &&
     categoryAll === (safeCategory.length === 0) &&
     sameList(categories, safeCategory) &&
     contactAll === (safeContact.length === 0) &&

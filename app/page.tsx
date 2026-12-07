@@ -66,7 +66,10 @@ function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
 }
 
 /* ---------- icon map (all from lucide-react, no hand-drawn SVG) ---------- */
-const ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
+const ICONS: Record<
+  string,
+  React.ComponentType<{ size?: number; strokeWidth?: number }>
+> = {
   shirt: Shirt,
   microscope: Microscope,
   camera: Camera,
@@ -142,7 +145,9 @@ function CollegeStrip() {
           onClick={() => setActive(active === c.id ? null : c.id)}
         >
           <img src={`/colleges/${c.id}.png`} alt={c.name} />
-          {active === c.id && <span className="landing-college-tip">{c.name}</span>}
+          {active === c.id && (
+            <span className="landing-college-tip">{c.name}</span>
+          )}
         </button>
       ))}
     </div>
@@ -163,7 +168,11 @@ export default function LandingPage() {
         <div className="landing-hero-items" aria-hidden>
           <div className="landing-hero-side left">
             {HERO_ITEMS_LEFT.map((it) => (
-              <span key={it.label} className="landing-chip" style={{ animationDelay: it.delay }}>
+              <span
+                key={it.label}
+                className="landing-chip"
+                style={{ animationDelay: it.delay }}
+              >
                 <span className="landing-chip-emoji">
                   {(() => {
                     const Cmp = ICONS[it.icon];
@@ -176,7 +185,11 @@ export default function LandingPage() {
           </div>
           <div className="landing-hero-side right">
             {HERO_ITEMS_RIGHT.map((it) => (
-              <span key={it.label} className="landing-chip" style={{ animationDelay: it.delay }}>
+              <span
+                key={it.label}
+                className="landing-chip"
+                style={{ animationDelay: it.delay }}
+              >
                 <span className="landing-chip-emoji">
                   {(() => {
                     const Cmp = ICONS[it.icon];
@@ -196,7 +209,8 @@ export default function LandingPage() {
         </h1>
         <p className="landing-sub">
           The campus borrowing marketplace. Lend the things you rarely use,
-          borrow the things you only need once, straight from students around you.
+          borrow the things you only need once, straight from students around
+          you.
         </p>
         <div className="landing-cta-row">
           <Link href="/browse" className="button landing-cta">
@@ -208,8 +222,7 @@ export default function LandingPage() {
         </div>
         <p className="landing-note">
           ✓ UPM student emails only
-          <br />
-          ✓ No payments, you text the lender directly
+          <br />✓ No payments, you text the lender directly
         </p>
       </section>
 
@@ -271,15 +284,16 @@ export default function LandingPage() {
       {/* ---------- COLLEGES ---------- */}
       <section className="landing-colleges">
         <h2 className="landing-h2">All 10 colleges, one campus</h2>
-        <p className="landing-sub-sm">Hover or tap a crest, borrowing works across every residential college.</p>
+        <p className="landing-sub-sm">
+          Hover or tap a crest, borrowing works across every residential
+          college.
+        </p>
         <CollegeStrip />
       </section>
 
       {/* ---------- FINAL CTA ---------- */}
       <section className="landing-final">
-        <h2>
-          Got something gathering dust?
-        </h2>
+        <h2>Got something gathering dust?</h2>
         <p>Turn it into side income while it waits for its next adventure.</p>
         <div className="landing-cta-row">
           <Link href="/browse" className="button landing-cta">
