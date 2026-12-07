@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import Combobox from "@/components/combobox";
 import {
   STUDENT_YEARS,
   UPM_FACULTIES,
@@ -47,18 +48,22 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  // Fields are view-only until the user taps "Edit profile" (or the avatar,
-  // which lands here with ?edit=avatar and opens the file picker directly)
-  const [editing, setEditing] = useState(searchParams.get("edit") === "avatar");
-  const [pickerOpen, setPickerOpen] = useState(searchParams.get("edit") === "avatar");
+  // Dedicated edit page: fields are editable immediately. The avatar picker
+  // opens directly when landing with ?edit=avatar from the profile page.
+  const [editing] = useState(true);
+  const [pickerOpen, setPickerOpen] = useState(
+    searchParams.get("edit") === "avatar",
+  );
 
-  const blocks = useMemo(() => (college ? COLLEGE_BLOCKS[college] ?? [] : []), [college]);
+  const blocks = useMemo(
+    () => (college ? (COLLEGE_BLOCKS[college] ?? []) : []),
+    [college],
+  );
 
-  // React to the avatar being clicked while the form is already mounted
-  // (?edit=avatar) — initial useState only reads the URL on first mount.
+  // Open the avatar picker directly when landing with ?edit=avatar —
+  // initial useState only reads the URL on first mount.
   useEffect(() => {
     if (searchParams.get("edit") === "avatar") {
-      setEditing(true);
       setPickerOpen(true);
     }
   }, [searchParams]);
@@ -68,23 +73,9 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
     setBlock(""); // reset block when the college changes
   }
 
-  function startEditing() {
-    setEditing(true);
-    setSaved(false);
-  }
-
   function cancelEditing() {
-    // Discard local changes and return to view mode
-    setFullName(profile.full_name ?? "");
-    setPhone(profile.phone ?? "");
-    setStudentYear(profile.student_year ?? "");
-    setFaculty(profile.faculty ?? "");
-    setCollege(profile.college ?? "");
-    setBlock(profile.block ?? "");
-    setAvatarFile(null);
-    setAvatarPreview(avatarUrl);
-    setError(null);
-    setEditing(false);
+    // Discard local changes and go back to the profile page
+    router.push("/profile");
   }
 
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -118,9 +109,9 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
       .upload(path, avatarFile, { upsert: true });
     if (uploadError) throw uploadError;
 
-    const { data: { publicUrl } } = supabase.storage
-      .from("avatars")
-      .getPublicUrl(path);
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from("avatars").getPublicUrl(path);
     return publicUrl;
   }
 
@@ -130,7 +121,8 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
     setSaved(false);
 
     if (!fullName.trim()) return setError("Please enter your full name.");
-    if (!studentYear) return setError("Please select your current student year.");
+    if (!studentYear)
+      return setError("Please select your current student year.");
     if (!faculty) return setError("Please select your faculty.");
     if (!college) return setError("Please select your college.");
 
@@ -141,7 +133,8 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
       try {
         avatarPath = await uploadAvatar();
       } catch (err) {
-        const message = err instanceof Error ? err.message : "avatar upload failed";
+        const message =
+          err instanceof Error ? err.message : "avatar upload failed";
         setError(`Could not upload your profile picture: ${message}`);
         setSaving(false);
         return;
@@ -170,9 +163,8 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
     }
 
     setSaving(false);
-    setSaved(true);
-    setEditing(false); // back to the view-only state with the Edit profile button
     router.refresh();
+    router.push("/profile"); // back to the profile page after saving
   }
 
   return (
@@ -243,102 +235,72 @@ export function EditProfileForm({ avatarUrl, profile }: Props) {
 
       <label className="field">
         <span>Current student year</span>
-        <select
+        <Combobox
           value={studentYear}
-          onChange={(e) => setStudentYear(e.target.value)}
-          required
-          disabled={!editing}
-        >
-          <option value="" disabled>
-            Select year
-          </option>
-          {STUDENT_YEARS.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
+          options={STUDENT_YEARS}
+          onChange={setStudentYear}
+          placeholder="Select year"
+          ariaLabel="Current student year"
+        />
       </label>
 
       <label className="field">
         <span>Faculty</span>
-        <select
+        <Combobox
           value={faculty}
-          onChange={(e) => setFaculty(e.target.value)}
-          required
-          disabled={!editing}
-        >
-          <option value="" disabled>
-            Select faculty
-          </option>
-          {UPM_FACULTIES.map((f) => (
-            <option key={f} value={f}>
-              {f}
-            </option>
-          ))}
-        </select>
+          options={UPM_FACULTIES}
+          onChange={setFaculty}
+          placeholder="Select faculty"
+          ariaLabel="Faculty"
+        />
       </label>
 
       <label className="field">
         <span>College</span>
-        <select
+        <Combobox
           value={college}
-          onChange={(e) => handleCollegeChange(e.target.value)}
-          required
-          disabled={!editing}
-        >
-          <option value="" disabled>
-            Select college
-          </option>
-          {UPM_COLLEGES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
+          options={UPM_COLLEGES}
+          onChange={handleCollegeChange}
+          placeholder="Select college"
+          ariaLabel="College"
+        />
       </label>
 
       <label className="field">
         <span>Block {college === OFF_CAMPUS ? "(not applicable)" : ""}</span>
-        <select
+        <Combobox
           value={block}
-          onChange={(e) => setBlock(e.target.value)}
-          disabled={!editing || !college || college === OFF_CAMPUS}
-          required={!!college && college !== OFF_CAMPUS}
-        >
-          <option value="" disabled>
-            {college === OFF_CAMPUS ? NO_BLOCK : college ? "Select block" : "Select a college first"}
-          </option>
-          {blocks.map((b) => (
-            <option key={b} value={b}>
-              {b}
-            </option>
-          ))}
-        </select>
+          options={college === OFF_CAMPUS ? [NO_BLOCK] : blocks}
+          onChange={(v) => {
+            if (college === OFF_CAMPUS) return; // block not applicable
+            setBlock(v);
+          }}
+          placeholder={
+            college === OFF_CAMPUS
+              ? NO_BLOCK
+              : college
+                ? "Select block"
+                : "Select a college first"
+          }
+          ariaLabel="Block"
+        />
       </label>
 
       {error && <p className="error-text">{error}</p>}
-      {saved && !error && <p style={{ color: "var(--brand)" }}>Saved ✓</p>}
 
-      {editing ? (
-        <div style={{ display: "flex", gap: "0.75rem" }}>
-          <button className="button" type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save changes"}
-          </button>
-          <button
-            className="button secondary"
-            type="button"
-            onClick={cancelEditing}
-            disabled={saving}
-          >
-            Cancel
-          </button>
-        </div>
-      ) : (
-        <button className="button secondary" type="button" onClick={startEditing}>
-          Edit profile
+      <div style={{ display: "flex", gap: "0.75rem" }}>
+        <button className="button" type="submit" disabled={saving}>
+          {saving ? "Saving…" : "Save"}
         </button>
-      )}
+        <button
+          className="button secondary"
+          type="button"
+          onClick={cancelEditing}
+          disabled={saving}
+        >
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }

@@ -3,11 +3,17 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { CATEGORY_OPTIONS, CONTACT_METHODS } from "@/lib/constants";
+import {
+  CATEGORY_OPTIONS,
+  CONTACT_METHODS,
+  isPhoneNumber,
+  normalizePhone,
+} from "@/lib/constants";
 import type { ContactMethod } from "@/types/database.types";
 import Combobox from "@/components/combobox";
 import BackButton from "@/components/back-button";
 import ContactMethodDropdown from "@/components/contact-method-dropdown";
+import { compressImage } from "@/lib/image-compression";
 
 const MAX_IMAGES = 5;
 const BUCKET = "listing-images";
@@ -56,19 +62,24 @@ export default function ListingForm({
   /** Present = edit mode; absent = create mode. */
   initial?: EditableListing;
   existingImages?: ExistingImage[];
-  /** Edit page passes ?from=my-listings through so the post-save redirect
-      lands on the detail page with the same marker (back → My Listings). */
-  fromMyListings?: boolean;
+  /** Edit page passes the ?from marker through so the post-save redirect
+      lands on the detail page with the same marker (back → that origin). */
+  fromMyListings?: string | boolean;
 }) {
   const isEdit = Boolean(initial?.id);
   const router = useRouter();
   // ?from=my-listings is carried through to the detail redirect so the
   // back arrow there returns to My Listings (see detail page's from marker).
   const searchParams = useSearchParams();
-  const fromMarker =
-    fromMyListings || searchParams.get("from") === "my-listings"
-      ? "?from=my-listings"
-      : "";
+  const fromMarker = (() => {
+    const marker =
+      typeof fromMyListings === "string"
+        ? fromMyListings
+        : fromMyListings
+          ? "my-listings"
+          : searchParams.get("from");
+    return marker ? `?from=${marker}` : "";
+  })();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -84,14 +95,29 @@ export default function ListingForm({
   const [priceCollapsing, setPriceCollapsing] = useState(false);
   const [priceNote, setPriceNote] = useState(
     initial?.price_note && initial.price_note.trim().toLowerCase() !== "free"
-      ? initial.price_note.replace(/^rm\s*/i, "").trim()
+      ? initial.price_note
+          .replace(/^rm\s*/i, "")
+          .replace(/\/\s*(day|week|month|hour)\s*$/i, "")
+          .trim()
       : "",
   );
+  // Calculation method ("per day" etc.) stored as part of price_note, after a
+  // slash: "RM 5 / day". Default is "day". Editing strips it back out.
+  const PRICE_PERIODS = ["day", "week", "month", "hour"] as const;
+  const [pricePeriod, setPricePeriod] = useState<string>(() => {
+    const note = initial?.price_note ?? "";
+    return (
+      PRICE_PERIODS.find((p) => note.toLowerCase().endsWith(`/ ${p}`)) ?? "day"
+    );
+  });
   const [contactMethod, setContactMethod] = useState<ContactMethod>(
     initial?.contact_method ?? "whatsapp",
   );
-  const [contactValue, setContactValue] = useState(initial?.contact_value ?? "");
-  const [useMyNumber, setUseMyNumber] = useState(false);
+  const [contactValue, setContactValue] = useState(
+    initial?.contact_value ?? "",
+  );
+  // Checked by default on create so the owner's number is used without retyping
+  const [useMyNumber, setUseMyNumber] = useState(!isEdit);
   const [files, setFiles] = useState<File[]>([]);
   const [keptImageIds, setKeptImageIds] = useState<string[]>(
     existingImages.map((img) => img.id),
@@ -179,18 +205,29 @@ export default function ListingForm({
     }
 
     if (useMyNumber && !PHONE_METHODS.includes(contactMethod)) {
-      setError("Your mobile number can only be used for WhatsApp or SMS contact.");
+      setError(
+        "Your mobile number can only be used for WhatsApp or SMS contact.",
+      );
       setSaving(false);
       return;
     }
 
     const categoryValue = category === "Other" ? null : category;
-    // price_note from the Rental Type selector: free = "Free", paid = "RM <n>"
+    // Store phone contacts in international form (6012...): wa.me links and
+    // most SMS handlers need the country code, but users type 012....
+    const normalizedContact =
+      (contactMethod === "whatsapp" || contactMethod === "sms") &&
+      isPhoneNumber(contactValue) &&
+      contactValue.replace(/\D/g, "").startsWith("0")
+        ? normalizePhone(contactValue)
+        : contactValue.trim();
+    // price_note from the Rental Type selector: free = "Free", paid =
+    // "RM <n> / <period>" (period omitted when blank, e.g. a flat rate)
     const priceNoteValue =
       rentalType === "free"
         ? "Free"
         : priceNote.trim()
-          ? `RM ${priceNote.trim()}`
+          ? `RM ${priceNote.trim()}${pricePeriod ? ` / ${pricePeriod}` : ""}`
           : null;
 
     // The full ordered image list after this save, in the owner's visual
@@ -198,7 +235,10 @@ export default function ListingForm({
     // mutates; new uploads are appended). Used to rewrite sort_order on edit.
     const keptPaths = keptImageIds
       .map((id) => existingImages.find((img) => img.id === id))
-      .filter((img): img is ExistingImage => Boolean(img) && !brokenImageIds.includes(img!.id))
+      .filter(
+        (img): img is ExistingImage =>
+          Boolean(img) && !brokenImageIds.includes(img!.id),
+      )
       .map((img) => img.storage_path);
 
     let listingId: string;
@@ -212,7 +252,7 @@ export default function ListingForm({
           category: categoryValue,
           price_note: priceNoteValue,
           contact_method: contactMethod,
-          ...(useMyNumber ? {} : { contact_value: contactValue.trim() }),
+          ...(useMyNumber ? {} : { contact_value: normalizedContact }),
         })
         .eq("id", initial.id);
 
@@ -246,7 +286,9 @@ export default function ListingForm({
       listingId = (await res.json()).id;
     } else {
       if (!contactValue.trim()) {
-        setError("Please enter your contact handle, or tick \"use my mobile number\".");
+        setError(
+          'Please enter your contact handle, or tick "use my mobile number".',
+        );
         setSaving(false);
         return;
       }
@@ -260,7 +302,7 @@ export default function ListingForm({
           category: categoryValue,
           price_note: priceNoteValue,
           contact_method: contactMethod,
-          contact_value: contactValue.trim(),
+          contact_value: normalizedContact,
         })
         .select("id")
         .single();
@@ -277,7 +319,8 @@ export default function ListingForm({
     const baseIndex = keptPaths.length;
     const uploadedPaths: string[] = [];
     for (let i = 0; i < Math.min(files.length, MAX_IMAGES - baseIndex); i++) {
-      const file = files[i];
+      // Compress for web (max 1920px long edge, WebP ~80%) before upload.
+      const file = await compressImage(files[i]);
       const path = `${user.id}/${listingId}/${Date.now()}-${i}-${file.name}`;
       const { error: uploadError } = await supabase.storage
         .from(BUCKET)
@@ -395,34 +438,69 @@ export default function ListingForm({
             }}
           />
         </label>
-        <p style={{ color: "var(--muted)", fontSize: "0.8rem", margin: "0.4rem 0 0" }}>
-          Up to {MAX_IMAGES} images{totalImages > 0 ? ` · ${totalImages} selected` : ""}
+        <p
+          style={{
+            color: "var(--muted)",
+            fontSize: "0.8rem",
+            margin: "0.4rem 0 0",
+          }}
+        >
+          Up to {MAX_IMAGES} images
+          {totalImages > 0 ? ` · ${totalImages} selected` : ""}
         </p>
       </div>
 
       {/* Unified thumbnail strip: existing + new photos, drag to reorder.
           Position 0 is the cover. "+ Add photo" sits inline at the end. */}
       <div className="preview-grid" style={{ marginBottom: "1rem" }}>
-          {keptImages.map((img, i) => (
+        {keptImages.map((img, i) => (
+          <div
+            key={img.id}
+            className={`preview-item preview-badge${dragIndex === i ? " dragging" : ""}`}
+            draggable
+            onDragStart={() => onThumbDragStart(i)}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={() => onThumbDrop(i)}
+            onDragEnd={() => setDragIndex(null)}
+          >
+            <img
+              src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${img.storage_path}`}
+              alt=""
+              onError={() => markImageBroken(img.id)}
+            />
+            {i === 0 && <span className="cover-badge">Cover</span>}
+            <div className="preview-actions">
+              <button
+                type="button"
+                onClick={() => toggleImage(img.id)}
+                aria-label="Remove image"
+                title="Remove"
+                style={{ color: "#dc2626" }}
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        ))}
+
+        {files.map((file, i) => {
+          const unifiedIndex = keptImages.length + i;
+          return (
             <div
-              key={img.id}
-              className={`preview-item preview-badge${dragIndex === i ? " dragging" : ""}`}
+              key={`${file.name}-${file.lastModified}`}
+              className={`preview-item preview-badge${dragIndex === unifiedIndex ? " dragging" : ""}`}
               draggable
-              onDragStart={() => onThumbDragStart(i)}
+              onDragStart={() => onThumbDragStart(unifiedIndex)}
               onDragOver={(e) => e.preventDefault()}
-              onDrop={() => onThumbDrop(i)}
+              onDrop={() => onThumbDrop(unifiedIndex)}
               onDragEnd={() => setDragIndex(null)}
             >
-              <img
-                src={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${img.storage_path}`}
-                alt=""
-                onError={() => markImageBroken(img.id)}
-              />
-              {i === 0 && <span className="cover-badge">Cover</span>}
+              <img src={URL.createObjectURL(file)} alt="" />
+              {unifiedIndex === 0 && <span className="cover-badge">Cover</span>}
               <div className="preview-actions">
                 <button
                   type="button"
-                  onClick={() => toggleImage(img.id)}
+                  onClick={() => removeFile(i)}
                   aria-label="Remove image"
                   title="Remove"
                   style={{ color: "#dc2626" }}
@@ -431,51 +509,26 @@ export default function ListingForm({
                 </button>
               </div>
             </div>
-          ))}
+          );
+        })}
 
-          {files.map((file, i) => {
-            const unifiedIndex = keptImages.length + i;
-            return (
-              <div
-                key={`${file.name}-${file.lastModified}`}
-                className={`preview-item preview-badge${dragIndex === unifiedIndex ? " dragging" : ""}`}
-                draggable
-                onDragStart={() => onThumbDragStart(unifiedIndex)}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={() => onThumbDrop(unifiedIndex)}
-                onDragEnd={() => setDragIndex(null)}
-              >
-                <img src={URL.createObjectURL(file)} alt="" />
-                {unifiedIndex === 0 && <span className="cover-badge">Cover</span>}
-                <div className="preview-actions">
-                  <button
-                    type="button"
-                    onClick={() => removeFile(i)}
-                    aria-label="Remove image"
-                    title="Remove"
-                    style={{ color: "#dc2626" }}
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-
-          {totalImages < MAX_IMAGES && (
-            <label className="preview-item add-image-tile" aria-label="Add another image">
-              + Add photo
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={(e) => {
-                  if (e.target.files) addFiles(e.target.files);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-          )}
+        {totalImages < MAX_IMAGES && (
+          <label
+            className="preview-item add-image-tile"
+            aria-label="Add another image"
+          >
+            + Add photo
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => {
+                if (e.target.files) addFiles(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
       </div>
 
       <label className="field">
@@ -544,7 +597,9 @@ export default function ListingForm({
           </button>
         </div>
         {priceVisible && (
-          <div className={`price-input-wrap${priceCollapsing ? " collapsing" : ""}`}>
+          <div
+            className={`price-input-wrap${priceCollapsing ? " collapsing" : ""}`}
+          >
             <div className="price-input-row">
               <span className="price-rm">RM</span>
               <input
@@ -556,9 +611,19 @@ export default function ListingForm({
                 placeholder="Enter rental price"
                 aria-label="Rental price in RM"
               />
+              <span className="price-divider">/</span>
+              <input
+                type="text"
+                value={pricePeriod}
+                onChange={(e) => setPricePeriod(e.target.value)}
+                placeholder="day"
+                aria-label="Price calculation method (e.g. day, week, month)"
+                className="price-period-input"
+              />
             </div>
           </div>
-        )}      </div>
+        )}{" "}
+      </div>
 
       <div className="field">
         <span>Contact method *</span>
@@ -572,7 +637,12 @@ export default function ListingForm({
       {!isEdit && PHONE_METHODS.includes(contactMethod) && (
         <label
           className="field checkbox-field"
-          style={{ display: "flex", alignItems: "center", gap: "0.6rem", margin: "0 0 1rem" }}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.6rem",
+            margin: "0 0 1rem",
+          }}
         >
           <input
             type="checkbox"
@@ -580,20 +650,37 @@ export default function ListingForm({
             onChange={(e) => setUseMyNumber(e.target.checked)}
             className="round-checkbox"
           />
-          <span style={{ marginBottom: 0, fontSize: "0.9rem" }}>Use my mobile number</span>
+          <span style={{ marginBottom: 0, fontSize: "0.9rem" }}>
+            Use my mobile number
+          </span>
         </label>
       )}
 
       {useMyNumber ? (
         <p style={{ color: "var(--muted)", fontSize: "0.9rem" }}>
-          Borrowers will see a WhatsApp/SMS button — your number is never shown publicly.
+          Your contact information is not displayed publicly. Only authenticated
+          users can view and contact you regarding this listing.
         </p>
       ) : (
         <label className="field">
-          <span>Contact value * (phone number, @handle, or email — hidden from the public)</span>
+          <span>
+            Contact value * (phone number, @handle, or email — not displayed
+            publicly)
+          </span>
           <input
             value={contactValue}
             onChange={(e) => setContactValue(e.target.value)}
+            onBlur={() => {
+              // WhatsApp/SMS links need the international form (6012...), but
+              // Malaysians type 012... — add the country code on blur.
+              if (
+                (contactMethod === "whatsapp" || contactMethod === "sms") &&
+                isPhoneNumber(contactValue) &&
+                contactValue.replace(/\D/g, "").startsWith("0")
+              ) {
+                setContactValue(normalizePhone(contactValue));
+              }
+            }}
             required
             placeholder={contactPlaceholder}
           />

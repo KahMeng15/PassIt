@@ -53,53 +53,121 @@ export const OFF_CAMPUS = "Off-campus accommodation";
 
 /** UPM residential colleges. "Off-campus accommodation" has no blocks. */
 export const UPM_COLLEGES = [
-  "Chancellor College (Kolej Canselor)",
+  "Chancellor College (KC)",
   "Sultan Alaeddin Suleiman Shah College (KOSASS)",
-  "Kolej Pendeta Za'ba (KPZ)",
-  "Kolej Tun Dr Ismail (KTDI)",
+  "Pendeta Za'ba College (KPZ)",
+  "Tun Dr Ismail College (KTDI)",
   "Tenth College (K10)",
   "Twelfth College (K12)",
   "Fourteenth College (K14)",
-  "Tan Sri Aishah Ghani College (KTAG)",
-  "Tan Sri Mustaffa Babjee College (KMB)",
+  "Aishah Ghani College (KTAG)",
+  "Mustaffa Babjee College (KMB)",
   "Sri Rajang College (UPMS, Bintulu Campus)",
   "KMR OnePUTRA Residence",
   OFF_CAMPUS,
 ] as const;
 
+/** Colleges picker IDs mapped to profile.college names (shared by the feed
+    filter and the /colleges page so both stay in sync). */
+export const COLLEGE_OPTIONS: { id: string; name: string }[] = [
+  { id: "kc", name: "Chancellor College (KC)" },
+  { id: "kosass", name: "Sultan Alaeddin Suleiman Shah College (KOSASS)" },
+  { id: "kpz", name: "Pendeta Za'ba College (KPZ)" },
+  { id: "ktdi", name: "Tun Dr Ismail College (KTDI)" },
+  { id: "k10", name: "Tenth College (K10)" },
+  { id: "k12", name: "Twelfth College (K12)" },
+  { id: "k14", name: "Fourteenth College (K14)" },
+  { id: "ktag", name: "Aishah Ghani College (KTAG)" },
+  { id: "kmb", name: "Mustaffa Babjee College (KMB)" },
+  { id: "upms", name: "Sri Rajang College (UPMS, Bintulu Campus)" },
+];
+
+/** Short-form labels for filter chips (K14, KTDI, …). */
+export const COLLEGE_SHORT: Record<string, string> = {
+  kc: "KC",
+  kosass: "KOSASS",
+  kpz: "KPZ",
+  ktdi: "KTDI",
+  k10: "K10",
+  k12: "K12",
+  k14: "K14",
+  ktag: "KTAG",
+  kmb: "KMB",
+  upms: "UPMS",
+};
+
 /** Blocks per residential college; off-campus students don't pick a block. */
 export const COLLEGE_BLOCKS: Record<string, readonly string[]> = {
   // KTDI (merged with former Kolej Kedua & Kelima)
-  "Kolej Tun Dr Ismail (KTDI)": [
+  "Tun Dr Ismail College (KTDI)": [
     // Original KTDI — flowers, Lembah zone
-    "Mawar", "Melati",
+    "Mawar",
+    "Melati",
     // Former Kolej Kedua — birds
-    "Merpati", "Enggang", "Rajawali", "Rajaudang", "Helang",
+    "Merpati",
+    "Enggang",
+    "Rajawali",
+    "Rajaudang",
+    "Helang",
     // Former Kolej Kelima — freshwater fish
-    "Jelawat", "Kalui", "Kelah",
+    "Jelawat",
+    "Kalui",
+    "Kelah",
   ],
   // KC (merged with former Kolej Keenam)
-  "Chancellor College (Kolej Canselor)": [
+  "Chancellor College (KC)": [
     // Original KC — rice varieties
-    "Murni", "Masria", "Malinja", "Mahsuri",
+    "Murni",
+    "Masria",
+    "Malinja",
+    "Mahsuri",
     // Former Kolej Keenam — fruits
-    "Cermai", "Delima", "Keranji", "Salak",
+    "Cermai",
+    "Delima",
+    "Keranji",
+    "Salak",
   ],
   // KOSASS (merged with former Kolej Tun Perak)
   "Sultan Alaeddin Suleiman Shah College (KOSASS)": [
-    "Rusa", "Kijang", "Seladang", "Napuh", "Pelanduk",
-    "Blok A", "Blok B", "Blok C", "Blok D",
+    "Rusa",
+    "Kijang",
+    "Seladang",
+    "Napuh",
+    "Pelanduk",
+    "Blok A",
+    "Blok B",
+    "Blok C",
+    "Blok D",
   ],
-  "Kolej Pendeta Za'ba (KPZ)": ["Arif", "Bestari", "Bijaksana", "Cendekiawan", "Pintar"],
-  "Tan Sri Mustaffa Babjee College (KMB)": ["Blok A", "Blok B", "Blok C", "Blok D"],
+  "Kolej Pendeta Za'ba (KPZ)": [
+    "Arif",
+    "Bestari",
+    "Bijaksana",
+    "Cendekiawan",
+    "Pintar",
+  ],
+  "Tan Sri Mustaffa Babjee College (KMB)": [
+    "Blok A",
+    "Blok B",
+    "Blok C",
+    "Blok D",
+  ],
   "Tenth College (K10)": ["Blok A", "Blok B", "Blok C", "Blok D"],
   // Serumpun zone — alphanumeric, L = Lelaki (male), P = Perempuan (female)
   "Twelfth College (K12)": ["L1", "L2", "L3", "P1", "P2", "P3"],
   "Fourteenth College (K14)": ["L1", "L2", "L3", "P1", "P2", "P3"],
   "Tan Sri Aishah Ghani College (KTAG)": ["L1", "L2", "L3", "P1", "P2", "P3"],
   "Sri Rajang College (UPMS, Bintulu Campus)": [
-    "Blok 1", "Blok 2", "Blok 3", "Blok 4", "Blok 5",
-    "Blok 6", "Blok 7", "Blok 8", "Blok 9", "Blok 10",
+    "Blok 1",
+    "Blok 2",
+    "Blok 3",
+    "Blok 4",
+    "Blok 5",
+    "Blok 6",
+    "Blok 7",
+    "Blok 8",
+    "Blok 9",
+    "Blok 10",
   ],
   // KMR OnePUTRA Residence (private-managed, UPM Holdings)
   "KMR OnePUTRA Residence": ["Resak", "Kempas", "Merbau", "Cengal", "Kemuning"],
@@ -132,8 +200,35 @@ export const LISTING_STATUS_LABELS: Record<Listing["status"], string> = {
   stale: "Stale (needs confirmation)",
 };
 
+/**
+ * Decide whether a contact value is a phone number or a username/handle.
+ * A value is treated as a phone number when, ignoring "+", "-", spaces and
+ * parentheses, it contains only digits (e.g. "012-345 6789", "+60123456789").
+ * Anything with letters (e.g. "@john.doe", "john_doe") is a username.
+ */
+export function isPhoneNumber(value: string): boolean {
+  return /^\+?[\d\s\-()]+$/.test(value.trim()) && /\d/.test(value);
+}
+
+/**
+ * Normalize a phone number to international digits for wa.me, which requires
+ * country code + number with no "+", spaces or leading trunk "0". The app is
+ * Malaysia-only, so a number entered as "0123456789" becomes "60123456789".
+ * Numbers already in international form ("+60123456789", "60123456789") pass
+ * through unchanged.
+ */
+export function normalizePhone(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (digits.startsWith("0")) return `60${digits.slice(1)}`;
+  return digits;
+}
+
 /** Build a deep link that opens the lender's preferred contact channel. */
-export function contactLink(method: ContactMethod, value: string, listing: Listing): string {
+export function contactLink(
+  method: ContactMethod,
+  value: string,
+  listing: Listing,
+): string {
   const message = encodeURIComponent(
     `Hi! I saw your "${listing.title}" listing on PassIt. Is it still available?`,
   );
@@ -141,18 +236,22 @@ export function contactLink(method: ContactMethod, value: string, listing: Listi
   switch (method) {
     case "whatsapp":
       // wa.me expects digits only (country code + number, no + or spaces)
-      return `https://wa.me/${value.replace(/\D/g, "")}?text=${message}`;
+      return `https://wa.me/${normalizePhone(value)}?text=${message}`;
     case "sms":
-      return `sms:${value}?&body=${message}`;
-    case "telegram":
+      return `sms:${value.replace(/[\s\-()]/g, "")}?&body=${message}`;
+    case "telegram": {
       const handle = value.replace(/^@/, "");
       return `https://t.me/${handle}`;
+    }
     case "email":
       return `mailto:${value}?subject=${encodeURIComponent(`PassIt: ${listing.title}`)}&body=${message}`;
   }
 }
 
 /** Public URL for a path in the listing-images storage bucket. */
-export function storagePublicUrl(supabaseUrl: string, storagePath: string): string {
+export function storagePublicUrl(
+  supabaseUrl: string,
+  storagePath: string,
+): string {
   return `${supabaseUrl}/storage/v1/object/public/listing-images/${storagePath}`;
 }

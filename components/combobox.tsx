@@ -52,7 +52,11 @@ export default function Combobox({
           type="text"
           className="combobox-input"
           value={open ? typed : value}
-          placeholder={open ? (value || placeholder || "Type to search…") : (value || placeholder)}
+          placeholder={
+            open
+              ? value || placeholder || "Type to search…"
+              : value || placeholder
+          }
           aria-label={ariaLabel}
           onFocus={() => {
             setOpen(true);
@@ -82,7 +86,10 @@ export default function Combobox({
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}
+            style={{
+              transform: open ? "rotate(180deg)" : "none",
+              transition: "transform 0.2s",
+            }}
           >
             <path d="m6 9 6 6 6-6" />
           </svg>

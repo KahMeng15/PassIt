@@ -1,85 +1,75 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  STUDENT_YEARS,
-  UPM_FACULTIES,
-  UPM_COLLEGES,
-  COLLEGE_BLOCKS,
-  OFF_CAMPUS,
-} from "@/lib/constants";
+import Combobox from "@/components/combobox";
+import { STUDENT_YEARS, UPM_FACULTIES } from "@/lib/constants";
 
 type Props = {
   email: string;
   avatarUrl: string | null;
+  /** Prefill values for the demo account; undefined for real signups. */
+  prefill?: {
+    full_name: string;
+    phone: string;
+    student_year: string;
+    faculty: string;
+  };
 };
 
-const NO_BLOCK = "—"; // placeholder shown when off-campus is selected
-
 /**
- * Signup completion form (Jana). Email is verified via OTP and read-only;
- * the user types their full name. Phone is optional; the college block
- * depends on the chosen college.
+ * Signup completion form — step 1 of 2 (personal info). Email is verified
+ * via OTP and read-only; year and faculty use the category-listing Combobox.
+ * College and block selection moved to step 2 (/signup/complete/college).
+ * Step-1 values are saved to the profile via /api/profile/step1 so step 2
+ * reads them back server-side (no sessionStorage hand-off).
+ * Demo judges arrive with the fields prefilled (still editable).
  */
-export function CompleteSignupForm({ email, avatarUrl }: Props) {
+export function CompleteSignupForm({ email, avatarUrl, prefill }: Props) {
   const router = useRouter();
-  const [fullName, setFullName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [studentYear, setStudentYear] = useState("");
-  const [faculty, setFaculty] = useState("");
-  const [college, setCollege] = useState("");
-  const [block, setBlock] = useState("");
+  const [fullName, setFullName] = useState(prefill?.full_name ?? "");
+  const [phone, setPhone] = useState(prefill?.phone ?? "");
+  const [studentYear, setStudentYear] = useState(prefill?.student_year ?? "");
+  const [faculty, setFaculty] = useState(prefill?.faculty ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const blocks = useMemo(() => (college ? COLLEGE_BLOCKS[college] ?? [] : []), [college]);
-
-  function handleCollegeChange(value: string) {
-    setCollege(value);
-    setBlock(""); // reset block when the college changes
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
     if (!fullName.trim()) return setError("Please enter your full name.");
-    if (!studentYear) return setError("Please select your current student year.");
+    if (!studentYear)
+      return setError("Please select your current student year.");
     if (!faculty) return setError("Please select your faculty.");
-    if (!college) return setError("Please select your college.");
 
+    // Save step-1 data to the profile (still marked incomplete) so the
+    // college/block page reads it back from the server — no sessionStorage.
     setSaving(true);
-    const res = await fetch("/api/profile/complete", {
+    const res = await fetch("/api/profile/step1", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         full_name: fullName.trim(),
-        phone: phone.trim() || null,
+        phone: phone.trim(),
         student_year: studentYear,
         faculty,
-        college,
-        block: college === OFF_CAMPUS ? null : block || null,
       }),
     });
-
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      setError(body?.error ?? "Could not save your profile. Please try again.");
+      setError(body?.error ?? "Could not save your details. Please try again.");
       setSaving(false);
       return;
     }
 
-    router.push("/feed");
-    router.refresh();
+    router.push("/signup/complete/college");
   }
 
   return (
     <div style={{ maxWidth: 480, margin: "2rem auto" }}>
       <h1>Complete your signup</h1>
-      <p style={{ color: "var(--muted)" }}>
-        One last step before you can browse and list items on PassIt.
-      </p>
+      <p style={{ color: "var(--muted)" }}>Step 1 of 2</p>
 
       {avatarUrl && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -95,7 +85,11 @@ export function CompleteSignupForm({ email, avatarUrl }: Props) {
       <form onSubmit={handleSubmit}>
         <label className="field">
           <span>Full name</span>
-          <input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+          <input
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            required
+          />
         </label>
 
         <label className="field">
@@ -115,69 +109,30 @@ export function CompleteSignupForm({ email, avatarUrl }: Props) {
 
         <label className="field">
           <span>Current student year</span>
-          <select value={studentYear} onChange={(e) => setStudentYear(e.target.value)} required>
-            <option value="" disabled>
-              Select year
-            </option>
-            {STUDENT_YEARS.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <Combobox
+            value={studentYear}
+            options={STUDENT_YEARS}
+            onChange={setStudentYear}
+            placeholder="Select year"
+            ariaLabel="Current student year"
+          />
         </label>
 
         <label className="field">
           <span>Faculty</span>
-          <select value={faculty} onChange={(e) => setFaculty(e.target.value)} required>
-            <option value="" disabled>
-              Select faculty
-            </option>
-            {UPM_FACULTIES.map((f) => (
-              <option key={f} value={f}>
-                {f}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="field">
-          <span>College</span>
-          <select value={college} onChange={(e) => handleCollegeChange(e.target.value)} required>
-            <option value="" disabled>
-              Select college
-            </option>
-            {UPM_COLLEGES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className="field">
-          <span>Block {college === OFF_CAMPUS ? "(not applicable)" : ""}</span>
-          <select
-            value={block}
-            onChange={(e) => setBlock(e.target.value)}
-            disabled={!college || college === OFF_CAMPUS}
-            required={!!college && college !== OFF_CAMPUS}
-          >
-            <option value="" disabled>
-              {college === OFF_CAMPUS ? NO_BLOCK : college ? "Select block" : "Select a college first"}
-            </option>
-            {blocks.map((b) => (
-              <option key={b} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
+          <Combobox
+            value={faculty}
+            options={UPM_FACULTIES}
+            onChange={setFaculty}
+            placeholder="Select faculty"
+            ariaLabel="Faculty"
+          />
         </label>
 
         {error && <p className="error-text">{error}</p>}
 
         <button className="button" type="submit" disabled={saving}>
-          {saving ? "Saving…" : "Finish signup"}
+          {saving ? "Saving…" : "Continue"}
         </button>
       </form>
     </div>

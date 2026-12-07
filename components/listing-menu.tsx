@@ -33,7 +33,10 @@ export default function ListingMenu({ listingId }: { listingId: string }) {
   async function handleDelete() {
     setDeleting(true);
     const supabase = createClient();
-    const { error } = await supabase.from("listings").delete().eq("id", listingId);
+    const { error } = await supabase
+      .from("listings")
+      .delete()
+      .eq("id", listingId);
     setDeleting(false);
     if (error) {
       setError(error.message);

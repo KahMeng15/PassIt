@@ -23,7 +23,11 @@ export async function confirmAvailability(
   if (confirmError) return { error: confirmError.message };
 
   const status =
-    result === "available" ? "available" : result === "temp" ? "unavailable_temp" : "unavailable_perm";
+    result === "available"
+      ? "available"
+      : result === "temp"
+        ? "unavailable_temp"
+        : "unavailable_perm";
 
   const { error: updateError } = await supabase
     .from("listings")

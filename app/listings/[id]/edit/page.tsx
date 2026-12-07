@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import ListingForm, { type EditableListing } from "@/components/listings/listing-form";
+import ListingForm, {
+  type EditableListing,
+} from "@/components/listings/listing-form";
 
 /**
  * Edit-listing page — Milestone 3 (Sarah).
@@ -69,13 +71,19 @@ export default async function EditListingPage({
 
   const existingImages = (l.listing_images ?? [])
     .sort((a, b) => a.sort_order - b.sort_order)
-    .map((img) => ({ id: img.id, storage_path: img.storage_path, sort_order: img.sort_order }));
+    .map((img) => ({
+      id: img.id,
+      storage_path: img.storage_path,
+      sort_order: img.sort_order,
+    }));
 
   return (
     <ListingForm
       initial={initial}
       existingImages={existingImages}
-      fromMyListings={from === "my-listings"}
+      fromMyListings={
+        from === "my-listings" || from === "profile" ? from : undefined
+      }
     />
   );
 }

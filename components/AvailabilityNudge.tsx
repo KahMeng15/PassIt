@@ -8,7 +8,11 @@ import { confirmAvailability } from "@/app/actions/availability";
  * Availability nudge buttons: "Is this still available?"
  * Yes keeps it live, Temp hides it until a date, Perm retires it.
  */
-export default function AvailabilityNudge({ listingId }: { listingId: string }) {
+export default function AvailabilityNudge({
+  listingId,
+}: {
+  listingId: string;
+}) {
   const router = useRouter();
   const [showDate, setShowDate] = useState(false);
   const [untilDate, setUntilDate] = useState("");
@@ -16,7 +20,11 @@ export default function AvailabilityNudge({ listingId }: { listingId: string }) 
 
   async function submit(result: "available" | "temp" | "perm") {
     setBusy(true);
-    const { error } = await confirmAvailability(listingId, result, untilDate || undefined);
+    const { error } = await confirmAvailability(
+      listingId,
+      result,
+      untilDate || undefined,
+    );
     setBusy(false);
     if (error) {
       alert(error);
@@ -30,7 +38,11 @@ export default function AvailabilityNudge({ listingId }: { listingId: string }) 
     <div style={{ display: "grid", gap: "0.5rem", marginTop: "0.75rem" }}>
       <p style={{ margin: 0 }}>Is this still available?</p>
       <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-        <button className="button" disabled={busy} onClick={() => submit("available")}>
+        <button
+          className="button"
+          disabled={busy}
+          onClick={() => submit("available")}
+        >
           Yes
         </button>
         <button
@@ -40,7 +52,11 @@ export default function AvailabilityNudge({ listingId }: { listingId: string }) 
         >
           Temporarily unavailable
         </button>
-        <button className="button secondary" disabled={busy} onClick={() => submit("perm")}>
+        <button
+          className="button secondary"
+          disabled={busy}
+          onClick={() => submit("perm")}
+        >
           Permanently unavailable
         </button>
       </div>

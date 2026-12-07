@@ -13,11 +13,18 @@ import type { NextConfig } from "next";
  */
 const isDev = process.env.NODE_ENV === "development";
 
+// HSTS + upgrade-insecure-requests force HTTPS and must never run in dev:
+// Safari caches HSTS for localhost and then upgrades http://localhost to
+// https://localhost, where no server is listening — breaking page + CSS loads.
 const securityHeaders = [
-  {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
-  },
+  ...(isDev
+    ? []
+    : [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains; preload",
+        },
+      ]),
   {
     key: "Content-Security-Policy",
     value: [
@@ -34,7 +41,7 @@ const securityHeaders = [
       "base-uri 'self'",
       "form-action 'self'",
       "frame-ancestors 'none'",
-      "upgrade-insecure-requests",
+      ...(isDev ? [] : ["upgrade-insecure-requests"]),
     ].join("; "),
   },
   { key: "X-Frame-Options", value: "DENY" },
