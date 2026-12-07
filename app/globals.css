@@ -124,6 +124,139 @@ body {
   display: block;
 }
 
+/* Clickable profile avatar on the profile page */
+.profile-avatar-link {
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.profile-avatar-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Avatar picker shown at the top of profile edit mode */
+.avatar-edit-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.avatar-edit-photo {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--brand);
+  border: 1.5px solid var(--border);
+  display: block;
+}
+
+.avatar-edit-button {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+}
+
+.avatar-edit-remove {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* "Likes" row with heart icon (wireframe) */
+.profile-likes-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.profile-likes-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Profile page — enhancements: id block, verified chip, college badge,
+   stats row */
+.profile-id-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.profile-verified {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #fff;
+  background: #0e9f6e;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  width: fit-content;
+}
+
+.profile-college-badge {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--card);
+  flex-shrink: 0;
+}
+
+.profile-stats {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.profile-stat {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.profile-stat-num {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.profile-stat-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
 /* Profile page — wireframe "Profile View": avatar row, collection strip,
    Likes row, history list */
 .profile-top-row {
@@ -201,11 +334,13 @@ body {
   margin: 0 0 1rem;
 }
 
-.colleges-select-all {
+button.colleges-select-all {
   display: block;
   margin: 0 auto 1.5rem;
   padding: 0.45rem 1.25rem;
   font-size: 0.9rem;
+  font-family: inherit;
+  text-align: center;
 }
 
 .colleges-grid {
@@ -241,6 +376,25 @@ body {
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 600;
+  overflow: hidden;
+}
+
+/* College logo image fills the circle; .contain fits wide logos whole */
+.college-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.college-circle img.contain {
+  object-fit: contain;
+  padding: 0.45rem;
+}
+
+.college-abbr {
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .college-item:hover .college-circle {
@@ -248,10 +402,10 @@ body {
 }
 
 /* Selected state: filled circle + label emphasis */
+/* Selected state: thicker black ring + bold label (works with logo fills) */
 .college-item.selected .college-circle {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #fff;
+  border: 3px solid var(--brand);
+  box-shadow: 0 0 0 2px #fff inset;
 }
 
 .college-item.selected .college-name {
@@ -271,6 +425,10 @@ body {
 }
 
 /* History list: circle thumb + text lines + check icon */
+.profile-signout {
+  text-align: center;
+  padding-bottom: 2rem;
+}
 .history-list {
   list-style: none;
   margin: 0;
