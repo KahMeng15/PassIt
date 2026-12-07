@@ -45,7 +45,7 @@ export function ImageGallery({
         <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
           {images.map((img, i) => (
             <button
-              key={img.id}
+              key={img.id ?? `img-${i}`}
               type="button"
               onClick={() => setActive(i)}
               aria-label={`Show image ${i + 1}`}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import NewListingForm from "@/app/listings/new/page";
 
 /**
@@ -6,5 +7,9 @@ import NewListingForm from "@/app/listings/new/page";
  * requiring sign-in. Submitting here will fail without Supabase env vars.
  */
 export default function NewListingPreviewPage() {
-  return <NewListingForm />;
+  return (
+    <Suspense fallback={null}>
+      <NewListingForm />
+    </Suspense>
+  );
 }

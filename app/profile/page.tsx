@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { LISTING_STATUS_LABELS, storagePublicUrl } from "@/lib/constants";
+import { SignOutButton } from "@/components/sign-out-button";
 import { EditProfileForm } from "./edit-profile-form";
 
 /**
@@ -151,6 +152,11 @@ export default async function ProfilePage() {
         ) : (
           <p className="error-text">Not signed in.</p>
         )}
+      </section>
+
+      {/* Sign out lives here instead of the global header */}
+      <section style={{ marginBottom: "2rem" }}>
+        <SignOutButton />
       </section>
     </div>
   );

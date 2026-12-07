@@ -113,6 +113,18 @@ export const CONTACT_METHODS: { value: ContactMethod; label: string }[] = [
   { value: "email", label: "Email" },
 ];
 
+/** Categories on listings. Shared by the create/edit form and the feed
+ * filters so filtering always matches what listings actually save. */
+export const CATEGORY_OPTIONS = [
+  "Clothing",
+  "Electronics",
+  "Books",
+  "Sports",
+  "Kitchen",
+  "Tools",
+  "Other",
+] as const;
+
 export const LISTING_STATUS_LABELS: Record<Listing["status"], string> = {
   available: "Available",
   unavailable_temp: "Temporarily unavailable",
