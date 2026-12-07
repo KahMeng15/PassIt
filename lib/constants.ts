@@ -67,7 +67,6 @@ export const UPM_COLLEGES = [
   OFF_CAMPUS,
 ] as const;
 
-
 /** Colleges picker IDs mapped to profile.college names (shared by the feed
     filter and the /colleges page so both stay in sync). */
 export const COLLEGE_OPTIONS: { id: string; name: string }[] = [

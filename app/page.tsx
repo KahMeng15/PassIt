@@ -197,7 +197,11 @@ export default async function HomePage({
               category: categoryFilter,
               contact: contactFilter,
               rent: rentFilter,
-              college: showSpecific ? "picked" : showAllColleges ? "all" : "mine",
+              college: showSpecific
+                ? "picked"
+                : showAllColleges
+                  ? "all"
+                  : "mine",
               pickedColleges: collegeParamIds,
             }}
           />
@@ -280,10 +284,12 @@ export default async function HomePage({
             const ownerCollege = (
               listing.profiles as unknown as { college: string | null } | null
             )?.college;
-            const isOwn = user?.id === (listing as { owner_id?: string }).owner_id;
+            const isOwn =
+              user?.id === (listing as { owner_id?: string }).owner_id;
             // Capitalize the free-text renting type ("free" → "Free")
             const rentLabel = listing.price_note
-              ? listing.price_note.charAt(0).toUpperCase() + listing.price_note.slice(1)
+              ? listing.price_note.charAt(0).toUpperCase() +
+                listing.price_note.slice(1)
               : "Contact for price";
             return (
               <div key={listing.id} className="card">
